@@ -1,0 +1,80 @@
+{
+    "levels": 1000,
+    "default_language": "en",
+    "languages": {
+        "en": "en",
+        "ru": "ru",
+        "be": "ru"
+    },
+    "fonts": {
+        "main": "./fonts/Roundedmplus1cblack.ttf"
+    },
+    "resources": {
+        "dark_gradient": "./images/dark_gradient.png",
+
+        "ui": "./images/spritesheets/ui.json",
+        "bubbles": "./images/spritesheets/bubbles.json",
+        "confetti": "./images/spritesheets/confetti.json",
+        "piggy": "./images/spritesheets/piggy.json",
+        "shop": "./images/spritesheets/shop.json",
+        "logo": "./images/logo_${lang}.png",
+        "leaderboard": "./images/spritesheets/leaderboard.json",
+        "achives": "./images/spritesheets/achives.json",
+        "lights": "./images/spritesheets/lights.json",
+
+        "texts": "./json/localizations/${lang}/texts.json",
+        "levelsConfig": "./json/localizations/${lang}/levels/config.json"
+    },
+    "resources_packages": {
+        "first": [
+            "logo",
+            "ui",
+            "bubbles",
+            "confetti",
+            "achives",
+            "lights",
+
+            "texts"
+        ],
+        "shop": [
+            "ui",
+            "shop"
+        ],
+        "level": [
+            "bubbles"
+        ],
+        "piggy": [
+            "piggy",
+            "ui"
+        ]
+    },
+    "first_load_sounds": [
+        "click"
+    ],
+    "sounds": {
+        "click": "./sounds/click.mp3",
+        "wrong": "./sounds/wrong.mp3",
+        "move": "./sounds/move.mp3",
+        "join": "./sounds/join.mp3",
+        "collect": "./sounds/collect.mp3",
+        "progress": "./sounds/progress.mp3",
+        "bonus": "./sounds/bonus.mp3",
+
+        "pop_1": "./sounds/pop_1.mp3",
+        "pop_2": "./sounds/pop_2.mp3",
+        "pop_3": "./sounds/pop_3.mp3",
+        "pop_4": "./sounds/pop_4.mp3",
+
+        "buy": "./sounds/buy.mp3",
+        "coin": "./sounds/coin.mp3",
+
+        "win": "./sounds/win.mp3",
+        "lose": "./sounds/lose.mp3",
+
+        "notification": "./sounds/notification.mp3",
+        "notification_alert": "./sounds/notification_alert.mp3"
+    },
+    "musics": {
+        "loop": "./sounds/loop.mp3"
+    }
+}

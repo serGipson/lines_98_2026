@@ -1,0 +1,722 @@
+[
+  {
+    "filename": "1.jpg",
+    "title": "Eiffel Tower",
+    "description": "The symbol of Paris and one of the most recognizable structures on the planet. Located in France.",
+    "fact": "During extreme heat the tower expands and becomes about 15 cm taller."
+  },
+  {
+    "filename": "2.jpg",
+    "title": "Taj Mahal",
+    "description": "A white marble mausoleum known as the ultimate symbol of eternal love. Located in India.",
+    "fact": "Its walls subtly change color depending on the time of day."
+  },
+  {
+    "filename": "3.jpg",
+    "title": "Statue of Liberty",
+    "description": "A gift from France and the global symbol of freedom. Located in USA.",
+    "fact": "If the statue were seated, she would still be as tall as a ten-story building."
+  },
+  {
+    "filename": "4.jpg",
+    "title": "Colosseum",
+    "description": "A giant Roman amphitheater and an engineering marvel. Located in Italy.",
+    "fact": "It held up to 50,000 spectators and had an underground level."
+  },
+  {
+    "filename": "5.jpg",
+    "title": "Great Wall of China",
+    "description": "A massive defensive system stretching for thousands of kilometers. Located in China.",
+    "fact": "It was built over nearly 2,000 years and varies greatly along its length."
+  },
+  {
+    "filename": "6.jpg",
+    "title": "Stonehenge",
+    "description": "A mysterious prehistoric stone circle full of unanswered questions. Located in United Kingdom.",
+    "fact": "Some stones were transported from nearly 250 km away."
+  },
+  {
+    "filename": "7.jpg",
+    "title": "Parthenon",
+    "description": "A masterpiece of ancient Greek architecture atop the Acropolis. Located in Greece.",
+    "fact": "Its columns subtly curve to create perfect visual proportions."
+  },
+  {
+    "filename": "8.jpg",
+    "title": "Machu Picchu",
+    "description": "The lost city of the Inca high in the Andes. Located in Peru.",
+    "fact": "Its stonework survived many earthquakes thanks to precise fitting blocks."
+  },
+  {
+    "filename": "9.jpg",
+    "title": "Pyramids of Giza & Sphinx",
+    "description": "The oldest surviving wonders of the ancient world. Located in Egypt.",
+    "fact": "The Sphinx was carved from a single piece of bedrock and was originally painted."
+  },
+  {
+    "filename": "10.jpg",
+     "title": "Angkor Wat",
+    "description": "The largest temple complex in the world, surrounded by jungle. Located in Cambodia.",
+    "fact": "At sunrise it forms a perfect reflection in the entrance pond."
+  },
+  {
+    "filename": "11.jpg",
+    "title": "Sagrada Familia",
+    "description": "Gaudi’s magnificent temple under construction for more than a century. Located in Spain.",
+    "fact": "Each façade represents a different theme and has a unique style."
+  },
+  {
+    "filename": "12.jpg",
+    "title": "Big Ben & Westminster",
+    "description": "The most famous clock in the world and the heart of London. Located in United Kingdom.",
+    "fact": "Big Ben is the name of the bell, not the tower."
+  },
+  {
+    "filename": "13.jpg",
+    "title": "Niagara Falls",
+    "description": "One of the most powerful waterfall systems on Earth. Located in USA and Canada.",
+    "fact": "It moves backward about 30 cm each year due to erosion."
+  },
+  {
+    "filename": "14.jpg",
+    "title": "Sydney Opera House",
+    "description": "Australia’s architectural icon with its white sail-like roofs. Located in Australia.",
+    "fact": "Its roof is covered with more than one million ceramic tiles."
+  },
+  {
+    "filename": "15.jpg",
+    "title": "Petra",
+    "description": "An ancient city carved directly into red sandstone cliffs. Located in Jordan.",
+    "fact": "The Treasury was actually built as a mausoleum."
+  },
+  {
+    "filename": "16.jpg",
+    "title": "Fushimi Inari Shrine",
+    "description": "Thousands of red torii gates forming iconic pathways. Located in Japan.",
+    "fact": "The shrine has over 10,000 gates, many donated by individuals."
+  },
+  {
+    "filename": "17.jpg",
+    "title": "Golden Gate Bridge",
+    "description": "One of the most iconic bridges in the world. Located in USA.",
+    "fact": "Its official color is called International Orange."
+  },
+  {
+    "filename": "18.jpg",
+    "title": "Neuschwanstein Castle",
+    "description": "A fairytale Bavarian castle that inspired Disney’s designs. Located in Germany.",
+    "fact": "It was built as King Ludwig II’s private retreat."
+  },
+  {
+    "filename": "19.jpg",
+    "title": "Uluwatu Temple",
+    "description": "A famous Balinese temple on dramatic ocean cliffs. Located in Indonesia.",
+    "fact": "Traditional Kecak fire dance shows take place around it at sunset."
+  },
+  {
+    "filename": "20.jpg",
+    "title": "Burj Khalifa",
+    "description": "The tallest building in the world and a symbol of Dubai. Located in UAE.",
+    "fact": "If you watch the sunset at the base and then ride to the top, the sun appears above the horizon again — letting you see a second sunset."
+  },
+  {
+    "filename": "21.jpg",
+    "title": "Chichen Itza",
+    "description": "An ancient Mayan city with the iconic Pyramid of Kukulkan. Located in Mexico.",
+    "fact": "During equinoxes, a 'serpent shadow' appears on the steps."
+  },
+  {
+    "filename": "22.jpg",
+    "title": "Forbidden City",
+    "description": "A grand imperial palace complex in Beijing. Located in China.",
+    "fact": "It contains nearly a thousand buildings with symbolic colors."
+  },
+  {
+    "filename": "23.jpg",
+    "title": "Mount Rushmore",
+    "description": "A mountain carved with four US presidents' faces. Located in USA.",
+    "fact": "Each face is about 18 meters tall."
+  },
+  {
+    "filename": "24.jpg",
+    "title": "Louvre Pyramid",
+    "description": "A glass pyramid marking the entrance to the famous museum. Located in France.",
+    "fact": "Once criticized, now one of Paris’s major symbols."
+  },
+  {
+    "filename": "25.jpg",
+    "title": "Times Square",
+    "description": "The brightest and busiest square in New York. Located in USA.",
+    "fact": "Visited by around 50 million tourists every year."
+  },
+  {
+    "filename": "26.jpg",
+    "title": "The Shard",
+    "description": "A glass skyscraper dominating London’s skyline. Located in United Kingdom.",
+    "fact": "Designed by architect Renzo Piano."
+  },
+  {
+    "filename": "27.jpg",
+    "title": "Santorini Blue Domes",
+    "description": "The famous blue-domed churches of Santorini. Located in Greece.",
+    "fact": "The blue is believed to symbolize protection from evil."
+  },
+  {
+    "filename": "28.jpg",
+    "title": "St. Peter’s Basilica",
+    "description": "The main Catholic basilica of the Vatican. Located in Vatican.",
+    "fact": "Michelangelo’s dome remains an engineering masterpiece."
+  },
+  {
+    "filename": "29.jpg",
+    "title": "Alhambra",
+    "description": "A Moorish palace complex known for intricate carvings. Located in Spain.",
+    "fact": "Contains over 10,000 decorative patterns."
+  },
+  {
+    "filename": "30.jpg",
+    "title": "Matterhorn",
+    "description": "The most iconic peak of the Alps. Located in Switzerland.",
+    "fact": "Its silhouette inspired the Toblerone logo."
+  },
+  {
+    "filename": "31.jpg",
+    "title": "Pantheon",
+    "description": "A perfectly preserved ancient Roman temple. Located in Italy.",
+    "fact": "Its dome is the largest unreinforced concrete dome in the world."
+  },
+  {
+    "filename": "32.jpg",
+    "title": "Hollywood Sign",
+    "description": "The iconic symbol of the film industry. Located in USA.",
+    "fact": "Originally read HOLLYWOODLAND."
+  },
+  {
+    "filename": "33.jpg",
+    "title": "Brandenburg Gate",
+    "description": "Berlin’s most famous gate. Located in Germany.",
+    "fact": "The Quadriga was once taken by Napoleon."
+  },
+  {
+    "filename": "34.jpg",
+    "title": "Table Mountain",
+    "description": "A flat-topped mountain over Cape Town. Located in South Africa.",
+    "fact": "It has its own microclimate at the summit."
+  },
+  {
+    "filename": "35.jpg",
+    "title": "Sheikh Zayed Grand Mosque",
+    "description": "One of the most impressive modern mosques. Located in UAE.",
+    "fact": "It houses the world’s largest hand‑knotted carpet."
+  },
+  {
+    "filename": "36.jpg",
+    "title": "Edinburgh Castle",
+    "description": "A medieval fortress atop volcanic rock. Located in United Kingdom.",
+    "fact": "Built on the remains of an extinct volcano."
+  },
+  {
+    "filename": "37.jpg",
+    "title": "Dubai Marina",
+    "description": "A modern waterfront skyline of skyscrapers. Located in UAE.",
+    "fact": "One of the densest residential high‑rise areas globally."
+  },
+  {
+    "filename": "38.jpg",
+    "title": "Meiji Shrine",
+    "description": "Massive wooden torii gates in a lush Tokyo forest. Located in Japan.",
+    "fact": "The main gate is made from a 1500‑year‑old cypress."
+  },
+  {
+    "filename": "39.jpg",
+    "title": "Palace of Versailles",
+    "description": "A royal palace known for its lavish halls and gardens. Located in France.",
+    "fact": "The Hall of Mirrors contains 357 mirrors."
+  },
+  {
+    "filename": "40.jpg",
+    "title": "Iguazu Falls",
+    "description": "One of the largest waterfall systems in the world. Located in Brazil and Argentina.",
+    "fact": "It consists of over 270 separate cascades."
+  },
+  {
+  "filename": "41.jpg",
+  "title": "Tower Bridge",
+  "description": "One of London’s most recognizable bridges. Located in the United Kingdom.",
+  "fact": "Its bascules lift in about 90 seconds."
+},
+{
+  "filename": "42.jpg",
+  "title": "Grand Canyon",
+  "description": "One of the deepest and most spectacular canyons in the world. Located in the USA.",
+  "fact": "It is over 5 million years old."
+},
+{
+  "filename": "43.jpg",
+  "title": "Mount Fuji",
+  "description": "Japan’s sacred volcano with a perfect symmetrical shape. Located in Japan.",
+  "fact": "Its last eruption occurred in 1707."
+},
+{
+  "filename": "44.jpg",
+  "title": "Venice Canals",
+  "description": "The world’s most iconic city of canals and gondolas. Located in Italy.",
+  "fact": "The city is built on more than 100 small islands."
+},
+{
+  "filename": "45.jpg",
+  "title": "Cloud Gate (The Bean)",
+  "description": "A mirror-polished sculpture and a modern symbol of Chicago. Located in the USA.",
+  "fact": "Its surface consists of more than 160 steel panels."
+},
+{
+  "filename": "46.jpg",
+  "title": "Acropolis Museum",
+  "description": "The main museum of ancient Greek heritage. Located in Greece.",
+  "fact": "It is built directly above archaeological excavations."
+},
+{
+  "filename": "47.jpg",
+  "title": "Banff National Park",
+  "description": "A turquoise-lake paradise at the heart of the Canadian Rockies. Located in Canada.",
+  "fact": "Lake Louise is one of the most photographed places on Earth."
+},
+{
+  "filename": "48.jpg",
+  "title": "Hawaii Volcanoes",
+  "description": "Home to Kilauea, one of the most active volcanoes in the world. Located in the USA.",
+  "fact": "Flowing lava constantly reshapes the coastline."
+},
+{
+  "filename": "49.jpg",
+  "title": "Bali Rice Terraces",
+  "description": "Ancient green terraces carved into tropical hillsides. Located in Indonesia.",
+  "fact": "The Subak irrigation system has been in use for over 1000 years."
+},
+{
+  "filename": "50.jpg",
+  "title": "Blue Lagoon",
+  "description": "A geothermal lagoon with bright milky-blue water. Located in Iceland.",
+  "fact": "All its water is completely renewed every 40 hours."
+},
+{
+  "filename": "51.jpg",
+  "title": "Cappadocia Hot Air Balloons",
+  "description": "Famous balloon flights above surreal valleys. Located in Turkey.",
+  "fact": "Balloons can rise over 1000 meters above the ground."
+},
+{
+  "filename": "52.jpg",
+  "title": "Great Barrier Reef",
+  "description": "The world’s largest coral reef ecosystem. Located in Australia.",
+  "fact": "It is visible from space."
+},
+{
+  "filename": "53.jpg",
+  "title": "Mount Kilimanjaro",
+  "description": "The highest peak in Africa. Located in Tanzania.",
+  "fact": "It is one of the few snowy mountains near the equator."
+},
+{
+  "filename": "54.jpg",
+  "title": "Gyeongbokgung Palace",
+  "description": "The grand royal palace of the Joseon dynasty. Located in South Korea.",
+  "fact": "It was destroyed and rebuilt more than 10 times."
+},
+{
+  "filename": "55.jpg",
+  "title": "Taipei 101",
+  "description": "A former tallest skyscraper in the world. Located in Taiwan.",
+  "fact": "It is engineered to withstand powerful earthquakes."
+},
+{
+  "filename": "56.jpg",
+  "title": "Shibuya Crossing",
+  "description": "The busiest pedestrian crossing in the world. Located in Japan.",
+  "fact": "More than 2500 people cross it at once."
+},
+{
+  "filename": "57.jpg",
+  "title": "Dubai Frame",
+  "description": "A massive architectural frame uniting old and new Dubai. Located in the UAE.",
+  "fact": "It features a 25-meter-long glass floor."
+},
+{
+  "filename": "58.jpg",
+  "title": "Hassan II Mosque",
+  "description": "A grand oceanfront mosque with intricate Moroccan design. Located in Morocco.",
+  "fact": "Its minaret is one of the tallest religious structures in the world."
+},
+{
+  "filename": "59.jpg",
+  "title": "Mont Saint-Michel",
+  "description": "A tidal island crowned with a medieval monastery. Located in France.",
+  "fact": "At high tide, it becomes completely surrounded by water."
+},
+{
+  "filename": "60.jpg",
+  "title": "Bora Bora",
+  "description": "A tropical island with a crystal-clear turquoise lagoon. Located in French Polynesia.",
+  "fact": "Its lagoon is considered one of the cleanest in the world."
+},
+{
+  "filename": "61.jpg",
+  "title": "Gardens by the Bay",
+  "description": "A futuristic park known for its glowing supertrees. Located in Singapore.",
+  "fact": "The supertrees function as vertical solar collectors."
+},
+{
+  "filename": "62.jpg",
+  "title": "Pamukkale",
+  "description": "White travertine terraces filled with mineral-rich water. Located in Turkey.",
+  "fact": "The terraces’ colors shift depending on the light."
+},
+{
+  "filename": "63.jpg",
+  "title": "Amalfi Coast",
+  "description": "Colorful villages perched on steep cliffs above the sea. Located in Italy.",
+  "fact": "Its coastal road is one of the most scenic on the planet."
+},
+{
+  "filename": "64.jpg",
+  "title": "Giant’s Causeway",
+  "description": "A field of basalt hexagonal columns. Located in Northern Ireland.",
+  "fact": "It includes more than 40,000 natural stone columns."
+},
+{
+  "filename": "65.jpg",
+  "title": "Matterhorn Glacier Paradise",
+  "description": "The highest cable car station in Europe. Located in Switzerland.",
+  "fact": "It reaches an altitude of over 3800 meters."
+},
+{
+  "filename": "66.jpg",
+  "title": "Lake Bled",
+  "description": "A picturesque alpine lake with a church on an island. Located in Slovenia.",
+  "fact": "It is supplied by natural karst springs."
+},
+{
+  "filename": "67.jpg",
+  "title": "Hallstatt",
+  "description": "A charming lakeside Alpine village. Located in Austria.",
+  "fact": "It is one of the oldest continuously inhabited villages in Europe."
+},
+{
+  "filename": "68.jpg",
+  "title": "Helsinki Cathedral",
+  "description": "A neoclassical symbol of Finland’s capital. Located in Finland.",
+  "fact": "Twelve statues of apostles stand atop its roof."
+},
+{
+  "filename": "69.jpg",
+  "title": "Angkor Thom",
+  "description": "A temple famous for its giant smiling stone faces. Located in Cambodia.",
+  "fact": "Its towers feature more than 200 carved faces."
+},
+{
+  "filename": "70.jpg",
+  "title": "St. Mark’s Basilica",
+  "description": "Venice’s main cathedral with golden mosaics. Located in Italy.",
+  "fact": "Its floors are slightly tilted due to ground subsidence."
+},
+{
+  "filename": "71.jpg",
+  "title": "Bryce Canyon",
+  "description": "A canyon filled with orange hoodoo rock formations. Located in the USA.",
+  "fact": "It has the world’s largest concentration of hoodoos."
+},
+{
+  "filename": "72.jpg",
+  "title": "Mount Athos",
+  "description": "A sacred monastic peninsula. Located in Greece.",
+  "fact": "Many monasteries here are over 1000 years old."
+},
+{
+  "filename": "73.jpg",
+  "title": "Rio Favelas",
+  "description": "Colorful hillside neighborhoods of Rio de Janeiro. Located in Brazil.",
+  "fact": "The city has more than 700 favelas."
+},
+{
+  "filename": "74.jpg",
+  "title": "Meteora",
+  "description": "Monasteries built atop massive rock pillars. Located in Greece.",
+  "fact": "Monks once reached them using rope nets."
+},
+{
+  "filename": "75.jpg",
+  "title": "Royal Mile",
+  "description": "A historic street in Edinburgh’s old town. Located in Scotland.",
+  "fact": "It connects Edinburgh Castle and Holyrood Palace."
+},
+{
+  "filename": "76.jpg",
+  "title": "Alfama",
+  "description": "Lisbon’s oldest surviving district. Located in Portugal.",
+  "fact": "It withstood the massive 1755 earthquake."
+},
+{
+  "filename": "77.jpg",
+  "title": "Namsan Tower",
+  "description": "A panoramic observation tower in Seoul. Located in South Korea.",
+  "fact": "The base is surrounded by thousands of love locks."
+},
+{
+  "filename": "78.jpg",
+  "title": "Petra Monastery",
+  "description": "A massive temple carved into sandstone cliffs. Located in Jordan.",
+  "fact": "It is even larger than the famous Treasury."
+},
+{
+  "filename": "79.jpg",
+  "title": "Osaka Castle",
+  "description": "One of Japan’s most beautiful historic castles. Located in Japan.",
+  "fact": "Its white walls symbolize purity and renewal."
+},
+{
+  "filename": "80.jpg",
+  "title": "Charles Bridge",
+  "description": "A medieval stone bridge lined with statues. Located in Czechia.",
+  "fact": "Its foundation stone was laid by Emperor Charles IV."
+},
+{
+    "filename": "81.jpg",
+    "title": "Luxembourg Old Town",
+    "description": "A historic fortress city with cliffs, fortifications and stone bridges. Located in Luxembourg.",
+    "fact": "It was once considered one of the most fortified cities in Europe."
+  },
+  {
+    "filename": "82.jpg",
+    "title": "Pyramids of Meroë",
+    "description": "Ancient Nubian pyramids with steep angles. Located in Sudan.",
+    "fact": "Their slopes are much steeper than those of Egyptian pyramids."
+  },
+  {
+    "filename": "83.jpg",
+    "title": "Manhattan Skyline",
+    "description": "One of the most recognizable city skylines in the world. Located in the USA.",
+    "fact": "Manhattan contains some of the most expensive land on Earth."
+  },
+  {
+    "filename": "84.jpg",
+    "title": "Antelope Canyon",
+    "description": "A narrow canyon with wave-like sandstone walls. Located in the USA.",
+    "fact": "Formed by millions of years of flash flood erosion."
+  },
+  {
+    "filename": "85.jpg",
+    "title": "Anse Source d’Argent Beach",
+    "description": "A turquoise beach with smooth giant granite boulders. Located in Seychelles.",
+    "fact": "Its granite formations are among the oldest in the world."
+  },
+  {
+    "filename": "86.jpg",
+    "title": "Great Ocean Road",
+    "description": "A scenic coastal highway with sea cliffs and rock stacks. Located in Australia.",
+    "fact": "Built by World War I veterans."
+  },
+  {
+    "filename": "87.jpg",
+    "title": "Hallgrímskirkja",
+    "description": "A futuristic cathedral inspired by basalt columns. Located in Iceland.",
+    "fact": "It is the tallest building in Iceland."
+  },
+  {
+    "filename": "88.jpg",
+    "title": "Yosemite – El Capitan",
+    "description": "A massive granite monolith rising over Yosemite Valley. Located in the USA.",
+    "fact": "Yosemite Falls is the highest waterfall in North America."
+  },
+  {
+    "filename": "89.jpg",
+    "title": "Ha Long Bay",
+    "description": "An emerald bay filled with limestone karst islands. Located in Vietnam.",
+    "fact": "Many islands remain uninhabited."
+  },
+  {
+    "filename": "90.jpg",
+    "title": "Angel Falls",
+    "description": "The tallest uninterrupted waterfall on Earth. Located in Venezuela.",
+    "fact": "Its water plunges nearly one kilometer straight down."
+  },
+  {
+    "filename": "91.jpg",
+    "title": "Lauterbrunnen",
+    "description": "A Swiss valley with towering cliffs and waterfalls. Located in Switzerland.",
+    "fact": "The valley has 72 waterfalls."
+  },
+  {
+    "filename": "92.jpg",
+    "title": "Chiang Kai-shek Memorial Hall",
+    "description": "A national monument with white marble and blue roofs. Located in Taiwan.",
+    "fact": "Its square hosts major ceremonies and celebrations."
+  },
+  {
+    "filename": "93.jpg",
+    "title": "Golden Temple",
+    "description": "A sacred Sikh temple surrounded by water. Located in India.",
+    "fact": "The shrine is covered with over 750 kg of gold."
+  },
+  {
+    "filename": "94.jpg",
+    "title": "Hungarian Parliament",
+    "description": "A grand Neo-Gothic riverside building on the Danube. Located in Hungary.",
+    "fact": "It houses the Holy Crown of Hungary."
+  },
+  {
+    "filename": "95.jpg",
+    "title": "Dubai Miracle Garden",
+    "description": "The world’s largest flower garden. Located in the UAE.",
+    "fact": "More than 150 million flowers are used each season."
+  },
+  {
+    "filename": "96.jpg",
+    "title": "Krabi Beaches",
+    "description": "Dramatic limestone cliffs above turquoise bays. Located in Thailand.",
+    "fact": "The cliffs were formed from ancient coral reefs."
+  },
+  {
+    "filename": "97.jpg",
+    "title": "Vinicunca Rainbow Mountain",
+    "description": "A multicolored mountain formed by mineral layers. Located in Peru.",
+    "fact": "Its colors come from different oxidized minerals."
+  },
+  {
+    "filename": "98.jpg",
+    "title": "Petra – The Siq",
+    "description": "A narrow sandstone gorge leading into Petra. Located in Jordan.",
+    "fact": "Its cliffs reach heights of up to 80 meters."
+  },
+  {
+    "filename": "99.jpg",
+    "title": "Derinkuyu Underground City",
+    "description": "A vast ancient subterranean settlement. Located in Turkey.",
+    "fact": "It could accommodate up to 20,000 people."
+  },
+  {
+    "filename": "100.jpg",
+    "title": "Abu Simbel",
+    "description": "Temples of Ramses II carved into a cliff. Located in Egypt.",
+    "fact": "The temple complex was relocated during the construction of the Aswan Dam."
+  },
+  {
+    "filename": "101.jpg",
+    "title": "Cologne Cathedral",
+    "description": "One of Europe's greatest Gothic cathedrals. Located in Germany.",
+    "fact": "Its construction lasted more than 600 years."
+  },
+  {
+    "filename": "102.jpg",
+    "title": "Jeita Grotto",
+    "description": "A spectacular cave system with stalactites and lakes. Located in Lebanon.",
+    "fact": "It contains one of the largest known stalagmites."
+  },
+  {
+    "filename": "103.jpg",
+    "title": "Mont Blanc",
+    "description": "The highest mountain in Western Europe. Located in France and Italy.",
+    "fact": "Its height changes due to annual snow accumulation."
+  },
+  {
+    "filename": "104.jpg",
+    "title": "Plitvice Lakes",
+    "description": "A chain of turquoise lakes connected by waterfalls. Located in Croatia.",
+    "fact": "The park contains over 90 waterfalls."
+  },
+  {
+    "filename": "105.jpg",
+    "title": "Uluru",
+    "description": "A sacred monolithic sandstone rock. Located in Australia.",
+    "fact": "Most of Uluru's mass lies hidden underground."
+  },
+  {
+    "filename": "106.jpg",
+    "title": "Bangkok Grand Palace",
+    "description": "A royal complex with golden roofs and ornate temples. Located in Thailand.",
+    "fact": "Decorated with handmade ceramic and glass mosaics."
+  },
+  {
+    "filename": "107.jpg",
+    "title": "Meteora Panorama",
+    "description": "Monasteries perched atop massive rock pillars. Located in Greece.",
+    "fact": "The monastic complex is over 600 years old."
+  },
+  {
+    "filename": "108.jpg",
+    "title": "Neuschwanstein in Winter",
+    "description": "A fairytale Bavarian castle surrounded by snowy Alps. Located in Germany.",
+    "fact": "The castle inspired many Disney designs."
+  },
+  {
+    "filename": "109.jpg",
+    "title": "Arashiyama Bamboo Grove",
+    "description": "A tall bamboo forest forming a natural green tunnel. Located in Japan.",
+    "fact": "The wind creates a unique 'singing' sound in the grove."
+  },
+  {
+    "filename": "110.jpg",
+    "title": "Sahara – Erg Chebbi",
+    "description": "Huge golden dunes in the Moroccan Sahara. Located in Morocco.",
+    "fact": "Some dunes reach heights of up to 180 meters."
+  },
+  {
+    "filename": "111.jpg",
+    "title": "Matterhorn & Lake Riffelsee",
+    "description": "A perfect reflection of the Matterhorn in a high Alpine lake. Located in Switzerland.",
+    "fact": "One of the most photographed mountains in the world."
+  },
+  {
+    "filename": "112.jpg",
+    "title": "Hagia Sophia",
+    "description": "A monumental structure that served as both cathedral and mosque. Located in Turkey.",
+    "fact": "Its massive dome was an engineering marvel of its time."
+  },
+  {
+    "filename": "113.jpg",
+    "title": "Port Hercules",
+    "description": "Monaco’s luxury marina surrounded by hills and pastel buildings. Located in Monaco.",
+    "fact": "Monaco is the most densely populated country in the world."
+  },
+  {
+    "filename": "114.jpg",
+    "title": "Palm Jumeirah",
+    "description": "An artificial island shaped like a palm tree. Located in the UAE.",
+    "fact": "Its construction increased Dubai’s coastline by 56 kilometers."
+  },
+  {
+    "filename": "115.jpg",
+    "title": "Great Zimbabwe",
+    "description": "The ancient stone ruins of the Kingdom of Zimbabwe. Located in Zimbabwe.",
+    "fact": "Structures were built without any mortar."
+  },
+  {
+    "filename": "116.jpg",
+    "title": "Norwegian Fjords",
+    "description": "Deep glacier-carved fjords with towering cliffs. Located in Norway.",
+    "fact": "Some fjords reach depths of over 1300 meters."
+  },
+  {
+    "filename": "117.jpg",
+    "title": "Maldives Overwater Villas",
+    "description": "Bungalows standing directly above a crystal-clear lagoon. Located in the Maldives.",
+    "fact": "Most villas stand on stilts above coral reefs."
+  },
+  {
+    "filename": "118.jpg",
+    "title": "Easter Island Moai",
+    "description": "Massive stone statues facing the ocean. Located in Chile.",
+    "fact": "Many statues have hidden bodies underground."
+  },
+  {
+    "filename": "119.jpg",
+    "title": "Kiyomizu-dera",
+    "description": "A wooden temple on tall pillars overlooking Kyoto. Located in Japan.",
+    "fact": "Built entirely without the use of nails."
+  },
+  {
+    "filename": "120.jpg",
+    "title": "Salzburg Old Town",
+    "description": "The baroque heart of Mozart’s birthplace. Located in Austria.",
+    "fact": "It has remained largely unchanged since the 17th century."
+  }
+]

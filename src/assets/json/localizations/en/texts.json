@@ -1,0 +1,204 @@
+{
+    "settings": "Settings",
+    "sound": "Sound",
+    "music": "Music",
+    "level": "Level",
+    "next": "Next",
+    "level_$_completed": "Level $ completed",
+    "level_$_failed": "Level $ failed",
+    "play": "Play",
+    "leaderboard": "Leaderboard",
+    "shop": "Shop",
+    "auth_title": "Authorization",
+    "auth_text": "- reliable saving of progress\n- access to the leaderboard",
+    "auth_btn": "Sign in",
+    "auth_error": "Failed to sign in",
+    "error": "Error",
+    "error_reward": "Video is not available",
+    "def_player_name": "Player",
+    "restart": "Restart",
+    "congratulations": "Congratulations!",
+    "continue": "Continue",
+    "more": "More",
+    "ok": "Ok",
+    "cancel": "Cancel",
+    "random": "Random",
+    "receive": "Receive",
+    "get": "Get",
+    "play_on": "Play on",
+    "give_up": "Give up",
+    "available": "Available",
+    "defeat": "Defeat",
+    "ready": "Ready",
+    "not_ready": "Not ready",
+    "free": "Free",
+    "skip": "Skip",
+    "close": "Close",
+    "open": "Open",
+    "buy": "Buy",
+    "pause": "Pause",
+    "main_menu": "Main menu",
+    "achievements": "Achievements",
+
+    "piggy_bank": "Piggy bank",
+    "piggy_full": "Full!",
+    "piggy_description": "COMPLETE LEVELS.\nAND COLLECT $ MONEY,\nTO BREAK THE PIGGY!",
+    "piggy_description_full": "The piggy is full!\nIt contains $ money. Break it,\nand you will get the contents!",
+    "piggy_break": "Break!",
+
+    "beginners_set": "Beginners Set",
+    "default_set": "All in One",
+    "not_enough": "Not enough",
+    "purchase_failed": "Purchase failed.\nPlease refresh the page.",
+
+    "main_menu_calendar_button": "Main menu",
+    "x2_reward": "x2 REWARD",
+    "mastery": "Mastery",
+    "paises": "Great!|Good!|Well!|Excellent!|Amazing!|Perfect!|Super!|Brilliant!|Incredible!",
+
+    "out_of_moves": "Out of moves",
+    "add_extra_moves": "Add extra moves to continue",
+    "let_it_go": "Give up",
+    "moves": "Moves",
+    "are_you_sure": "Are you sure?",
+    "you_will_lose_1_life": "You will lose 1 life",
+    "no_lifes": "No lives left",
+    "not_enough_place": "Not enough place",
+
+    "lifes": "Lifes",
+    "next_life_in": "Next life in",
+
+    "reward_timer_text": "Reward will appear in",
+    "click_for_continue": "Click anywhere\nto continue the game",
+
+    "tutor": "Drag bubbles with words\nfrom one category to another\nto combine them",
+
+    "you_open_new_bonus": "You opened a new bonus!",
+
+    "mechanic_extra_bubbles_name": "Extra bubbles",
+    "mechanic_extra_bubbles_description": "Now you can add extra bubbles to make it easier to pass levels",
+
+    "mechanic_tips_name": "Tip",
+    "mechanic_tips_description": "Highlights two bubbles from the same category",
+
+    "mechanic_auto_collect_name": "Auto collect",
+    "mechanic_auto_collect_description": "Automatically collects a random category of bubbles",
+
+    "mechanic_achives_name": "Achievements",
+    "mechanic_achives_description": "Achieve goals and get prizes",
+
+    "mechanic_leaderboard_name": "Leaderboard",
+    "mechanic_leaderboard_description": "Compete with other players!",
+
+    "mechanic_shop_name": "Shop",
+    "mechanic_shop_description": "Here you can buy bonuses at a discount",
+
+    "mechanic_piggy_name": "Piggy",
+    "mechanic_piggy_description": "A profitable investment",
+
+    "mechanic_info_moves": "Attention!\nThe number of moves is limited.",
+    "mechanic_info_extra_moves": "For each 5 correct moves,\nyou will receive an additional move.",
+    "mechanic_info_extra_bubbles": "Add extra bubbles\n to make it easier",
+    "mechanic_info_tips": "Highlight two bubbles\nfrom the same category",
+    "mechanic_info_auto_collect": "Quickly and easily collect\n a random category of bubbles",
+    
+
+    "achive_[level_1]_title": "Started!",
+    "achive_[level_1]_description": "Complete the first level.",
+
+    "achive_[level_10]_title": "Jubilee level",
+    "achive_[level_10]_description": "Complete 10 levels.",
+
+    "achive_[level_100]_title": "Ten by ten",
+    "achive_[level_100]_description": "Complete 100 levels.",
+
+    "achive_[level_1000]_title": "Ten by ten by ten",
+    "achive_[level_1000]_description": "Complete 1 000 levels.",
+
+    "achive_[level_10000]_title": "Titan",
+    "achive_[level_10000]_description": "Let's see who can complete 10 000 levels.",
+
+    "achive_[score_100]_title": "100%",
+    "achive_[score_100]_description": "Collect 100 mastery.",
+
+    "achive_[score_1000]_title": "1000%",
+    "achive_[score_1000]_description": "Collect 1 000 mastery.",
+
+    "achive_[score_10000]_title": "Certified master",
+    "achive_[score_10000]_description": "Collect 10 000 mastery.",
+
+    "achive_[score_100000]_title": "Master among masters",
+    "achive_[score_100000]_description": "Collect 100 000 mastery.",
+
+    "achive_[score_1000000]_title": "Legend",
+    "achive_[score_1000000]_description": "I doubt you can collect that much mastery.",
+
+    "achive_[gain_coins_100]_title": "Change",
+    "achive_[gain_coins_100]_description": "Collect 100 coins.",
+
+    "achive_[gain_coins_1000]_title": "Enough for something",
+    "achive_[gain_coins_1000]_description": "Collect 1 000 coins.",
+
+    "achive_[gain_coins_10000]_title": "Reasonable amount",
+    "achive_[gain_coins_10000]_description": "Collect 10 000 coins.",
+
+    "achive_[gain_coins_100000]_title": "Black day",
+    "achive_[gain_coins_100000]_description": "Collect 100 000 coins.",
+
+    "achive_[gain_coins_1000000]_title": "Millionaire",
+    "achive_[gain_coins_1000000]_description": "Collect 1 000 000 coins.",
+
+    "achive_[spend_coins_100]_title": "Small losses",
+    "achive_[spend_coins_100]_description": "Spend 100 coins.",
+
+    "achive_[spend_coins_1000]_title": "Tipping",
+    "achive_[spend_coins_1000]_description": "Collect 1 000 coins.",
+
+    "achive_[spend_coins_10000]_title": "For myself",
+    "achive_[spend_coins_10000]_description": "Collect 10 000 coins.",
+
+    "achive_[spend_coins_100000]_title": "Black day",
+    "achive_[spend_coins_100000]_description": "Collect 100 000 coins.",
+
+    "achive_[spend_coins_1000000]_title": "That's a lot",
+    "achive_[spend_coins_1000000]_description": "Collect 1 000 000 coins.",
+
+    "achive_[only_auto_collect]_title": "Lazy",
+    "achive_[only_auto_collect]_description": "Complete the level only with the magnet.",
+
+    "achive_[use_all_boosters]_title": "All methods",
+    "achive_[use_all_boosters]_description": "Use all bonuses in one level.",
+
+    "achive_[no_one_correct_move]_title": "Stubborn",
+    "achive_[no_one_correct_move]_description": "Lose the level, without making any correct moves.",
+
+    "achive_[extra_continue]_title": "Almost there",
+    "achive_[extra_continue]_description": "Continue the level after the end of moves.",
+
+    "achive_[extra_lifes]_title": "Immortal",
+    "achive_[extra_lifes]_description": "Buy extra lives.",
+
+    "achive_[music_off]_title": "Shh...",
+    "achive_[music_off]_description": "Turn off the music.",
+
+    "achive_[excellent_level]_title": "Perfectionist",
+    "achive_[excellent_level]_description": "Complete the level without errors.\n(Starting from the 5th level. Without using hints and auto collect)",
+
+    "achive_[recursion]_title": "Matryoshka",
+    "achive_[recursion]_description": "Collect a category using another category.",
+
+    "achive_[2x2]_title": "2x2",
+    "achive_[2x2]_description": "Combine 2 bubbles, each containing 2 words.",
+
+    "achive_[levels_seria_10]_title": "Sprint",
+    "achive_[levels_seria_10]_description": "Complete 10 levels in a row.",
+
+    "achive_[days_10]_title": "Me as always",
+    "achive_[days_10]_description": "Enter the game 10 different days.",
+
+    "achive_[days_seria_7]_title": "Habit",
+    "achive_[days_seria_7]_description": "Enter the game 7 days in a row.",
+
+    "achive_[all_achives]_title": "And this is all?",
+    "achive_[all_achives]_description": "Get all achievements.\nIf you dare."
+}

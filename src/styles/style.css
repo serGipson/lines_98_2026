@@ -1,0 +1,63 @@
+@import "reset.css";
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    position: fixed;
+    width: 100%;
+}
+
+body {
+    background-image: linear-gradient(
+        #0232ad,
+        #54add0cb
+      ), url("./images/back.png");
+    background-color: #1E4284;
+    background-repeat: repeat;
+    background-size: auto;
+    background-position: center;
+    overflow: hidden;
+    display: block;
+}
+
+.myCanvas {
+    display: block;
+    margin: auto;
+    box-shadow: 0 0 10px rgb(0, 0, 0);
+}   
+
+.unselectable {
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -ms-touch-action: none;
+    -webkit-text-size-adjust: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+
+    -webkit-user-drag: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.selectable {
+    -webkit-touch-callout: text;
+    -webkit-user-select: text;
+    -khtml-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+}
+
+.hide_scroll::-webkit-scrollbar {
+    display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.hide_scroll {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+}

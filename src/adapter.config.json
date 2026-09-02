@@ -1,0 +1,74 @@
+{
+    "Base": {
+        "game_code": "BUBBLES_AND_WORDS_BASE",
+        "flags": {
+            "only_one_locale": "ru",
+            "in_level_ads_min_interval": 2
+        }
+    },
+    "Site": {
+        "game_code": "BUBBLES_AND_WORDS_SITE",
+        "platform": "Base",
+        "flags": {
+            "only_one_locale": "ru",
+            "key": [107,101,118,105,110,46,103,97,109,101,115],
+            "url": [104,116,116,112,115,58,47,47,107,101,118,105,110,46,103,97,109,101,115,47]
+        }
+    },
+    "Yandex": {
+        "game_code": "BUBBLES_AND_WORDS_YANDEX",
+        "flags": {
+            "key": [47,53,53,53,51,50,50,47],
+            "url": [104,116,116,112,115,58,47,47,121,97,110,100,101,120,46,114,117,47,103,97,109,101,115,47,97,112,112,47,53,53,53,51,50,50]
+        }   
+    },
+    "CrazyGamesBasic": {
+        "game_code": "BUBBLES_AND_WORDS_CRAZYGAMESBASIC",
+        "flags": {
+            "only_one_locale": "en",
+            "no_server_time": true,
+            "key": [99,114,97,122,121,103,97,109,101,115]
+        }
+    },
+    "CrazyGames": {
+        "game_code": "BUBBLES_AND_WORDS_CRAZYGAMES",
+        "flags": {
+            "only_one_locale": "en",
+            "no_server_time": true,
+            "key": [99,114,97,122,121,103,97,109,101,115]
+        }
+    },
+    "Vk": {
+        "game_code": "BUBBLES_AND_WORDS_VK",
+        "ok_game_code": "BUBBLES_AND_WORDS_OK",
+        "catalog_url": "https://dravk.ru/bubbles_and_words/vkok/shop/catalog_vk.json",
+        "ok_catalog_url": "https://dravk.ru/bubbles_and_words/vkok/shop/catalog_ok.json",
+        "flags": {
+            "only_one_locale": "ru",
+            "ads_after_level": true,
+            "key": [47,100,114,97,118,107,46,114,117,47],
+            "url": [104,116,116,112,115,58,47,47,100,114,97,118,107,46,114,117,47,98,117,98,98,108,101,115,95,97,110,100,95,119,111,114,100,115,47,118,107,111,107]
+        }
+    },
+    "Youtube": {
+        "game_code": "BUBBLES_AND_WORDS_YOUTUBE",
+        "flags": {
+            "no_server_time": true,
+            "off_json_hash": true
+        }
+    },
+    "GameDistribution": {
+        "game_code": "BUBBLES_AND_WORDS_GAMEDISTRIBUTION",
+        "app_id": "af2c680fee4c4a2ebac111379099d3d1",
+        "flags": {
+            "only_one_locale": "en",
+            "no_server_time": true
+        }
+    },
+    "Playgama": {
+        "game_code": "BUBBLES_AND_WORDS_PLAYGAMA",
+        "flags": {
+            "no_server_time": true
+        }
+    }
+}

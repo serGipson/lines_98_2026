@@ -1,0 +1,209 @@
+{
+    "settings": "Настройки",
+    "sound": "Звук",
+    "music": "Музыка",
+    "level": "Уровень",
+    "next": "Дальше",
+    "level_$_completed": "Уровень $ завершён",
+    "level_$_failed": "Уровень $ не пройден",
+    "play": "Играть",
+    "leaderboard": "Таблица лидеров",
+    "shop": "Магазин",
+    "auth_title": "Авторизация",
+    "auth_text": "- надёжное сохранение прогресса\n- доступ к таблице лидеров",
+    "auth_btn": "Войти",
+    "auth_error": "Не удалось войти",
+    "error": "Ошибка",
+    "error_reward": "Видео недоступно",
+    "def_player_name": "Игрок",
+    "restart": "Начать заново",
+    "congratulations": "Поздравляем!",
+    "continue": "Продолжить",
+    "more": "Ещё",
+    "ok": "Ок",
+    "cancel": "Отмена",
+    "random": "Случайный",
+    "receive": "Получить",
+    "get": "Взять",
+    "play_on": "Продолжить",
+    "give_up": "Сдаться",
+    "available": "Доступно",
+    "defeat": "Поражение",
+    "ready": "Готово",
+    "not_ready": "Не готово",
+    "free": "Бесплатно",
+    "skip": "Пропустить",
+    "close": "Закрыть",
+    "open": "Открыть",
+    "buy": "Купить",
+    "pause": "Пауза",
+    "main_menu": "Главное меню",
+    "achievements": "Достижения",
+
+    "piggy_bank": "Копилка",
+    "piggy_full": "Заполнена!",
+    "piggy_description": "ПРОХОДИТЕ УРОВНИ.\nИ СОБЕРИТЕ $ МОНЕТ,\nЧТОБЫ РАЗБИТЬ КОПИЛКУ!",
+    "piggy_description_full": "Копилка заполнена!\nВ ней $ монет. Разбейте её,\nчтобы получить содержимое!",
+    "piggy_break": "Разбить!",
+
+    "beginners_set": "Набор для начинающих",
+    "default_set": "Всё в одном",
+    "not_enough": "Недостаточно",
+    "purchase_failed": "Покупка не завершена.\nПопробуйте обновить страницу.",
+
+    "main_menu_calendar_button": "Главное меню",
+    "x2_reward": "x2 НАГРАДА",
+    "mastery": "Мастерство",
+    "paises": "Великолепно!|Отлично!|Супер!|Превосходно!|Невероятно!|Удивительно!|Успешно!",
+
+    "out_of_moves": "Ходов больше нет",
+    "add_extra_moves": "Добавить дополнительные ходы, чтобы продолжить",
+    "let_it_go": "Сдаться",
+    "moves": "Ходов",
+    "are_you_sure": "Вы уверены?",
+    "you_will_lose_1_life": "Вы потеряете 1 жизнь",
+    "no_lifes": "Жизни закончились",
+    "not_enough_place": "Недостаточно места",
+
+    "lifes": "Жизни",
+    "next_life_in": "Следующая жизнь через",
+
+    "reward_timer_text": "Реклама отобразится через",
+    "click_for_continue": "Нажмите в любом месте\nдля продолжения игры",
+
+    "tutor": "Перетягивайте пузыри со словами\nиз одной категории на друг друга,\nчтобы объединить их",
+
+    "you_opened_new_bonus": "Вы открыли новый бонус!",
+
+    "mechanic_extra_bubbles_name": "Дополнительные пузыри",
+    "mechanic_extra_bubbles_description": "Теперь вы сможете добавить дополнительные пузыри, чтобы было проще проходить уровни",
+
+    "mechanic_tips_name": "Подсказка",
+    "mechanic_tips_description": "Подсвечивает два пузыря из одной категории",
+
+    "mechanic_auto_collect_name": "Автосбор",
+    "mechanic_auto_collect_description": "Собирает одну случайную категорию пузырей автоматически",
+
+    "mechanic_achives_name": "Достижения",
+    "mechanic_achives_description": "Достигайте целей и получайте призы",
+
+    "mechanic_leaderboard_name": "Таблица лидеров",
+    "mechanic_leaderboard_description": "Соревнуйтесь с другими игроками!",
+
+    "mechanic_shop_name": "Магазин",
+    "mechanic_shop_description": "Тут вы сможете купить бонусы по выгодным ценам",
+
+    "mechanic_piggy_name": "Копилка",
+    "mechanic_piggy_description": "Выгодная инвестиция",
+
+
+    "mechanic_info_moves": "Внимание!\nКоличество ходов ограничено.",
+    "mechanic_info_extra_moves": "За каждые 5 правильных ходов,\nвы получите дополнительный ход.",
+    "mechanic_info_extra_bubbles": "Добавьте дополнительные пузыри,\nчтобы было проще",
+    "mechanic_info_tips": "Подсветите два пузыря\nиз одной категории",
+    "mechanic_info_auto_collect": "Быстро и просто соберите\nодну случайную категорию пузырей",
+
+
+    "achive_[level_1]_title": "Начали!",
+    "achive_[level_1]_description": "Пройдите первый уровень.",
+
+    "achive_[level_10]_title": "Юбилейный уровень",
+    "achive_[level_10]_description": "Пройдите 10 уровней.",
+
+    "achive_[level_100]_title": "10 по 10",
+    "achive_[level_100]_description": "Пройдите 100 уровней.",
+
+    "achive_[level_1000]_title": "10 по 10 по 10",
+    "achive_[level_1000]_description": "Пройдите 1 000 уровней.",
+
+    "achive_[level_10000]_title": "Титан",
+    "achive_[level_10000]_description": "Посмотрим, кто сможет пройти 10 000 уровней.",
+
+
+    "achive_[score_100]_title": "Мастер на 100%!",
+    "achive_[score_100]_description": "Соберите 100 мастерства.",
+
+    "achive_[score_1000]_title": "Мастер на 1 000%!",
+    "achive_[score_1000]_description": "Соберите 1 000 мастерства.",
+
+    "achive_[score_10000]_title": "Дипломированный мастер",
+    "achive_[score_10000]_description": "Соберите 10 000 мастерства.",
+
+    "achive_[score_100000]_title": "Мастер среди мастеров",
+    "achive_[score_100000]_description": "Соберите 100 000 мастерства.",
+
+    "achive_[score_1000000]_title": "Легенда",
+    "achive_[score_1000000]_description": "Сомневаюсь, что вы сможете собрать столько мастерства.",
+
+
+    "achive_[gain_coins_100]_title": "Мелочь",
+    "achive_[gain_coins_100]_description": "Соберите 100 монет.",
+
+    "achive_[gain_coins_1000]_title": "На что-нибудь хватит",
+    "achive_[gain_coins_1000]_description": "Соберите 1 000 монет.",
+
+    "achive_[gain_coins_10000]_title": "Приличные деньги",
+    "achive_[gain_coins_10000]_description": "Соберите 10 000 монет.",
+
+    "achive_[gain_coins_100000]_title": "На чёрный день",
+    "achive_[gain_coins_100000]_description": "Соберите 100 000 монет.",
+
+    "achive_[gain_coins_1000000]_title": "Миллионер",
+    "achive_[gain_coins_1000000]_description": "Соберите 1 000 000 монет.",
+
+
+    "achive_[spend_coins_100]_title": "Мелкие потери",
+    "achive_[spend_coins_100]_description": "Потратьте 100 монет.",
+
+    "achive_[spend_coins_1000]_title": "На чай",
+    "achive_[spend_coins_1000]_description": "Потратьте 1 000 монет.",
+
+    "achive_[spend_coins_10000]_title": "Это для себя",
+    "achive_[spend_coins_10000]_description": "Потратьте 10 000 монет.",
+
+    "achive_[spend_coins_100000]_title": "Чёрный день",
+    "achive_[spend_coins_100000]_description": "Потратьте 100 000 монет.",
+
+    "achive_[spend_coins_1000000]_title": "Гуляем на все",
+    "achive_[spend_coins_1000000]_description": "Потратьте 1 000 000 монет.",
+
+
+    "achive_[only_auto_collect]_title": "Налегке",
+    "achive_[only_auto_collect]_description": "Пройдите уровень только с магнитом.",
+
+    "achive_[use_all_boosters]_title": "Все методы",
+    "achive_[use_all_boosters]_description": "Используйте все бонусы в одном уровне.",
+
+    "achive_[no_one_correct_move]_title": "Упёртый",
+    "achive_[no_one_correct_move]_description": "Проиграйте уровень, не сделав ни одного правильного хода.",
+
+    "achive_[extra_continue]_title": "Второе дыхание",
+    "achive_[extra_continue]_description": "Продолжить уровень после конца ходов.",
+
+    "achive_[extra_lifes]_title": "Бессмертие",
+    "achive_[extra_lifes]_description": "Купите дополнительные жизни.",
+
+    "achive_[music_off]_title": "Тс-с...",
+    "achive_[music_off]_description": "Выключите музыку.",
+
+    "achive_[excellent_level]_title": "Перфекционист",
+    "achive_[excellent_level]_description": "Пройдите уровень без ошибок.\n(Начиная с 5 уровня. Без использования подсказок и автосборки)",
+
+    "achive_[recursion]_title": "Матрёшка",
+    "achive_[recursion]_description": "Собирете категорию с использованием другой категории.",
+
+    "achive_[2x2]_title": "2x2",
+    "achive_[2x2]_description": "Объедините 2 пузыря, в которых по 2 слова.",
+
+    "achive_[levels_seria_10]_title": "Спринт",
+    "achive_[levels_seria_10]_description": "Пройдите 10 уровней подряд.",
+
+    "achive_[days_10]_title": "Мне как всегда",
+    "achive_[days_10]_description": "Заходите в игру 10 разных дней.",
+
+    "achive_[days_seria_7]_title": "Привычка",
+    "achive_[days_seria_7]_description": "Заходите в игру 7 дней подряд.",
+
+    "achive_[all_achives]_title": "И это всё?",
+    "achive_[all_achives]_description": "Получите все достижения.\nЕсли насмелитесь."
+}
