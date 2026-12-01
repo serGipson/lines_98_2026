@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { Point } from "../../interfaces";
+import { Point } from "../../../interfaces";
 import { cleanPathCache, findPath } from "./findPath";
 import { fieldFromRows } from "./testHelpers";
 

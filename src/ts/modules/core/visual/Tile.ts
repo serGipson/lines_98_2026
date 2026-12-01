@@ -1,10 +1,10 @@
 import { Graphics } from "pixi.js-legacy";
-import UiContainer from "../../ui/adaptive/UiContainer";
+import UiContainer from "../../../ui/adaptive/UiContainer";
 import { TILE_SIZE } from "./constants";
 import { Ball } from "./Ball";
 import { animFlash } from "./visualFunctions";
-import { SECOND } from "../../constants";
-import { setPromisesTimer } from "../../helpingFunctiouns";
+import { SECOND } from "../../../constants";
+import { setPromisesTimer } from "../../../helpingFunctiouns";
 
 export class Tile extends UiContainer {
     private back: Graphics = new Graphics();

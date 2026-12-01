@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { Point } from "../../interfaces";
+import { Point } from "../../../interfaces";
 import { DIAGONAL_DIRECTION, HORIZONTAL_DIRECTION, VERTICAL_DIRECTION } from "./constants";
 import { findMatches } from "./findMatches";
 import { fieldFromRows, line, sortPoints } from "./testHelpers";

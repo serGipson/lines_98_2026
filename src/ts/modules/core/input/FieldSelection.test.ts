@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { Point } from "../../interfaces";
+import { Point } from "../../../interfaces";
 import { FieldSelection } from "./FieldSelection";
-import { isThereRaisedBall } from "./logicFunctions";
-import { fieldFromRows } from "./testHelpers";
+import { isThereRaisedBall } from "../logic/logicFunctions";
+import { fieldFromRows } from "../logic/testHelpers";
 
 const p = (x: number, y: number): Point => ({ x, y });
 const str = (point: Point): string => `${point.x},${point.y}`;

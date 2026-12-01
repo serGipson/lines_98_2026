@@ -7,7 +7,7 @@
  */
 
 import type { Container, FederatedPointerEvent } from "pixi.js-legacy";
-import { Point } from "../../interfaces";
+import { Point } from "../../../interfaces";
 
 export interface GridSize {
     rows: number;

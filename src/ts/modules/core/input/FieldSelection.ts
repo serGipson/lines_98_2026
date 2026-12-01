@@ -4,7 +4,7 @@
  * and reports it through the handlers, so it can be unit-tested in plain Node.
  */
 
-import { Point } from "../../interfaces";
+import { Point } from "../../../interfaces";
 
 export interface FieldSelectionHandlers {
     /** Logic: is there a grown ball in this cell? */

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { Point } from "../../interfaces";
+import { Point } from "../../../interfaces";
 import { FieldInput, GridSize, positionToCell } from "./FieldInput";
 
 const GRID: GridSize = { rows: 9, cols: 9, cellSize: 100 };

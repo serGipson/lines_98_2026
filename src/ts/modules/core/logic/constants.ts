@@ -1,4 +1,4 @@
-import { Point } from "../../interfaces";
+import { Point } from "../../../interfaces";
 
 export const FIELD_SIZE: number = 9;
 
@@ -30,14 +30,8 @@ export const NEW_BALLS_COUNT: number = 3;
 
 export const COUNT_FOR_MATCH: number = 5;
 
-export const TILE_SIZE: number = 100;
-export const BALL_SIZE: number = TILE_SIZE * .7;
-
 export const HORIZONTAL_DIRECTION: Point = { x: 1, y: 0 };
 export const VERTICAL_DIRECTION: Point = { x: 0, y: 1 };
 export const DIAGONAL_DIRECTION: Point = { x: 1, y: 1 };
-
-export const BALL_RISED_SCALE: number = 1;
-export const BALL_UNRISED_SCALE: number = .35;
 
 export const HISTORY_MAX_LENGTH: number = 100;

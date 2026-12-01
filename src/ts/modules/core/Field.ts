@@ -1,12 +1,12 @@
-import { LogicalField } from "./LogicField";
-import { VisualField } from "./VisualField";
+import { LogicalField } from "./logic/LogicField";
+import { VisualField } from "./visual/VisualField";
 import UiContainer from "../../ui/adaptive/UiContainer";
 import { Point } from "../../interfaces";
 import { getNewPromiseObject } from "../../helpingFunctiouns";
-import { Changes, FieldData } from "./interfaces";
-import { FieldSelection } from "./FieldSelection";
-import { FieldInput } from "./FieldInput";
-import { TILE_SIZE } from "./constants";
+import { Changes, FieldData } from "./logic/interfaces";
+import { FieldSelection } from "./input/FieldSelection";
+import { FieldInput } from "./input/FieldInput";
+import { TILE_SIZE } from "./visual/constants";
 
 export class Field extends UiContainer {
     protected logicalField: LogicalField = new LogicalField();

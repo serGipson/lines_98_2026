@@ -1,8 +1,8 @@
-import { PI } from "../../constants";
-import { pixiBuilder } from "../../modules/pixiBuilder";
-import UiContainer from "../../ui/adaptive/UiContainer";
-import UiGraphics from "../../ui/adaptive/UiGraphics";
-import { IconButton } from "../../ui/buttons/IconButton";
+import { PI } from "../../../constants";
+import { pixiBuilder } from "../../pixiBuilder";
+import UiContainer from "../../../ui/adaptive/UiContainer";
+import UiGraphics from "../../../ui/adaptive/UiGraphics";
+import { IconButton } from "../../../ui/buttons/IconButton";
 import { Ball } from "./Ball";
 import { InfoPanelInitData } from "./interfaces";
 import { BALL_BUILDER_KEY } from "./VisualField";

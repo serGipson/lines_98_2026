@@ -1,10 +1,10 @@
-import { animObj, Ease, packAnimToPromise, stopAnimations, Tween } from "../../animation";
-import { BOTTOM, LEFT, PI, RIGHT, SECOND, TOP } from "../../constants";
-import { absAngle, matchAngle } from "../../helpingFunctiouns";
-import { Point } from "../../interfaces";
-import { particles } from "../../modules/particles";
-import { WorldTransform } from "../../modules/pixiBuilder";
-import { Ripple } from "../../ui/Ripple";
+import { animObj, Ease, packAnimToPromise, stopAnimations, Tween } from "../../../animation";
+import { BOTTOM, LEFT, PI, RIGHT, SECOND, TOP } from "../../../constants";
+import { absAngle, matchAngle } from "../../../helpingFunctiouns";
+import { Point } from "../../../interfaces";
+import { particles } from "../../particles";
+import { WorldTransform } from "../../pixiBuilder";
+import { Ripple } from "../../../ui/Ripple";
 import { Ball } from "./Ball";
 import { BALL_RISED_SCALE, BALL_SIZE, BALL_UNRISED_SCALE, TILE_SIZE } from "./constants";
 

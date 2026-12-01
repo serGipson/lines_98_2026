@@ -1,6 +1,4 @@
-import { Point } from "../../interfaces";
-import { Ball } from "./Ball";
-import { Tile } from "./Tile";
+import { Point } from "../../../interfaces";
 
 export interface FieldData {
     score: number;
@@ -23,15 +21,4 @@ export interface StepChanges {
 export interface Changes extends StepChanges {
     move: Array<Point>;
     score: number;
-};
-
-export interface AnimCollectData {
-    ball: Ball;
-    wait: number;
-    tile: Tile;
-};
-
-export interface InfoPanelInitData {
-    backStepCallback: () => void;
-    cancelCallback: () => void;
 };

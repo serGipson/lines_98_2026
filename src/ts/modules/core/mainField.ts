@@ -4,8 +4,8 @@ import { loader } from "../loader";
 import { storage } from "../../modules/storages/storage";
 import { LEVEL_PROGRESS_STORAGE_KEY } from "../../modules/storages/storageItems";
 import { Field } from "./Field";
-import { InfoPanel } from "./InfoPanel";
-import { FieldData } from "./interfaces";
+import { InfoPanel } from "./visual/InfoPanel";
+import { FieldData } from "./logic/interfaces";
 
 export class MainField extends Field {
     private infoPanel: InfoPanel = new InfoPanel();

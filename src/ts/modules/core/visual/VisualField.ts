@@ -1,14 +1,16 @@
 import { Container } from "pixi.js-legacy";
-import { Point } from "../../interfaces";
-import UiContainer from "../../ui/adaptive/UiContainer";
+import { Point } from "../../../interfaces";
+import UiContainer from "../../../ui/adaptive/UiContainer";
 import { Tile } from "./Tile";
 import { Ball } from "./Ball";
-import { pixiBuilder } from "../../modules/pixiBuilder";
-import { EMPTY_CELL, FIELD_SIZE, TILE_SIZE } from "./constants";
-import { findPointsByCondition } from "./logicFunctions";
-import { AnimCollectData, Changes, ItemInfo } from "./interfaces";
+import { pixiBuilder } from "../../pixiBuilder";
+import { EMPTY_CELL, FIELD_SIZE } from "../logic/constants";
+import { TILE_SIZE } from "./constants";
+import { findPointsByCondition } from "../logic/logicFunctions";
+import { Changes, ItemInfo } from "../logic/interfaces";
+import { AnimCollectData } from "./interfaces";
 import { animMoveItemByTilesPoints, sideByPoints, tilePointToPosition } from "./visualFunctions";
-import { matchDistance } from "../../helpingFunctiouns";
+import { matchDistance } from "../../../helpingFunctiouns";
 
 export const TILE_BUILDER_KEY = "tile";
 export const BALL_BUILDER_KEY = "ball";

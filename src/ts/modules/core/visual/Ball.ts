@@ -1,10 +1,11 @@
 import { Container, Graphics } from "pixi.js-legacy";
-import { BALL_RISED_SCALE, BALL_SIZE, BALL_UNRISED_SCALE, BLUE_ITEM, BROWN_ITEM, GRAY_ITEM, GREEN_ITEM, ORANGE_ITEM, PINK_ITEM, PURPLE_ITEM, RED_ITEM, YELLOW_ITEM } from "./constants";
-import UiContainer from "../../ui/adaptive/UiContainer";
+import { BLUE_ITEM, BROWN_ITEM, GRAY_ITEM, GREEN_ITEM, ORANGE_ITEM, PINK_ITEM, PURPLE_ITEM, RED_ITEM, YELLOW_ITEM } from "../logic/constants";
+import { BALL_RISED_SCALE, BALL_SIZE, BALL_UNRISED_SCALE } from "./constants";
+import UiContainer from "../../../ui/adaptive/UiContainer";
 import { animBorn, animCollectParts, animRiseFlash, animRipple, animRise, animShake, animWrong, animSqueeze } from "./visualFunctions";
-import { stopAnimations } from "../../animation";
-import { RIGHT, SECOND } from "../../constants";
-import { setPromisesTimer } from "../../helpingFunctiouns";
+import { stopAnimations } from "../../../animation";
+import { RIGHT, SECOND } from "../../../constants";
+import { setPromisesTimer } from "../../../helpingFunctiouns";
 
 let changeId: number = 0;
 

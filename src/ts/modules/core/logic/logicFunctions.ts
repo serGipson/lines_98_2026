@@ -1,5 +1,5 @@
-import { getRndInteger, isBetween } from "../../pureFunctions";
-import { Point } from "../../interfaces";
+import { getRndInteger, isBetween } from "../../../pureFunctions";
+import { Point } from "../../../interfaces";
 import { BALL_TYPES, EMPTY_CELL } from "./constants";
 
 export function getEmptyMatrix(rows: number, cols: number, emptyValue: number = 0): number[][] {

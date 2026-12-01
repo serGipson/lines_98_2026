@@ -1,5 +1,5 @@
-import { addPoints, equalsPoints, multiplePoints } from "../../pureFunctions";
-import { Point } from "../../interfaces";
+import { addPoints, equalsPoints, multiplePoints } from "../../../pureFunctions";
+import { Point } from "../../../interfaces";
 import { HORIZONTAL_DIRECTION, VERTICAL_DIRECTION } from "./constants";
 import { doesPointExistInMatrix, equalsMatrix, getMatrixValueByPoint, isRisedBall } from "./logicFunctions";
 

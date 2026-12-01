@@ -2,7 +2,7 @@
  * Helpers for unit tests of the field logic. Not used by the game itself.
  */
 
-import { Point } from "../../interfaces";
+import { Point } from "../../../interfaces";
 
 /**
  * Builds a field matrix from rows of characters, so tests can draw the board:
