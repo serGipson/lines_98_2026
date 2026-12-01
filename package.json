@@ -23,6 +23,7 @@
         "test:watch": "vitest"
     },
     "dependencies": {
+        "@pixi/ui": "^2.4.1",
         "fontfaceobserver": "^2.3.0",
         "gameanalytics": "^4.4.7",
         "howler": "^2.2.4",
