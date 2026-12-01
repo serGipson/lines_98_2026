@@ -13,13 +13,10 @@ export class Tile extends UiContainer {
 
     private ball: Ball | null = null;
 
-    private callback: any;
-
     constructor() {
         super();
         this.setSize(TILE_SIZE);
         this.addChild(this.back, this.flash);
-        this.initEvents();
         this.clean();
     }
 
@@ -34,21 +31,6 @@ export class Tile extends UiContainer {
         this.flash.clear();
         this.flash.beginFill(0xffffff, 1);
         this.flash.drawRect(0, 0, TILE_SIZE, TILE_SIZE);
-    }
-
-    private initEvents(): void {
-        this.on("pointerdown", () => {
-            this.callback?.(this);
-        });
-    }
-
-    public setCallback(callback: any): void {
-        this.callback = callback;
-    }
-
-    public setInteractive(interactive: boolean = true): void {
-        this.eventMode = interactive ? "dynamic" : "none";
-        this.cursor = interactive ? "pointer" : "none";
     }
 
     public resize(): void {

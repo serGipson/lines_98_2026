@@ -5,11 +5,18 @@ import { Point } from "../../interfaces";
 import { getNewPromiseObject } from "../../helpingFunctiouns";
 import { Changes, FieldData } from "./interfaces";
 import { FieldSelection } from "./FieldSelection";
+import { FieldInput } from "./FieldInput";
+import { TILE_SIZE } from "./constants";
 
 export class Field extends UiContainer {
     protected logicalField: LogicalField = new LogicalField();
     protected visualField: VisualField = new VisualField();
     private selection: FieldSelection = this.createSelection();
+    private input: FieldInput = new FieldInput(this.visualField.getGridContainer(), {
+        rows: this.visualField.getRowCount(),
+        cols: this.visualField.getColumnCount(),
+        cellSize: TILE_SIZE,
+    });
 
     protected startPromiseCallbacks: {resolve: any, reject: any} | null = null;
 
@@ -64,7 +71,7 @@ export class Field extends UiContainer {
     }
 
     private initEvents(): void {
-        this.visualField.setTileTapCallback((point: Point) => {
+        this.input.setTapCallback((point: Point) => {
             this.selection.tap(point);
         });
     }

@@ -34,7 +34,6 @@ export class VisualField extends UiContainer {
     private tilesContainer: Container = new Container();
     private ballsContainer: Container = new Container();
 
-    private tileTapCallback: ((point: Point) => void) | null = null;
 
     constructor() {
         super();
@@ -51,9 +50,12 @@ export class VisualField extends UiContainer {
         return this.tiles[0].length;
     }
 
-    /** Called with the cell coordinates when a tile is tapped. */
-    public setTileTapCallback(callback: (point: Point) => void): void {
-        this.tileTapCallback = callback;
+    /**
+     * Container the tiles are laid out in: local (0, 0) is the top-left corner of the grid,
+     * a cell is TILE_SIZE wide. Used by the input layer to map pointer positions to cells.
+     */
+    public getGridContainer(): Container {
+        return this.tilesContainer;
     }
 
     public redraw(matrix: number[][]): void {
@@ -201,15 +203,8 @@ export class VisualField extends UiContainer {
 
     private createTile(): Tile {
         const tile: Tile = pixiBuilder.get(TILE_BUILDER_KEY);
-        tile.setCallback(this.onTileTap.bind(this));
-        tile.setInteractive(true);
         this.tilesContainer.addChild(tile);
         return tile;
-    }
-
-    private onTileTap(tile: Tile): void {
-        if(!tile)return;
-        this.tileTapCallback?.(this.getPointByTile(tile));
     }
 
     /** Removes the selection highlight from every tile. */
