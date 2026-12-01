@@ -1,0 +1,189 @@
+import { matchDistance, mixArray } from "../../pureFunctions";
+import { Point } from "../../interfaces";
+import { EMPTY_CELL, FIELD_SIZE, HISTORY_MAX_LENGTH, NEW_BALLS_COUNT } from "./constants";
+import { findMatches } from "./findMatches";
+import { cleanPathCache, findPath } from "./findPath";
+import { Changes, FieldData, ItemInfo, StepChanges } from "./interfaces";
+import { cloneMatrix, fieldCacheToFieldMatrix, fieldMatrixToFieldCache, findEmptyCellsPoints, findPointsByCondition, getEmptyMatrix, getMatrixValueByPoint, getRandomBallType, isEmptyCell, isRisedBall, isThereRaisedBall, setMatrixValueByPoint } from "./logicFunctions";
+
+export class LogicalField {
+    private score: number = 0;
+    private matrix: number[][] = [];
+
+    private history: Array<string> = [];
+
+    public load(data: FieldData): void {
+        if(!data) {
+            this.gener();
+            return;
+        }
+        this.score = data.score;
+        this.matrix = cloneMatrix(data.matrix);
+        this.history = data.history.slice(0);
+        this.match();
+    }
+
+    public gener(): void {
+        this.clean();
+        this.step();
+        this.step();
+    }
+
+    public clean(): void {
+        this.score = 0;
+        this.matrix = getEmptyMatrix(FIELD_SIZE, FIELD_SIZE);
+        this.history = [];
+    }
+
+    public isThereRaisedBall(point: Point): boolean {
+        return isThereRaisedBall(this.getMatrix(), point);
+    }
+
+    public move(from: Point, to: Point): Changes | null {
+        const fromBall: number = getMatrixValueByPoint(this.matrix, from);
+        if(!isRisedBall(fromBall))return null;
+
+        const path: Array<Point> = findPath(this.matrix, from, to);
+        if(path.length === 0)return null;
+
+        this.saveHistory();
+
+        setMatrixValueByPoint(this.matrix, from, EMPTY_CELL);
+        const replacedToNear: Point | null = this.moveToNearEmptyCell(to);
+        setMatrixValueByPoint(this.matrix, to, fromBall);
+
+        const oldScore: number = this.score;
+
+        const stepChanges: StepChanges = this.step();
+
+        const isToEmpty: boolean = isEmptyCell(getMatrixValueByPoint(this.matrix, to));
+
+        if(isToEmpty && replacedToNear) {
+            const replacedToNearValue: number = getMatrixValueByPoint(this.matrix, replacedToNear);
+            if(!isEmptyCell(replacedToNearValue)) {
+                setMatrixValueByPoint(this.matrix, to, replacedToNearValue);
+                setMatrixValueByPoint(this.matrix, replacedToNear, EMPTY_CELL);
+            }
+        }
+
+        return {
+            ...stepChanges,
+            score: this.score - oldScore,
+            move: path
+        };
+    }
+
+    private moveToNearEmptyCell(from: Point): Point | null {
+        const value: number = getMatrixValueByPoint(this.matrix, from);
+        if(isEmptyCell(value))return null;
+
+        const emptyCells: Array<Point> = findEmptyCellsPoints(this.matrix),
+            distanceSorted: Array<Point> = emptyCells.sort((a: Point, b: Point) => {
+                return matchDistance(from, a) - matchDistance(from, b);
+            }),
+            nearest: Point | undefined = distanceSorted[0];
+
+        if(!nearest)return null;
+        setMatrixValueByPoint(this.matrix, from, EMPTY_CELL);
+        setMatrixValueByPoint(this.matrix, nearest, value);
+        return nearest;
+    }
+
+    public getScore(): number {
+        return this.score;
+    }
+
+    public getMatrix(): number[][] {
+        return cloneMatrix(this.matrix);
+    }
+
+    public getHistory(): Array<string> {
+        return this.history.slice(0);
+    }
+
+    public getData(): FieldData {
+        return {
+            score: this.getScore(),
+            matrix: this.getMatrix(),
+            history: this.getHistory()
+        };
+    }
+
+    public getNextBallsTypes(): Array<number> {
+        return this.findUnrisedBallsPoints()
+            .map((point: Point) => Math.abs(getMatrixValueByPoint(this.matrix, point)));
+    }
+
+    public isGameOver(): boolean {
+        return findPointsByCondition(this.matrix, (ball: number) => !isRisedBall(ball)).length === 0;
+    }
+
+    private step(): StepChanges {
+        cleanPathCache();
+
+        const firstMatches: Array<Array<Point>> = this.match();
+        if(firstMatches.length > 0)return {
+            rise: [],
+            collect: firstMatches,
+            born: []
+        };
+
+        return {
+            rise: this.riseBalls(),
+            born: this.addNewBalls(),
+            collect: this.match()
+        };
+    }
+
+    private riseBalls(): Array<ItemInfo> {
+        return this.findUnrisedBallsPoints()
+            .map((point: Point) => {
+                const type: number = getMatrixValueByPoint(this.matrix, point);
+                setMatrixValueByPoint(this.matrix, point, Math.abs(type));
+                return {
+                    type,
+                    point: point,
+                    isRised: true
+                };
+            });
+    }
+
+    private findUnrisedBallsPoints(): Array<Point> {
+        return findPointsByCondition(this.matrix, (ball: number) => !isEmptyCell(ball) && !isRisedBall(ball));
+    }
+
+    private addNewBalls(): Array<ItemInfo> {
+        const emptyCells: Array<Point> = mixArray(findEmptyCellsPoints(this.matrix));
+        return emptyCells.slice(0, NEW_BALLS_COUNT).map((point: Point) => {
+            const type: number = getRandomBallType();
+            setMatrixValueByPoint(this.matrix, point, -type);
+            return {
+                type,
+                point: point,
+                isRised: false
+            };
+        });
+    }
+
+    private match(): Array<Array<Point>> {
+        const matches: Array<Array<Point>> = findMatches(this.matrix);
+        matches.flat().forEach((point: Point) => {
+            setMatrixValueByPoint(this.matrix, point, EMPTY_CELL);
+        });
+        return matches;
+    }
+
+    public backStep(): boolean {
+        const lastHistory: string | undefined = this.history.pop();
+        if(!lastHistory)return false;
+        this.matrix = fieldCacheToFieldMatrix(lastHistory);
+        return true;
+    }
+
+    private saveHistory(): void {
+        this.history.push(fieldMatrixToFieldCache(this.getMatrix()));
+        while(this.history.length > HISTORY_MAX_LENGTH) {
+            this.history.shift();
+        }
+    }
+};

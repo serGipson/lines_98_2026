@@ -16,7 +16,7 @@ declare const __BUILD_HASH__: string;
 /** Version info for the console (see src/buildInfo.ts). */
 declare const __BUILD_INFO__: import("./buildInfo").BuildInfo;
 
-/** The current platform's adapter class (src/ts/adapters/<PLATFORM>Adapter.js). */
+/** The current platform's adapter class (src/adapters/<PLATFORM>Adapter.js). */
 declare module "virtual:platform-adapter" {
     const AdapterClass: new (params: any) => import("./adapterInterfaces").Adapter;
     export default AdapterClass;

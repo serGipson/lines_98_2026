@@ -127,7 +127,7 @@ export default defineConfig(({ command, mode }) => {
 
     // Only the current platform's adapter is bundled (replaces webpack's require.context).
     const adapterPlatform: string = adapterParams?.platform || platform;
-    const adapterFile = path.resolve(SRC, `ts/adapters/${adapterPlatform}Adapter.js`);
+    const adapterFile = path.resolve(SRC, `adapters/${adapterPlatform}Adapter.js`);
     if (!existsSync(adapterFile)) {
         throw new Error(`No adapter for platform "${adapterPlatform}": ${adapterFile}`);
     }

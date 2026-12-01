@@ -1,5 +1,5 @@
 import { SECOND } from "./constants";
-import { flags } from "./modules/flags";
+import { flags } from "./logic/flags";
 
 export function domainLock(): void {
     const domain: string = window.location.href,

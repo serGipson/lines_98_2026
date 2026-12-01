@@ -1,5 +1,5 @@
 import { Adapter } from "./adapterInterfaces";
-// Resolved at build time to src/ts/adapters/<PLATFORM>Adapter.js (see vite.config.ts).
+// Resolved at build time to src/adapters/<PLATFORM>Adapter.js (see vite.config.ts).
 import AdapterClass from "virtual:platform-adapter";
 
 export const PLATFORM = process.env.PLATFORM || "";

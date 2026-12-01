@@ -7,7 +7,7 @@
  *   npm run build all             -> every platform into dist/<Platform>/
  *
  * The platform list comes from src/adapter.config.json, so a new platform
- * only needs an entry there (and its adapter in src/ts/adapters).
+ * only needs an entry there (and its adapter in src/adapters).
  */
 import { readFileSync, rmSync } from "node:fs";
 import path from "node:path";

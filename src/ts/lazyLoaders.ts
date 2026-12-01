@@ -1,8 +1,8 @@
-import { LazyObject } from "./modules/LazyObject";
-import { storage } from "./modules/storages/storage";
-import { ads } from "./modules/ads";
-import { preloader } from "./modules/preloader";
-import { loader } from "./modules/loader";
+import { LazyObject } from "./logic/LazyObject";
+import { storage } from "./logic/storages/storage";
+import { ads } from "./logic/ads";
+import { preloader } from "./view/preloader";
+import { loader } from "./logic/loader";
 import adapter from "../adapter";
 
 export const lazyLoadLoader = new LazyObject(async () => {

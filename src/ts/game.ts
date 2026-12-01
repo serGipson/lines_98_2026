@@ -1,16 +1,16 @@
 import adapter from "../adapter";
-import "./modules/session";
-import { initAudio } from "./modules/audio";
-import { preloader } from "./modules/preloader";
+import "./logic/session";
+import { initAudio } from "./view/audio/audio";
+import { preloader } from "./view/preloader";
 import { lazyAdsShowPreroll, lazyLoadLoader, lazyStorageLoad } from "./lazyLoaders";
-import { combinator } from "./modules/combinator";
-import { menus } from "./modules/menus/menus";
-import { LEVEL_MENU_NAME } from "./modules/menus/menusList";
-import { daysCounter } from "./modules/daysCounter";
-import { lazyCheckScore } from "./modules/checkScore";
-import { ads } from "./modules/ads";
-import { pauseCore } from "./modules/pause";
-import { purchases } from "./modules/purchases";
+import { combinator } from "./view/combinator";
+import { menus } from "./view/menus/menus";
+import { LEVEL_MENU_NAME } from "./view/menus/menusList";
+import { daysCounter } from "./logic/daysCounter";
+import { lazyCheckScore } from "./logic/checkScore";
+import { ads } from "./logic/ads";
+import { pauseCore } from "./view/pause";
+import { purchases } from "./logic/purchases";
 import { domainLock } from "./domainlock";
 
 function gameReady(): void {
