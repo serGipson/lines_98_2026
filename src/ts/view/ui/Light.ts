@@ -1,4 +1,4 @@
-import { Container, Point, Sprite } from "pixi.js-legacy";
+import { Container, Point, Sprite } from "pixi.js";
 import { animObj, Ease, Tween } from "../../animation";
 import UiContainer from "./adaptive/UiContainer";
 import { loader } from "../../logic/loader";

@@ -1,4 +1,4 @@
-import { Graphics } from "pixi.js-legacy";
+import { Graphics } from "pixi.js";
 import UiContainer from "../adaptive/UiContainer";
 import { ISoundUnitData, sound } from "../../audio/sound";
 import { Empty } from "../../../interfaces";
@@ -120,8 +120,7 @@ export default class EmptyButton extends UiContainer {
         if(!gr)return;
 
         gr.clear();
-        gr.beginFill(0, 1);
-        gr.drawRect(-w * ax, -h * ay, w, h);
+        gr.rect(-w * ax, -h * ay, w, h).fill({ color: 0, alpha: 1 });
     }
 
     public clear(): void {

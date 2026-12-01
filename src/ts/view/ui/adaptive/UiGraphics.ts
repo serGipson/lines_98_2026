@@ -1,4 +1,4 @@
-import { Graphics } from "pixi.js-legacy";
+import { Graphics } from "pixi.js";
 import UiContainer from "./UiContainer";
 
 export default class UiGraphics extends UiContainer {
@@ -31,7 +31,6 @@ export default class UiGraphics extends UiContainer {
             gr: Graphics = this.graphics;
 
         gr.clear();
-        gr.beginFill(this.color, 1);
-        gr.drawRect(- this.anchor.x * w, - this.anchor.y * h, w, h);
+        gr.rect(- this.anchor.x * w, - this.anchor.y * h, w, h).fill({ color: this.color, alpha: 1 });
     }
 };

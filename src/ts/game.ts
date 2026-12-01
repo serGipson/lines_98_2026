@@ -12,6 +12,7 @@ import { ads } from "./logic/ads";
 import { pauseCore } from "./view/pause";
 import { purchases } from "./logic/purchases";
 import { domainLock } from "./domainlock";
+import { stage } from "./view/stage";
 
 function gameReady(): void {
     adapter.loading(1);
@@ -26,7 +27,8 @@ function start(): Promise<any> {
 }
 
 async function run(): Promise<any> {
-    await adapter.init();
+    // The PixiJS renderer is created asynchronously; nothing can be drawn before it exists.
+    await Promise.all([stage.init(), adapter.init()]);
 
     domainLock();
 

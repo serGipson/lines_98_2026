@@ -1,4 +1,4 @@
-import { Texture } from "pixi.js-legacy";
+import { Texture } from "pixi.js";
 import CurrencyCounter from "./CurrencyCounter";
 import adapter from "../../../adapter";
 import { CountedType } from "../../interfaces";

@@ -1,6 +1,6 @@
 import EmptyButton from "./EmptyButton";
 import { animObj, Ease, Tween } from "../../../animation";
-import { Container, Texture } from "pixi.js-legacy";
+import { Container, Texture } from "pixi.js";
 import UiSprite, { NONE_FIT_TYPE } from "../adaptive/UiSprite";
 import { ImageData } from "../../../interfaces";
 import UiText from "../adaptive/UiText";

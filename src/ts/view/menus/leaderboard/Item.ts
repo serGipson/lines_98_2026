@@ -1,4 +1,4 @@
-import { Sprite, Text, Texture } from "pixi.js-legacy";
+import { Sprite, Text, Texture } from "pixi.js";
 import { Avatar } from "./Avatar";
 import UiContainer from "../../ui/adaptive/UiContainer";
 import { fitPixiText } from "../../../helpingFunctiouns";
@@ -13,8 +13,8 @@ export class LeaderboardItem extends UiContainer {
     private avatar: Avatar = new Avatar();
     private img: Sprite = new Sprite();
     private back: Sprite = new Sprite();
-    private textNum: Text = new Text("", {fill: colors.get(TEXT_COLOR), fontFamily: "main", fontSize: 24});
-    private textName: Text = new Text("", {fill: colors.get(TEXT_COLOR), fontFamily: "main", fontSize: 24});
+    private textNum: Text = new Text({ text: "", style: {fill: colors.get(TEXT_COLOR), fontFamily: "main", fontSize: 24} });
+    private textName: Text = new Text({ text: "", style: {fill: colors.get(TEXT_COLOR), fontFamily: "main", fontSize: 24} });
     private value: CurrencyCounter = new CurrencyCounter();
     private isPlayer: boolean = false;
     private rate: number = -1;
@@ -107,10 +107,9 @@ export class LeaderboardItem extends UiContainer {
 
         this.textNum.style.fill = colors[1];
         if(colors.length > 2) {
-            this.textNum.style.strokeThickness = 5;
-            this.textNum.style.stroke = colors[2];
+            this.textNum.style.stroke = { color: colors[2], width: 5 };
         } else {
-            this.textNum.style.strokeThickness = 0;
+            this.textNum.style.stroke = { color: 0, width: 0 };
         }
 
         this.textName.style.fill = colors[0];

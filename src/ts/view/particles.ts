@@ -1,4 +1,4 @@
-import { Graphics, Text, Texture } from "pixi.js-legacy";
+import { Graphics, Text, Texture } from "pixi.js";
 import { PI } from "../constants";
 import { PIXI_GRAPHICS, PIXI_SPRITE, PIXI_TEXT } from "./pixiBuilder";
 import { cloneObject, getRnd, getRndInteger } from "../helpingFunctiouns";
@@ -10,6 +10,7 @@ import { pixiBuilder } from "./pixiBuilder";
 import { loader } from "../logic/loader";
 import { events } from "../logic/events";
 import { UPDATE_EVENT } from "./stage";
+import { toTextStyleOptions } from "./ui/adaptive/textStyle";
 
 export interface PartsAnimData {
     count?: any,
@@ -46,6 +47,16 @@ export const PART_TYPE_ROUNDED_RECT: string = "rounded_rect";
 export const PART_TYPE_TRIANGLE: string = "triangle";
 
 export const SPARK_CLASS_NAME: string = "Spark";
+
+/**
+ * Fills the shape just drawn on a particle and strokes it if the particle has a lineStyle.
+ * lineStyle is passed to Graphics.stroke() as is ({ width, color, alpha, alignment });
+ * note that in PixiJS 8 alignment 1 means inside and 0 outside (the opposite of v7).
+ */
+function fillPart(part: Graphics, data: { color?: any, lineStyle?: any }): void {
+    part.fill({ color: data.color, alpha: 1 });
+    if(data.lineStyle)part.stroke(data.lineStyle);
+}
 
 export class Particles extends UiContainer {
     private pool: Array<any> = [];
@@ -97,15 +108,14 @@ export class Particles extends UiContainer {
         if(!p)return {x: 0, y: 0};
         if(!self)return p;
 
-        const g: any = self.worldTransform;
+        if(!self.getGlobalPosition)return p;
 
-        if(!g)return p;
-
-        //convert
+        // Fresh global position (PixiJS 8 updates worldTransform only while rendering).
+        const g: { x: number, y: number } = self.getGlobalPosition();
 
         return {
-            x: g.tx,
-            y: g.ty
+            x: g.x,
+            y: g.y
         };
     }
 
@@ -118,7 +128,6 @@ export class Particles extends UiContainer {
         const spark: Spark = pixiBuilder.get(SPARK_CLASS_NAME);
         this.addChild(spark);
         spark.position.set(p0.x, p0.y);
-        spark.updateTransform();
         spark.setSize(r);
         spark.play();
         return this.collectAnim(spark, p1, t, wt)
@@ -142,10 +151,10 @@ export class Particles extends UiContainer {
                     fontFamily: "MPLUS-Bold",
                 };
 
-            text.style = Object.keys(style).reduce((iter: any, key: string) => {
+            text.style = toTextStyleOptions(Object.keys(style).reduce((iter: any, key: string) => {
                 iter[key] = style[key];
                 return iter;
-            }, defStyle);
+            }, defStyle));
             text.text = String(str) || "";
             text.anchor.set(0.5);
             text.scale.set(0);
@@ -178,8 +187,6 @@ export class Particles extends UiContainer {
 
     public collectAnim(obj: any, p: Point, t: number = 700, wt: number = 0, func: any = Ease.backIn, s?: number | Empty): Promise<any> {
         if(!obj || !p)return Promise.resolve();
-
-        obj.updateTransform();
 
         return new Promise((resolve: any) => {
             const ts: any = this.getWorldTransform(obj);
@@ -282,11 +289,13 @@ export class Particles extends UiContainer {
             s: 1
         };
 
-        const ts: any = obj.worldTransform;
+        // In PixiJS 8 worldTransform is refreshed only while rendering; getGlobalPosition()
+        // computes the position from the parent chain right now (v7 code called updateTransform() first).
+        const global: { x: number, y: number } = obj.getGlobalPosition();
 
         return {
-            x: ts.tx,
-            y: ts.ty,
+            x: global.x,
+            y: global.y,
             s: this.searchScale(obj)
         };
     }
@@ -321,34 +330,30 @@ export class Particles extends UiContainer {
                 break;
             case PART_TYPE_RECT:
                 part = pixiBuilder.get(PIXI_GRAPHICS);
-                part.beginFill(data.color, 1);
-                if(data.lineStyle)part.lineStyle(data.lineStyle);
-                part.drawRect(-R, -R2, D, D2);
+                part.rect(-R, -R2, D, D2);
+                fillPart(part, data);
                 break;
             case PART_TYPE_ROUNDED_RECT:
                 part = pixiBuilder.get(PIXI_GRAPHICS);
-                part.beginFill(data.color, 1);
-                if(data.lineStyle)part.lineStyle(data.lineStyle);
-                part.drawRoundedRect(-R, -R2, D, D2, data.round || 0);
+                part.roundRect(-R, -R2, D, D2, data.round || 0);
+                fillPart(part, data);
                 break;
             case PART_TYPE_TRIANGLE:
                 part = pixiBuilder.get(PIXI_GRAPHICS);
-                part.beginFill(data.color, 1);
-                if(data.lineStyle)part.lineStyle(data.lineStyle);
                 part.moveTo(0, -R2);
                 part.lineTo(R, R2);
                 part.lineTo(-R, R2);
                 part.closePath();
+                fillPart(part, data);
                 break;
             default:
                 part = pixiBuilder.get(PIXI_GRAPHICS);
-                part.beginFill(data.color, 1);
-                if(data.lineStyle)part.lineStyle(data.lineStyle);
                 if(Math.abs(R - R2) > Number.EPSILON) {
-                    part.drawEllipse(0, 0, R, R2);
+                    part.ellipse(0, 0, R, R2);
                 } else {
-                    part.drawCircle(0, 0, R);
+                    part.circle(0, 0, R);
                 }
+                fillPart(part, data);
                 break;
         }
 

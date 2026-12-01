@@ -1,4 +1,4 @@
-import { Container } from "pixi.js-legacy";
+import { Container } from "pixi.js";
 import UiContainer from "./ui/adaptive/UiContainer";
 import { animObj, Tween } from "../animation";
 import { PART_TYPE_CIRC, particles } from "./particles";

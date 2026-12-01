@@ -1,4 +1,4 @@
-import { Container } from "pixi.js-legacy";
+import { Container } from "pixi.js";
 import { ACHIVES_ITEM_BUILDER_KEY, AchivesItem, ITEM_HEIGHT, ITEM_WIDTH } from "./AchivesItem";
 import UiContainer from "./adaptive/UiContainer";
 import { Scrollable } from "./Scrollable";

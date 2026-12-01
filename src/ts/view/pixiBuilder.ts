@@ -1,8 +1,9 @@
-import { Container, Graphics, Sprite, Text, Texture } from "pixi.js-legacy";
+import { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 import { Empty, Point } from "../interfaces";
 import ObjectsCache from "../logic/ObjectsCache";
 import { Tween } from "../animation";
 import { loader } from "../logic/loader";
+import { toTextStyleOptions } from "./ui/adaptive/textStyle";
 
 export interface ClassData {
     cl?: any,
@@ -132,10 +133,10 @@ export class PixiBuilder extends ObjectsCache {
                 },
                 init: (text: Text, str: string, style: any) => {
                     text.text = String(str);
-                    text.style = style;
+                    text.style = toTextStyleOptions(style || {});
                 },
                 generator: () => {
-                    return new Text("");
+                    return new Text({ text: "" });
                 }
             },
             [PIXI_SPRITE]: {
@@ -306,11 +307,12 @@ export class PixiBuilder extends ObjectsCache {
             y: 0
         };
 
-        const ts: any = obj.worldTransform;
+        // Fresh global position (PixiJS 8 updates worldTransform only while rendering).
+        const global: Point = obj.getGlobalPosition();
 
         return {
-            x: ts.tx,
-            y: ts.ty
+            x: global.x,
+            y: global.y
         };
     }
 

@@ -27,7 +27,7 @@
         "gameanalytics": "^4.4.7",
         "howler": "^2.2.4",
         "matter-js": "^0.20.0",
-        "pixi.js-legacy": "^7.4.3"
+        "pixi.js": "^8.23.0"
     },
     "devDependencies": {
         "@vitejs/plugin-legacy": "^8.2.4",

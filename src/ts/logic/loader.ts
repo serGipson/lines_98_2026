@@ -1,5 +1,5 @@
 import FontFaceObserver from "fontfaceobserver";
-import { Assets, AssetsClass, Texture } from "pixi.js-legacy";
+import { Assets, AssetsClass, Texture } from "pixi.js";
 import { events } from "./events";
 import { localization } from "./localization";
 import { Sound, sound } from "../view/audio/sound";

@@ -1,4 +1,4 @@
-import { Container } from "pixi.js-legacy";
+import { Container } from "pixi.js";
 import { Point, Size } from "../../../interfaces";
 
 export default class UiContainer extends Container {
@@ -29,11 +29,11 @@ export default class UiContainer extends Container {
     }
 
     public setWidth(v: number): void {
-        this._setWidth(v);
+        this._setUiWidth(v);
         this.resize();
     }
 
-    private _setWidth(v: number): void {
+    private _setUiWidth(v: number): void {
         this.size.w = Number(v) || 0;
     }
 
@@ -42,26 +42,25 @@ export default class UiContainer extends Container {
     }
 
     public setHeight(v: number): void {
-        this._setHeight(v);
+        this._setUiHeight(v);
         this._resize();
     }
 
-    private _setHeight(v: number): void {
+    private _setUiHeight(v: number): void {
         this.size.h = Number(v) || 0;
     }
 
-    public setSize(w: number, h?: number): void {
+    /**
+     * Sets the logical size the container lays itself out in (it does not scale the container,
+     * unlike PixiJS's own Container.setSize). Accepts the PixiJS form `{ width, height }` too.
+     */
+    public setSize(value: number | { width: number, height?: number }, h?: number): void {
+        const w: number = typeof value === "number" ? value : value?.width;
+        if(typeof value === "object" && value !== null && h === undefined)h = value.height;
         if(w === undefined && h === undefined)return;
-        this._setWidth(w);
-        this._setHeight(h !== undefined ? h : w);
+        this._setUiWidth(w);
+        this._setUiHeight(h !== undefined ? h : w);
         this._resize();
-    }
-
-    public getSize(): Size {
-        return {
-            w: this.getWidth(),
-            h: this.getHeight()
-        };
     }
 
     public setAnchor(x: number = 0.5, y: number = x): void {

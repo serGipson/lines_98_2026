@@ -1,4 +1,4 @@
-import { Container, Graphics } from "pixi.js-legacy";
+import { Container, Graphics } from "pixi.js";
 import { SECOND } from "../../../constants";
 import UiContainer from "../../ui/adaptive/UiContainer";
 import SpecialLoaderAnim from "../../ui/SpecialLoaderAnim";
@@ -132,14 +132,15 @@ export class Leaderboard extends UiContainer {
         if(!this.graphics)return;
 
         this.graphics.clear();
-        this.graphics.beginFill(0xffffff, 0.5);
 
         const w: number = this.getWidth();
 
         for(let i: number = 0, l: number = 5, dx: number = Math.min(r * 5, w * 0.5 / l), x0: number = -(l - 1) * dx * 0.5; i < l; i+=1) {
-            this.graphics.drawCircle(x0 + dx * i, y, r);
+            this.graphics.circle(x0 + dx * i, y, r);
             //drawHexagon({gr: this.graphics, R: r, x: x0 + dx * i, y: y});
         }
+        // One fill for all the dots drawn above.
+        this.graphics.fill({ color: 0xffffff, alpha: 0.5 });
     }
     
     private test(): void {

@@ -57,11 +57,11 @@ export class DragContainer extends UiContainer {
     }
 
     private move(e: any): void {
-        this.callbacks?.move?.(clonePoint(e.data.global));
+        this.callbacks?.move?.(clonePoint(e.global));
     }
 
     private end(e: any): void {
-        this.callbacks?.end?.(clonePoint(e.data.global));
+        this.callbacks?.end?.(clonePoint(e.global));
         this.clear();
         this.hide();
     }

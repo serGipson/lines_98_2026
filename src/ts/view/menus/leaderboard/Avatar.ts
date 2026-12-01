@@ -1,4 +1,4 @@
-import { Assets, Graphics, Sprite, Texture } from "pixi.js-legacy";
+import { Assets, Graphics, Sprite, Texture } from "pixi.js";
 import UiContainer from "../../ui/adaptive/UiContainer";
 
 export class Avatar extends UiContainer {
@@ -20,13 +20,12 @@ export class Avatar extends UiContainer {
             h: number = this.getHeight();
 
         this.back.clear();
-        this.back.lineStyle({width: w * .04, color: 0xdddddd});
-        this.back.beginFill(0xffffff, 1);
-        this.back.drawCircle(0, 0, w * .5);
+        this.back.circle(0, 0, w * .5)
+            .fill({ color: 0xffffff, alpha: 1 })
+            .stroke({ width: w * .04, color: 0xdddddd });
 
         this.grMask.clear();
-        this.grMask.beginFill(0, 1);
-        this.grMask.drawCircle(0, 0, w * .5);
+        this.grMask.circle(0, 0, w * .5).fill({ color: 0, alpha: 1 });
     }
 
     public resize(): void {

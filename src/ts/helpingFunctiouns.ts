@@ -1,4 +1,4 @@
-import { Container, Text, Texture } from "pixi.js-legacy";
+import { Container, Text, Texture } from "pixi.js";
 import { Point, PromiseObject, Size } from "./interfaces";
 import { BOTTOM, LEFT, RIGHT, TOP } from "./constants";
 import { getBetween } from "./pureFunctions";

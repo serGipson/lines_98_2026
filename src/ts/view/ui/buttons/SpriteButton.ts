@@ -2,7 +2,7 @@ import EmptyButton from "./EmptyButton";
 import { Empty, ImageData } from "../../../interfaces";
 import UiSprite from "../adaptive/UiSprite";
 import { animObj, Ease, Tween } from "../../../animation";
-import { Container } from "pixi.js-legacy";
+import { Container } from "pixi.js";
 
 export class SpriteButton extends EmptyButton {
     protected wrap: Container = new Container();

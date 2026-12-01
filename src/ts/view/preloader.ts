@@ -1,4 +1,4 @@
-import { Container } from "pixi.js-legacy";
+import { Container } from "pixi.js";
 import UiContainer from "./ui/adaptive/UiContainer";
 import UiGraphics from "./ui/adaptive/UiGraphics";
 import UiSprite from "./ui/adaptive/UiSprite";

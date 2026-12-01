@@ -1,4 +1,4 @@
-import { Container } from "pixi.js-legacy";
+import { Container } from "pixi.js";
 import { Point } from "../../interfaces";
 import UiContainer from "../ui/adaptive/UiContainer";
 import { Tile } from "./Tile";

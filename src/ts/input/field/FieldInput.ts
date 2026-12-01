@@ -6,7 +6,7 @@
  * Only PixiJS types are imported, so this module also loads in plain Node (unit tests).
  */
 
-import type { Container, FederatedPointerEvent } from "pixi.js-legacy";
+import type { Container, FederatedPointerEvent } from "pixi.js";
 import { Point } from "../../interfaces";
 
 export interface GridSize {

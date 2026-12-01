@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from "pixi.js-legacy";
+import { Container, Graphics, Text } from "pixi.js";
 import { animObj, Ease, Tween } from "../../animation";
 import { Menu } from "./Menu";
 import UiGraphics from "../ui/adaptive/UiGraphics";
@@ -105,8 +105,8 @@ export default class AuthMenu extends Menu {
 class AuthPanel extends UiContainer {
     private wrap: Container = new Container();
     private back: Graphics = new Graphics();
-    private title: Text = new Text(localization.get("auth_title"), {fontSize: 30, fontFamily: "main", fill: 0xffffff});
-    private text: Text = new Text(localization.get("auth_text"), {fontSize: 21, fontFamily: "main", fill: 0xffffff});
+    private title: Text = new Text({ text: localization.get("auth_title"), style: {fontSize: 30, fontFamily: "main", fill: 0xffffff} });
+    private text: Text = new Text({ text: localization.get("auth_text"), style: {fontSize: 21, fontFamily: "main", fill: 0xffffff} });
     private btn: Button = new Button();
     private closeBtn: SpriteButton = new SpriteButton();
 
@@ -121,8 +121,7 @@ class AuthPanel extends UiContainer {
             h: number = this.getHeight();
 
         this.back.clear();
-        this.back.beginFill(0x333333, 1);
-        this.back.drawRoundedRect(-.5*w, -.5*h, w, h, Math.min(50, w * 0.2, h * 0.2));
+        this.back.roundRect(-.5*w, -.5*h, w, h, Math.min(50, w * 0.2, h * 0.2)).fill({ color: 0x333333, alpha: 1 });
 
         this.title.anchor.set(0.5);
         this.title.position.set(0, -.5*h + 40);

@@ -1,4 +1,4 @@
-import { Container, Graphics } from "pixi.js-legacy";
+import { Container, Graphics } from "pixi.js";
 import { BLUE_ITEM, BROWN_ITEM, GRAY_ITEM, GREEN_ITEM, ORANGE_ITEM, PINK_ITEM, PURPLE_ITEM, RED_ITEM, YELLOW_ITEM } from "../../logic/field/constants";
 import { BALL_RISED_SCALE, BALL_SIZE, BALL_UNRISED_SCALE } from "./constants";
 import UiContainer from "../ui/adaptive/UiContainer";
@@ -55,13 +55,11 @@ export class Ball extends UiContainer {
     private redrawGraphics(): void {
         if(!this.graphics)return;
         this.graphics.clear();
-        this.graphics.beginFill(BALL_COLORS[this.type], 1);
-        this.graphics.drawCircle(0, 0, .5 * this.getWidth());
+        this.graphics.circle(0, 0, .5 * this.getWidth()).fill({ color: BALL_COLORS[this.type], alpha: 1 });
 
         if(!this.flash)return;
         this.flash.clear();
-        this.flash.beginFill(0xffffff, 1);
-        this.flash.drawCircle(0, 0, .5 * this.getWidth());
+        this.flash.circle(0, 0, .5 * this.getWidth()).fill({ color: 0xffffff, alpha: 1 });
     }
 
     public animSqueeze(): Promise<void> {

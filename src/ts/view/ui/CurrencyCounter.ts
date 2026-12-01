@@ -1,4 +1,4 @@
-import { Container, Sprite, Texture } from "pixi.js-legacy";
+import { Container, Sprite, Texture } from "pixi.js";
 import { Empty, ImageData, Point } from "../../interfaces";
 import { Ease, Tween, animObj } from "../../animation";
 import UiContainer from "./adaptive/UiContainer";

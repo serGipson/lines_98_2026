@@ -1,9 +1,25 @@
-import { Application } from "pixi.js-legacy";
+import { Application } from "pixi.js";
 import { Size } from "../interfaces";
 import { MAX_FPS, MIN_FPS } from "../constants";
 import { events } from "../logic/events";
 import { Area } from "../../adapterInterfaces";
 import adapter from "../../adapter";
+
+const RENDERERS = ["webgl", "webgpu", "canvas"] as const;
+
+/**
+ * `?renderer=canvas` (or webgl / webgpu) in the page URL forces that renderer,
+ * e.g. to check the Canvas 2D fallback on a device that has WebGL.
+ */
+function getRendererPreference(): { preference?: typeof RENDERERS[number] } {
+    try {
+        const value: string | null = new URLSearchParams(window.location.search).get("renderer");
+        const preference = RENDERERS.find((renderer) => renderer === value);
+        return preference ? { preference } : {};
+    } catch(e) {
+        return {};
+    }
+}
 
 export const RESIZE_EVENT = "resize";
 export const UPDATE_EVENT = "update";
@@ -14,28 +30,44 @@ class Stage {
         h: 800
     };
 
-    private app: Application = new Application({
-        width: this.size.w,
-        height: this.size.h,
-        antialias: true,
-        resolution: Math.min(2, window.devicePixelRatio || 1),
-        autoDensity: true,
-        //backgroundAlpha: 1,
-        backgroundColor: 0x0034B5,
-        powerPreference: "high-performance",
-        preserveDrawingBuffer: false
-    });
+    // In PixiJS 8 the stage exists right away, but the renderer, canvas and ticker only after init().
+    private app: Application = new Application();
+    private initPromise: Promise<void> | null = null;
+    private ready: boolean = false;
 
     constructor() {
-        this.initApp();
         this.disableContextMenu();
     }
 
+    /** Creates the renderer and the canvas. Must be awaited before the game starts. */
+    public init(): Promise<void> {
+        if(!this.initPromise) {
+            this.initPromise = this.app.init({
+                // Default: PixiJS picks WebGL, then WebGPU, then Canvas 2D (no WebGL at all).
+                ...getRendererPreference(),
+                width: this.size.w,
+                height: this.size.h,
+                antialias: true,
+                resolution: Math.min(2, window.devicePixelRatio || 1),
+                autoDensity: true,
+                backgroundColor: 0x0034B5,
+                powerPreference: "high-performance",
+                preserveDrawingBuffer: false
+            }).then(() => {
+                this.ready = true;
+                this.initApp();
+            });
+        }
+        return this.initPromise;
+    }
+
     public pause(): void {
+        if(!this.ready)return;
         this.app.stop();
     }
 
     public resume(): void {
+        if(!this.ready)return;
         this.app.start();
     }
 
@@ -50,21 +82,26 @@ class Stage {
     }
 
     private initApp(): void {
-        this.app.view["classList"].add("myCanvas");
+        const canvas: HTMLCanvasElement = this.app.canvas;
 
-        this.app.view["oncontextmenu"] = () => {
-            this.app.view["focus"]();
+        canvas.classList.add("myCanvas");
+
+        canvas.oncontextmenu = () => {
+            canvas.focus();
             return false;
         };
 
         let gameDiv = document.getElementById("gameDiv");
-        if(gameDiv)gameDiv.appendChild(this.app.view as any);
+        if(gameDiv)gameDiv.appendChild(canvas);
 
         this.app.ticker.minFPS = MIN_FPS;
         this.app.ticker.maxFPS = MAX_FPS;
-        this.app.ticker.add((f) => events.emit(UPDATE_EVENT, f * 1000 / MAX_FPS, f));
+        // PixiJS 8 passes the Ticker; deltaTime is the same frame-based delta v7 passed directly.
+        this.app.ticker.add((ticker) => events.emit(UPDATE_EVENT, ticker.deltaTime * 1000 / MAX_FPS, ticker.deltaTime));
         window.addEventListener("resize", this.checkDisplaySize.bind(this));
         this.checkDisplaySize();
+        // Layout of anything added before the renderer existed.
+        this.resize();
     }
 
     public addChild(...args: Array<any>): void {
@@ -132,12 +169,11 @@ class Stage {
     }
 
     private setCanvasSize(w: number, h: number): void {
-        const canvas: any = this.app.view,
-            size: number = 1080,
-            gw: number = Math.floor(size * (w / h)),
-            gh: number = size;
-        canvas.width = gw;
-        canvas.height = gh;
+        if(!this.ready)return;
+        const canvas: HTMLCanvasElement = this.app.canvas;
+        // The drawing buffer (w * resolution) is set by renderer.resize(). v7 code also wrote
+        // canvas.width/height here; v7 overwrote that right away, but PixiJS 8 skips the resize
+        // when the size has not changed and the stale buffer zoomed the whole picture.
         canvas.style.width = w + "px";
         canvas.style.height = h + "px";
         this.app.renderer.resize(w, h);

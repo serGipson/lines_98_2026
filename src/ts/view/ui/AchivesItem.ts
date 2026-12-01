@@ -1,4 +1,4 @@
-import { Graphics } from "pixi.js-legacy";
+import { Graphics } from "pixi.js";
 import UiContainer from "./adaptive/UiContainer";
 import UiFloatedText from "./adaptive/UiFloatedText";
 import UiText from "./adaptive/UiText";
@@ -134,10 +134,10 @@ class AchivesItem extends UiContainer {
             colors: Record<string, number> = COLORS[this.status];
 
         gr.clear();
-        gr.beginFill(colors.background, 1);
-        gr.lineStyle(ITEM_HEIGHT * .05, colors.line, 1, 0);
-        gr.drawRoundedRect(0, 0, ITEM_WIDTH, ITEM_HEIGHT, ITEM_HEIGHT * .5 - .1);
-        gr.endFill();
+        // alignment: 1 = stroke inside the shape (v7 used 0 for the same thing).
+        gr.roundRect(0, 0, ITEM_WIDTH, ITEM_HEIGHT, ITEM_HEIGHT * .5 - .1)
+            .fill({ color: colors.background, alpha: 1 })
+            .stroke({ width: ITEM_HEIGHT * .05, color: colors.line, alpha: 1, alignment: 1 });
     }
 
     public setIndex(index: number): void {

@@ -1,11 +1,13 @@
-import { Text, TextMetrics } from "pixi.js-legacy";
+import { CanvasTextMetrics, Text } from "pixi.js";
 import UiContainer from "./UiContainer";
+import { applyTextStyle, createLegacyStroke, LegacyStroke } from "./textStyle";
 
 const MAX_FONT_SIZE: number = 64;
 
 export default class UiText extends UiContainer {
     private maxFontSize: number = MAX_FONT_SIZE;
-    public text: Text = new Text("", {fontFamily: "main", fill: 0xffffff});
+    public text: Text = new Text({ text: "", style: {fontFamily: "main", fill: 0xffffff} });
+    private stroke: LegacyStroke = createLegacyStroke();
 
     constructor() {
         super();
@@ -26,7 +28,7 @@ export default class UiText extends UiContainer {
 
         text.anchor.set(this.anchor.x, this.anchor.y);
         text.style.fontSize = maxFontSize;
-        const metrics: TextMetrics = TextMetrics.measureText(text.text, text.style);
+        const metrics: CanvasTextMetrics = CanvasTextMetrics.measureText(text.text, text.style);
         text.scale.set(Math.min(w / metrics.width, h / metrics.height, 1));
     }
 
@@ -39,10 +41,9 @@ export default class UiText extends UiContainer {
         return this.text.text;
     }
 
+    /** Style in the v7 format (stroke + strokeThickness, fill arrays for gradients); see textStyle.ts. */
     public setStyle(style: any): void {
-        Object.keys(style).forEach((key: string) => {
-            this.text.style[key] = style[key];
-        });
+        applyTextStyle(this.text, style, this.stroke);
         this.resize();
     }
 

@@ -1,4 +1,4 @@
-import { Container } from "pixi.js-legacy";
+import { Container } from "pixi.js";
 import UiContainer from "./adaptive/UiContainer";
 import UiSprite from "./adaptive/UiSprite";
 import { animObj, Ease, stopAnimations, Tween } from "../../animation";

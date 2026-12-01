@@ -1,4 +1,4 @@
-import { Container } from "pixi.js-legacy";
+import { Container } from "pixi.js";
 import EmptyButton from "./EmptyButton";
 import { Empty, ImageData, Size } from "../../../interfaces";
 import { animHideScale, animObj, animShowScale, Ease, Tween } from "../../../animation";

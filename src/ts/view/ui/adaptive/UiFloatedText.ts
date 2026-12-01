@@ -1,8 +1,10 @@
-import { Text, TextMetrics } from "pixi.js-legacy";
+import { CanvasTextMetrics, Text } from "pixi.js";
 import UiContainer from "./UiContainer";
+import { applyTextStyle, createLegacyStroke, LegacyStroke } from "./textStyle";
 
 export default class UiFloatedText extends UiContainer {
-    private text: Text = new Text("", {fontFamily: "main", fill: 0xffffff, fontSize: 24});
+    private text: Text = new Text({ text: "", style: {fontFamily: "main", fill: 0xffffff, fontSize: 24} });
+    private stroke: LegacyStroke = createLegacyStroke();
     private value: string = "";
 
     constructor() {
@@ -28,10 +30,9 @@ export default class UiFloatedText extends UiContainer {
         return this.text.text;
     }
 
+    /** Style in the v7 format (stroke + strokeThickness, fill arrays for gradients); see textStyle.ts. */
     public setStyle(style: any): void {
-        Object.keys(style).forEach((key: string) => {
-            this.text.style[key] = style[key];
-        });
+        applyTextStyle(this.text, style, this.stroke);
         this.resize();
     }
 
@@ -51,11 +52,11 @@ export default class UiFloatedText extends UiContainer {
                 
             text.text = prev + " " + word.trim();
 
-            if(i > 0 &&TextMetrics.measureText(text.text, text.style).width * currentScale > fullWidth) {
+            if(i > 0 &&CanvasTextMetrics.measureText(text.text, text.style).width * currentScale > fullWidth) {
                 text.text = prev + "\n" + word;
             }
 
-            const metrics: TextMetrics = TextMetrics.measureText(text.text, text.style),
+            const metrics: CanvasTextMetrics = CanvasTextMetrics.measureText(text.text, text.style),
                 width: number = metrics.width * currentScale,
                 height: number = metrics.height * currentScale;
 

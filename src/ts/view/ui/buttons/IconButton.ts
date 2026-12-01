@@ -1,4 +1,4 @@
-import { Container, Texture } from "pixi.js-legacy";
+import { Container, Texture } from "pixi.js";
 import EmptyButton from "./EmptyButton";
 import { Empty, ImageData } from "../../../interfaces";
 import { animObj, Ease, Tween } from "../../../animation";

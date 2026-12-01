@@ -1,4 +1,4 @@
-import { Graphics } from "pixi.js-legacy";
+import { Graphics } from "pixi.js";
 import UiContainer from "./adaptive/UiContainer";
 import { Empty, PromiseCallback } from "../../interfaces";
 import { animObj, Ease, Tween } from "../../animation";
@@ -92,14 +92,9 @@ class Ripple extends UiContainer {
         const gr: Graphics = this.graphics,
             r: number = this.getRadius();
         gr.clear();
-        gr.lineStyle({
-            width: this.getLineWidth(),
-            color: this.color,
-            alpha: 1
-        });
-        gr.beginFill(0, 0);
-        gr.drawCircle(0, 0, r);
-        gr.endFill();
+        gr.circle(0, 0, r)
+            .fill({ color: 0, alpha: 0 })
+            .stroke({ width: this.getLineWidth(), color: this.color, alpha: 1 });
     }
 
     private getRadius(): number {

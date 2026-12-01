@@ -1,4 +1,4 @@
-import { Container } from "pixi.js-legacy";
+import { Container } from "pixi.js";
 import { Point } from "../../interfaces";
 import { events } from "../../logic/events";
 import { getBetween } from "../../helpingFunctiouns";

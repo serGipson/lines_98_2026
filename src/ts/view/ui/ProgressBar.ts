@@ -1,4 +1,4 @@
-import { Graphics, Text } from "pixi.js-legacy";
+import { Graphics, Text } from "pixi.js";
 import { getBetween } from "../../helpingFunctiouns";
 import UiContainer from "./adaptive/UiContainer";
 
@@ -7,7 +7,7 @@ export default class ProgressBar extends UiContainer {
     private back: Graphics = new Graphics();
     private gr: Graphics = new Graphics();
     private maskGr: Graphics = new Graphics();
-    readonly text: Text = new Text("0%", {fontFamily: "main", fill: 0});
+    readonly text: Text = new Text({ text: "0%", style: {fontFamily: "main", fill: 0} });
     private colors: Array<number> = [0xffffff, 0x426597, 0x3DE58B, 0x426597];
 
     constructor() {
@@ -49,9 +49,9 @@ export default class ProgressBar extends UiContainer {
             r: number = h * 0.5;
 
         gr.clear();
-        gr.beginFill(this.colors[0], 1);
-        gr.lineStyle(2, this.colors[1], 1);
-        gr.drawRoundedRect(-w*0.5, -h*0.5, w, h, r);
+        gr.roundRect(-w*0.5, -h*0.5, w, h, r)
+            .fill({ color: this.colors[0], alpha: 1 })
+            .stroke({ width: 2, color: this.colors[1], alpha: 1 });
     }
 
     private redrawGr(): void {
@@ -63,8 +63,7 @@ export default class ProgressBar extends UiContainer {
             r: number = h * 0.5;
 
         gr.clear();
-        gr.beginFill(this.colors[2], 1);
-        gr.drawRoundedRect(-w*0.5, -h*0.5, w, h, r);
+        gr.roundRect(-w*0.5, -h*0.5, w, h, r).fill({ color: this.colors[2], alpha: 1 });
     }
 
     private redrawMask(): void {
@@ -76,8 +75,7 @@ export default class ProgressBar extends UiContainer {
             r: number = h * 0.5;
 
         gr.clear();
-        gr.beginFill(0, 1);
-        gr.drawRoundedRect(-w*0.5, -h*0.5, w, h, r);
+        gr.roundRect(-w*0.5, -h*0.5, w, h, r).fill({ color: 0, alpha: 1 });
     }
 
     protected updateValue(): void {

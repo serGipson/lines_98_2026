@@ -1,4 +1,4 @@
-import { Container, Texture } from "pixi.js-legacy";
+import { Container, Texture } from "pixi.js";
 import { storage } from "../../logic/storages/storage";
 import { MUSIC_VOLUME_STORAGE_KEY, SOUND_VOLUME_STORAGE_KEY } from "../../logic/storages/storageItems";
 import UiText from "../ui/adaptive/UiText";

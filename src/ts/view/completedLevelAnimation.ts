@@ -1,4 +1,4 @@
-import { Container, Sprite } from "pixi.js-legacy";
+import { Container, Sprite } from "pixi.js";
 import UiContainer from "./ui/adaptive/UiContainer";
 import { events } from "../logic/events";
 import { pixiBuilder } from "./pixiBuilder";

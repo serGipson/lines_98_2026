@@ -1,4 +1,4 @@
-import { Container, Texture } from "pixi.js-legacy";
+import { Container, Texture } from "pixi.js";
 import { storage } from "../../logic/storages/storage";
 import UiText from "../ui/adaptive/UiText";
 import { localization } from "../../logic/localization";

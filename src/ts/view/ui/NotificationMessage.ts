@@ -1,4 +1,4 @@
-import { Container, Graphics, Texture } from "pixi.js-legacy";
+import { Container, Graphics, Texture } from "pixi.js";
 import { SECOND } from "../../constants";
 import { pixiBuilder } from "../pixiBuilder";
 import UiContainer from "./adaptive/UiContainer";
@@ -165,10 +165,10 @@ class NotificationMessage extends UiContainer {
         const fullWidth: number = this.getWidth(),
             fullHeight: number = this.getHeight();
         this.back.clear();
-        this.back.beginFill(0x0039BB, 1);
-        this.back.lineStyle(2, 0xffffff, 1, 0);
-        this.back.drawRoundedRect(0, 0, fullWidth, fullHeight, NOTIFICATION_MESSAGE_MINIMUM_HEIGHT * .5 - .1);
-        this.back.endFill();
+        // alignment: 1 = stroke inside the shape (v7 used 0 for the same thing).
+        this.back.roundRect(0, 0, fullWidth, fullHeight, NOTIFICATION_MESSAGE_MINIMUM_HEIGHT * .5 - .1)
+            .fill({ color: 0x0039BB, alpha: 1 })
+            .stroke({ width: 2, color: 0xffffff, alpha: 1, alignment: 1 });
         this.back.position.set(fullWidth * -.5, 0);
     }
 };

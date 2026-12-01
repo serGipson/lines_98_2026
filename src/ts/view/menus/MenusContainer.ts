@@ -36,8 +36,8 @@ export class MenusContainer extends UiContainer {
         return menu.create()
             .then(() => {
                 menu.setSize(this.getWidth(), this.getHeight());
+                // v7 also called menu.updateTransform() here; in PixiJS 8 transforms update while rendering.
                 this.addChild(menu);
-                menu.updateTransform();
                 this.removeChild(menu);
                 this.hideLoader();
             });

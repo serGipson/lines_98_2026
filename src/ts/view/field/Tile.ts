@@ -1,4 +1,4 @@
-import { Graphics } from "pixi.js-legacy";
+import { Graphics } from "pixi.js";
 import UiContainer from "../ui/adaptive/UiContainer";
 import { TILE_SIZE } from "./constants";
 import { Ball } from "./Ball";
@@ -23,14 +23,13 @@ export class Tile extends UiContainer {
     private redrawBack(): void {
         if(!this.back)return;
         this.back.clear();
-        this.back.lineStyle(TILE_SIZE * .05, 0x333333, 1);
-        this.back.beginFill(this.selected ? 0xeeeeee : 0xbbbbbb, 1);
-        this.back.drawRect(0, 0, TILE_SIZE, TILE_SIZE);
+        this.back.rect(0, 0, TILE_SIZE, TILE_SIZE)
+            .fill({ color: this.selected ? 0xeeeeee : 0xbbbbbb, alpha: 1 })
+            .stroke({ width: TILE_SIZE * .05, color: 0x333333, alpha: 1 });
 
         if(!this.flash)return;
         this.flash.clear();
-        this.flash.beginFill(0xffffff, 1);
-        this.flash.drawRect(0, 0, TILE_SIZE, TILE_SIZE);
+        this.flash.rect(0, 0, TILE_SIZE, TILE_SIZE).fill({ color: 0xffffff, alpha: 1 });
     }
 
     public resize(): void {

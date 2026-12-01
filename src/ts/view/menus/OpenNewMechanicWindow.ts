@@ -1,4 +1,4 @@
-import { Container } from "pixi.js-legacy";
+import { Container } from "pixi.js";
 import { animHideAlpha, animHideScale, animObj, animShowAlpha, animShowScale, Ease, Tween } from "../../animation";
 import UiContainer from "../ui/adaptive/UiContainer";
 import UiGraphics from "../ui/adaptive/UiGraphics";

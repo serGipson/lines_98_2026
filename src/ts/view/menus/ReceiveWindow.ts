@@ -1,4 +1,4 @@
-import { Container } from "pixi.js-legacy";
+import { Container } from "pixi.js";
 import { animHideAlpha, animHideScale, animShowAlpha, animShowScale } from "../../animation";
 import { arrangementPixiObjects, setPromisesTimer } from "../../helpingFunctiouns";
 import { CountedType, Size } from "../../interfaces";
