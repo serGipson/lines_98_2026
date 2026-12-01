@@ -13,22 +13,22 @@
     "license": "ISC",
     "author": "Serhii Khrystenko",
     "type": "module",
-    "main": "webpack.config.js",
     "scripts": {
         "spritesheet": "node spritesheet/index.js",
-        "dev": "cross-env NODE_ENV=development webpack serve --mode development --open",
-        "build:dev": "cross-env NODE_ENV=production webpack --mode production",
-        "build:Yandex": "cross-env NODE_ENV=production PLATFORM=Yandex webpack --mode production",
-        "build:CrazyGamesBasic": "cross-env NODE_ENV=production PLATFORM=CrazyGamesBasic webpack --mode production",
-        "build:CrazyGames": "cross-env NODE_ENV=production PLATFORM=CrazyGames webpack --mode production",
-        "build:Vk": "cross-env NODE_ENV=production PLATFORM=Vk webpack --mode production",
-        "build:Youtube": "cross-env NODE_ENV=production PLATFORM=Youtube webpack --mode production",
-        "build:Playgama": "cross-env NODE_ENV=production PLATFORM=Playgama webpack --mode production",
-        "build:GameDistribution": "cross-env NODE_ENV=production PLATFORM=GameDistribution webpack --mode production",
-        "build:Site": "cross-env NODE_ENV=production PLATFORM=Site webpack --mode production"
+        "dev": "vite",
+        "build:dev": "vite build --mode Base",
+        "build:Yandex": "vite build --mode Yandex",
+        "build:CrazyGamesBasic": "vite build --mode CrazyGamesBasic",
+        "build:CrazyGames": "vite build --mode CrazyGames",
+        "build:Vk": "vite build --mode Vk",
+        "build:Youtube": "vite build --mode Youtube",
+        "build:Playgama": "vite build --mode Playgama",
+        "build:GameDistribution": "vite build --mode GameDistribution",
+        "build:Site": "vite build --mode Site",
+        "preview": "vite preview",
+        "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "core-js": "^3.49.0",
         "fontfaceobserver": "^2.3.0",
         "gameanalytics": "^4.4.7",
         "howler": "^2.2.4",
@@ -36,23 +36,11 @@
         "pixi.js-legacy": "^7.4.3"
     },
     "devDependencies": {
-        "@babel/core": "^7.29.0",
-        "@babel/plugin-transform-class-properties": "^7.28.6",
-        "@babel/preset-env": "^7.29.2",
-        "@babel/preset-typescript": "^7.28.5",
-        "babel-loader": "^10.1.1",
-        "clean-webpack-plugin": "^4.0.0",
-        "copy-webpack-plugin": "^14.0.0",
-        "cross-env": "^10.1.0",
-        "css-loader": "^7.1.4",
-        "css-minimizer-webpack-plugin": "^8.0.0",
-        "file-loader": "^6.2.0",
-        "html-webpack-plugin": "^5.6.7",
-        "mini-css-extract-plugin": "^2.10.2",
+        "@vitejs/plugin-legacy": "^8.2.4",
         "spritesmith": "^3.5.1",
-        "terser-webpack-plugin": "^5.5.0",
-        "webpack": "^5.106.2",
-        "webpack-cli": "^7.0.2",
-        "webpack-dev-server": "^5.2.3"
+        "terser": "^5.51.4",
+        "typescript": "^7.0.2",
+        "vite": "^8.4.0",
+        "vite-plugin-static-copy": "^4.1.1"
     }
 }

@@ -1,10 +1,9 @@
 import { Adapter } from "./adapterInterfaces";
+// Resolved at build time to src/ts/adapters/<PLATFORM>Adapter.js (see vite.config.ts).
+import AdapterClass from "virtual:platform-adapter";
 
 export const PLATFORM = process.env.PLATFORM || "";
-const adapterName = `${PLATFORM}Adapter.js`;
 const adapterParams: any = process.env.ADAPTER_PARAMS || {};
-const ctx = (require as any).context("./ts/adapters", false, /Adapter\.js$/);
-const AdapterClass = ctx(`./${adapterName}`).default;
 const adapter: Adapter = new AdapterClass(adapterParams);
 
 export default adapter;

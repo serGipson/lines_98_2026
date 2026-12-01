@@ -9,10 +9,8 @@ import { uniqueArray } from "../helpingFunctiouns";
 import { LazyObject } from "./LazyObject";
 import { flags } from "./flags";
 
-declare const __webpack_hash__: string;
-
 export const STARTED_RESOURCES_LOADED_EVENT = "started_resources_loaded";
-const HASH: string = __webpack_hash__ || String(Date.now());
+const HASH: string = __BUILD_HASH__ || String(Date.now());
 const OFF_JSON_HASH: boolean = flags.getBoolean("off_json_hash");
 console.log("HASH: ", HASH);
 const CONFIG_FILE_URL = "json/config.json" + (OFF_JSON_HASH ? "" : "?v=" + HASH);
