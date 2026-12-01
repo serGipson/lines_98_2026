@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -31,10 +32,10 @@ function getAdapterParams(platform: string) {
 
 /**
  * Platform comes from `--mode <Platform>` (e.g. `vite build --mode Yandex`).
- * Plain `vite` / `vite build` (modes development/production) fall back to $PLATFORM or "Base".
+ * Plain `vite` / `vite build` / `vitest` (modes development/production/test) fall back to $PLATFORM or "Base".
  */
 function resolvePlatform(mode: string) {
-    if (mode === "development" || mode === "production") {
+    if (mode === "development" || mode === "production" || mode === "test") {
         return process.env.PLATFORM || "Base";
     }
     return mode;
@@ -173,6 +174,13 @@ export default defineConfig(({ command, mode }) => {
             emptyOutDir: true,
             // Keep js/css at the dist root (as with webpack) so relative url()s in CSS keep working.
             assetsDir: "",
+        },
+        test: {
+            // Tests live next to the code they cover: src/**/<name>.test.ts
+            include: ["**/*.test.ts"],
+            // Plain Node by default (fast). A test that needs `window`/`document` can opt in
+            // with a `// @vitest-environment happy-dom` comment at the top of the file.
+            environment: "node",
         },
         plugins: [
             platformHtml(platform, buildInfo),

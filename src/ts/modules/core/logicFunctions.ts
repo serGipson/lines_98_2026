@@ -1,4 +1,4 @@
-import { getRndInteger, isBetween } from "../../helpingFunctiouns";
+import { getRndInteger, isBetween } from "../../pureFunctions";
 import { Point } from "../../interfaces";
 import { BALL_TYPES, EMPTY_CELL } from "./constants";
 

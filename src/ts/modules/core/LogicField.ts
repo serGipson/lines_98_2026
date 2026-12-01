@@ -1,4 +1,4 @@
-import { matchDistance, mixArray } from "../../helpingFunctiouns";
+import { matchDistance, mixArray } from "../../pureFunctions";
 import { Point } from "../../interfaces";
 import { EMPTY_CELL, FIELD_SIZE, HISTORY_MAX_LENGTH, NEW_BALLS_COUNT } from "./constants";
 import { findMatches } from "./findMatches";

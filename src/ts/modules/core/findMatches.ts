@@ -1,4 +1,4 @@
-import { addPoints, cloneObject, equalsPoints, multiplePoints } from "../../helpingFunctiouns";
+import { addPoints, cloneObject, equalsPoints, multiplePoints } from "../../pureFunctions";
 import { Point } from "../../interfaces";
 import { COUNT_FOR_MATCH, DIAGONAL_DIRECTION, EMPTY_CELL, HORIZONTAL_DIRECTION, VERTICAL_DIRECTION } from "./constants";
 import { getMatrixValueByPoint, isRisedBall } from "./logicFunctions";

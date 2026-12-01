@@ -18,7 +18,9 @@
         "dev": "vite",
         "build": "node scripts/build.js",
         "preview": "vite preview",
-        "typecheck": "tsc --noEmit"
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "test:watch": "vitest"
     },
     "dependencies": {
         "fontfaceobserver": "^2.3.0",
@@ -29,10 +31,12 @@
     },
     "devDependencies": {
         "@vitejs/plugin-legacy": "^8.2.4",
+        "happy-dom": "^21.0.4",
         "spritesmith": "^3.5.1",
         "terser": "^5.51.4",
         "typescript": "^7.0.2",
         "vite": "^8.4.0",
-        "vite-plugin-static-copy": "^4.1.1"
+        "vite-plugin-static-copy": "^4.1.1",
+        "vitest": "^5.1.2"
     }
 }
