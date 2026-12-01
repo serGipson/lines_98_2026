@@ -6,14 +6,12 @@ import { PlayButton } from "../../ui/buttons/PlayButton";
 import { ads } from "../ads";
 import { mainField } from "../core/mainField";
 import { flags } from "../flags";
-import { lifesLogic } from "../lifesLogic";
 import { loader } from "../loader";
 import { localization } from "../localization";
 import { stage } from "../stage";
-import { topPanel } from "../topPanel";
 import { Menu } from "./Menu";
-import { MAIN_MENU_NAME, menus } from "./menus";
-import { checkLifes } from "./noLifes";
+import { menus } from "./menus";
+import { MAIN_MENU_NAME } from "./menusList";
 
 export class LoseWindow extends Menu {
     public isWindow: boolean = true;
@@ -74,19 +72,8 @@ export class LoseWindow extends Menu {
             frame: "refresh"
         });
         this.restartButton.setCallback(() => {
-            checkLifes().then(() => {
-                this.closeItself();
-                mainField.restart();
-            })
-            .catch(() => {
-                
-            });
+            //
         });
-    }
-
-    public active(): void {
-        topPanel.switchToMainPanel();
-        topPanel.hideExtra();
     }
 
     public resize(): void {
@@ -101,7 +88,7 @@ export class LoseWindow extends Menu {
         if(!this.back)return;
         const fullWidth: number = this.getWidth(),
             fullHeight: number = this.getHeight(),
-            topPanelHeight: number = topPanel.getHeight();
+            topPanelHeight: number = 0;
         this.back?.setSize(fullWidth, fullHeight + topPanelHeight);
         this.back?.position.set(0, -topPanelHeight);
     }
@@ -142,12 +129,12 @@ export class LoseWindow extends Menu {
     }
 
     public canShowRestartButton(): boolean {
-        return lifesLogic.getLifesCount() > 0;
+        return true;
     }
 
     public open(): Promise<any> {
         super.open();
-        this.title.setText(localization.get("level_$_failed").replace("$", String(mainField.getLevelNumber() + 1)));
+        this.title.setText(localization.get("level_$_failed").replace("$", "0"));
         return this.animShow();
     }
 

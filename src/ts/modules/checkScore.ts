@@ -4,7 +4,8 @@ import { MAIN_LEADERBOARD_ID } from "../constants";
 import { lazyStorageLoad } from "../lazyLoaders";
 import { flags } from "./flags";
 import { LazyObject } from "./LazyObject";
-import { SCORE_STORAGE_KEY, storage } from "./storages/storage";
+import { storage } from "./storages/storage";
+import { SCORE_STORAGE_KEY } from "./storages/storageItems";
 
 export const CHECK_SCORE_MAXIMUM_TYPE: string = "maximum";
 export const CHECK_SCORE_SERVER_TYPE: string = "server";

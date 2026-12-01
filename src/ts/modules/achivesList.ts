@@ -1,111 +1,10 @@
 import { uniqueArray } from "../helpingFunctiouns";
 import { Achive } from "../interfaces";
-import { AUTO_COLLECT_CURRENCY_TYPE, COINS_CURRENCY_TYPE, EXTRA_BUBBLES_CURRENCY_TYPE, HEARTS_CURRENCY_TYPE, HINT_CURRENCY_TYPE } from "../ui/TypedCurrencyCounter";
-import { ACHIVES_STORAGE_KEY, GAIN_COINS_STORAGE_KEY, LEVEL_STORAGE_KEY, SCORE_STORAGE_KEY, SPEND_COINS_STORAGE_KEY, storage } from "./storages/storage";
+import { COINS_CURRENCY_TYPE } from "../ui/TypedCurrencyCounter";
+import { storage } from "./storages/storage";
+import { ACHIVES_STORAGE_KEY, SCORE_STORAGE_KEY, GAIN_COINS_STORAGE_KEY, SPEND_COINS_STORAGE_KEY } from "./storages/storageItems";
 
 export const ACHIVES_LIST: Record<string, Achive> = {
-    "level_1": {
-        target: 1,
-        getProgress: () => {
-            return storage.get(LEVEL_STORAGE_KEY);
-        },
-        prize: [
-            {
-                type: COINS_CURRENCY_TYPE,
-                count: 10
-            },
-            {
-                type: HEARTS_CURRENCY_TYPE,
-                count: 1
-            }
-        ],
-        icon: "star"
-    },
-    "level_10": {
-        target: 10,
-        getProgress: () => {
-            return storage.get(LEVEL_STORAGE_KEY);
-        },
-        prize: [
-            {
-                type: COINS_CURRENCY_TYPE,
-                count: 50
-            }
-        ],
-        icon: "star"
-    },
-    "level_100": {
-        target: 100,
-        getProgress: () => {
-            return storage.get(LEVEL_STORAGE_KEY);
-        },
-        prize: [
-            {
-                type: COINS_CURRENCY_TYPE,
-                count: 150
-            },
-            {
-                type: EXTRA_BUBBLES_CURRENCY_TYPE,
-                count: 1
-            }
-        ],
-        icon: "star"
-    },
-    "level_1000": {
-        target: 1000,
-        getProgress: () => {
-            return storage.get(LEVEL_STORAGE_KEY);
-        },
-        prize: [
-            {
-                type: COINS_CURRENCY_TYPE,
-                count: 500
-            },
-            {
-                type: EXTRA_BUBBLES_CURRENCY_TYPE,
-                count: 1
-            },
-            {
-                type: HINT_CURRENCY_TYPE,
-                count: 1
-            },
-            {
-                type: AUTO_COLLECT_CURRENCY_TYPE,
-                count: 1
-            }
-        ],
-        icon: "star"
-    },
-    "level_10000": {
-        target: 10000,
-        getProgress: () => {
-            return storage.get(LEVEL_STORAGE_KEY);
-        },
-        prize: [
-            {
-                type: COINS_CURRENCY_TYPE,
-                count: 1500
-            },
-            {
-                type: HEARTS_CURRENCY_TYPE,
-                count: 5
-            },
-            {
-                type: EXTRA_BUBBLES_CURRENCY_TYPE,
-                count: 3
-            },
-            {
-                type: HINT_CURRENCY_TYPE,
-                count: 3
-            },
-            {
-                type: AUTO_COLLECT_CURRENCY_TYPE,
-                count: 3
-            }
-        ],
-        icon: "star"
-    },
-
     "score_100": {
         target: 100,
         getProgress: () => {
@@ -245,8 +144,8 @@ export const ACHIVES_LIST: Record<string, Achive> = {
         },
         prize: [
             {
-                type: HEARTS_CURRENCY_TYPE,
-                count: 1
+                type: COINS_CURRENCY_TYPE,
+                count: 10
             }
         ],
         icon: "coins_lose"
@@ -258,8 +157,8 @@ export const ACHIVES_LIST: Record<string, Achive> = {
         },
         prize: [
             {
-                type: EXTRA_BUBBLES_CURRENCY_TYPE,
-                count: 1
+                type: COINS_CURRENCY_TYPE,
+                count: 25
             }
         ],
         icon: "coins_lose"
@@ -271,8 +170,8 @@ export const ACHIVES_LIST: Record<string, Achive> = {
         },
         prize: [
             {
-                type: HINT_CURRENCY_TYPE,
-                count: 1
+                type: COINS_CURRENCY_TYPE,
+                count: 50
             }
         ],
         icon: "coins_lose"
@@ -284,8 +183,8 @@ export const ACHIVES_LIST: Record<string, Achive> = {
         },
         prize: [
             {
-                type: AUTO_COLLECT_CURRENCY_TYPE,
-                count: 1
+                type: COINS_CURRENCY_TYPE,
+                count: 100
             }
         ],
         icon: "coins_lose"
@@ -297,66 +196,13 @@ export const ACHIVES_LIST: Record<string, Achive> = {
         },
         prize: [
             {
-                type: EXTRA_BUBBLES_CURRENCY_TYPE,
-                count: 1
-            },
-            {
-                type: HINT_CURRENCY_TYPE,
-                count: 1
-            },
-            {
-                type: AUTO_COLLECT_CURRENCY_TYPE,
-                count: 1
+                type: COINS_CURRENCY_TYPE,
+                count: 300
             }
         ],
         icon: "coins_lose"
     },
 
-    "only_auto_collect": {
-        prize: [
-            {
-                type: COINS_CURRENCY_TYPE,
-                count: 25
-            }
-        ],
-        icon: "lazy"
-    },
-    "use_all_boosters": {
-        prize: [
-            {
-                type: EXTRA_BUBBLES_CURRENCY_TYPE,
-                count: 1
-            }
-        ],
-        icon: "present"
-    },
-    "no_one_correct_move": {
-        prize: [
-            {
-                type: HEARTS_CURRENCY_TYPE,
-                count: 1
-            }
-        ],
-        icon: "stone"
-    },
-    "extra_continue": {
-        prize: [
-            {
-                type: COINS_CURRENCY_TYPE,
-                count: 25
-            }
-        ],
-        icon: "heart_pink"
-    },
-    "extra_lifes": {
-        prize: [
-            {
-                type: HEARTS_CURRENCY_TYPE,
-                count: 1
-            }
-        ],
-        icon: "heart"
-    },
     "music_off": {
         prize: [
             {
@@ -365,33 +211,6 @@ export const ACHIVES_LIST: Record<string, Achive> = {
             }
         ],
         icon: "soun_off"
-    },
-    "excellent_level": {
-        prize: [
-            {
-                type: HINT_CURRENCY_TYPE,
-                count: 1
-            }
-        ],
-        icon: "darts"
-    },
-    "recursion": {
-        prize: [
-            {
-                type: COINS_CURRENCY_TYPE,
-                count: 50
-            }
-        ],
-        icon: "matryoshka"
-    },
-    "2x2": {
-        prize: [
-            {
-                type: COINS_CURRENCY_TYPE,
-                count: 50
-            }
-        ],
-        icon: "puzzle"
     },
     "levels_seria_10": {
         prize: [
@@ -409,8 +228,8 @@ export const ACHIVES_LIST: Record<string, Achive> = {
                 count: 100
             },
             {
-                type: HEARTS_CURRENCY_TYPE,
-                count: 1
+                type: COINS_CURRENCY_TYPE,
+                count: 100
             }
         ],
         icon: "calendar"
@@ -418,16 +237,8 @@ export const ACHIVES_LIST: Record<string, Achive> = {
     "days_seria_7": {
         prize: [
             {
-                type: EXTRA_BUBBLES_CURRENCY_TYPE,
-                count: 1
-            },
-            {
-                type: HINT_CURRENCY_TYPE,
-                count: 1
-            },
-            {
-                type: AUTO_COLLECT_CURRENCY_TYPE,
-                count: 1
+                type: COINS_CURRENCY_TYPE,
+                count: 100
             }
         ],
         icon: "schedule"
@@ -445,22 +256,6 @@ export const ACHIVES_LIST: Record<string, Achive> = {
             {
                 type: COINS_CURRENCY_TYPE,
                 count: 1000
-            },
-            {
-                type: HEARTS_CURRENCY_TYPE,
-                count: 5
-            },
-            {
-                type: EXTRA_BUBBLES_CURRENCY_TYPE,
-                count: 3
-            },
-            {
-                type: HINT_CURRENCY_TYPE,
-                count: 3
-            },
-            {
-                type: AUTO_COLLECT_CURRENCY_TYPE,
-                count: 3
             }
         ],
         icon: "crown"

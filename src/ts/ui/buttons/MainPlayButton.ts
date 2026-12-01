@@ -1,5 +1,4 @@
 import { localization } from "../../modules/localization";
-import { LEVEL_STORAGE_KEY, storage } from "../../modules/storages/storage";
 import { PlayButton } from "./PlayButton";
 
 export class MainPlayButton extends PlayButton {
@@ -14,6 +13,6 @@ export class MainPlayButton extends PlayButton {
     }
 
     public getLevelNumber(): number {
-        return storage.get(LEVEL_STORAGE_KEY) + 1;
+        return 0;
     }
 };

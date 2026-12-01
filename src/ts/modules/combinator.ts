@@ -1,20 +1,16 @@
 import UiContainer from "../ui/adaptive/UiContainer";
 import { stage } from "./stage";
 import { background } from "./background";
-import { menus, MIDDLE_MENUS_CONTAINER_NAME } from "./menus/menus";
-import { MAIN_MENUS_CONTAINER_NAME, TOP_MENUS_CONTAINER_NAME } from "./menus/menus";
+import { menus } from "./menus/menus";
+import { MAIN_MENUS_CONTAINER_NAME, TOP_MENUS_CONTAINER_NAME, MIDDLE_MENUS_CONTAINER_NAME } from "./menus/menusList";
 import { particles } from "./particles";
 import { dragContainer } from "./dragContainer";
 import { preloader } from "./preloader";
-import { topPanel } from "./topPanel";
-import { bottomPanel } from "./bottomPanel";
 import { MenusContainer } from "./menus/MenusContainer";
 import { coverContainer } from "./coverContainer";
 import { completedLevelAnimation } from "./completedLevelAnimation";
 import { loaderContainer } from "./loaderContainer";
 import { notifications } from "./notifications";
-import { rightPanel } from "./rightPanel";
-import { leftPanel } from "./leftPanel";
 import { handInfo } from "./handInfo";
 import { pauseScreen } from "./pause";
 
@@ -23,11 +19,7 @@ export class Combinator extends UiContainer {
         this.addChild(
             background, 
             menus.getContainer(MAIN_MENUS_CONTAINER_NAME),
-            leftPanel,
-            rightPanel,
-            bottomPanel,
             menus.getContainer(MIDDLE_MENUS_CONTAINER_NAME), 
-            topPanel, 
             menus.getContainer(TOP_MENUS_CONTAINER_NAME),
             particles, 
             dragContainer, 
@@ -52,20 +44,9 @@ export class Combinator extends UiContainer {
             mainMenus: MenusContainer | null = menus.getContainer(MAIN_MENUS_CONTAINER_NAME),
             middleMenus: MenusContainer | null = menus.getContainer(MIDDLE_MENUS_CONTAINER_NAME);
 
-        topPanel.setSize(fullWidth, topPanelHeight);
-
-        bottomPanel.setSize(fullWidth, bottomPanelHeight);
-        bottomPanel.position.set(0, fullHeight - bottomPanelHeight);
-
         const panelHeiht: number = fullHeight * .5,
             panelWidth: number = Math.min((fullWidth - padding * 2) * .2, 90),
             panelY: number = (fullHeight - panelHeiht) * .5;
-
-        leftPanel.setSize(panelWidth, panelHeiht);
-        leftPanel.position.set(padding, panelY);
-
-        rightPanel.setSize(panelWidth, panelHeiht);
-        rightPanel.position.set(fullWidth - padding, panelY);
 
         mainMenus?.setSize(fullWidth, fullHeight - bottomPanelHeight - topPanelHeight);
         mainMenus?.position.set(0, topPanelHeight);

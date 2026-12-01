@@ -1,7 +1,8 @@
 import { DAY, SECOND } from "../constants";
 import { achives } from "./achives";
 import { serverTime } from "./serverTime";
-import { DAYS_HISTORY_STORAGE_KEY, storage } from "./storages/storage";
+import { storage } from "./storages/storage";
+import { DAYS_HISTORY_STORAGE_KEY } from "./storages/storageItems";
 
 const MAX_HISTORY_LENGTH: number = 50;
 

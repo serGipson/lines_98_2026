@@ -1,0 +1,138 @@
+import { Container, Graphics } from "pixi.js-legacy";
+import { BALL_RISED_SCALE, BALL_SIZE, BALL_UNRISED_SCALE, BLUE_ITEM, BROWN_ITEM, GRAY_ITEM, GREEN_ITEM, ORANGE_ITEM, PINK_ITEM, PURPLE_ITEM, RED_ITEM, YELLOW_ITEM } from "./constants";
+import UiContainer from "../../ui/adaptive/UiContainer";
+import { animBorn, animCollectParts, animRiseFlash, animRipple, animRise, animShake, animWrong, animSqueeze } from "./visualFunctions";
+import { stopAnimations } from "../../animation";
+import { RIGHT, SECOND } from "../../constants";
+import { setPromisesTimer } from "../../helpingFunctiouns";
+
+let changeId: number = 0;
+
+const BALL_COLORS: any = {
+    [RED_ITEM]: 0xFF0000,
+    [BLUE_ITEM]: 0x0000FF,
+    [GREEN_ITEM]: 0x00FF00,
+    [YELLOW_ITEM]: 0xFFFF00,
+    [PURPLE_ITEM]: 0xFF00FF,
+    [ORANGE_ITEM]: 0xFFA500,
+    [PINK_ITEM]: 0xFFC0CB,
+    [BROWN_ITEM]: 0xA52A2A,
+    [GRAY_ITEM]: 0x808080
+};
+
+export class Ball extends UiContainer {
+    private type: number = RED_ITEM;
+    private rised: boolean = false;
+
+    private wrap: Container = new Container();
+    private graphics: Graphics = new Graphics();
+    private flash: Graphics = new Graphics();
+
+    private changeId: number = 0;
+
+    constructor() {
+        super();
+        this.wrap.addChild(this.graphics, this.flash);
+        this.addChild(this.wrap);
+        this.clean();
+    }
+
+    public setType(type: number): void {
+        this.type = type;
+        this.updateTexture();
+    }
+
+    public getType(): number {
+        return this.type;
+    }
+
+    private updateTexture(): void {
+        //
+        this.redrawGraphics();
+    }
+
+    private redrawGraphics(): void {
+        if(!this.graphics)return;
+        this.graphics.clear();
+        this.graphics.beginFill(BALL_COLORS[this.type], 1);
+        this.graphics.drawCircle(0, 0, .5 * this.getWidth());
+
+        if(!this.flash)return;
+        this.flash.clear();
+        this.flash.beginFill(0xffffff, 1);
+        this.flash.drawCircle(0, 0, .5 * this.getWidth());
+    }
+
+    public animSqueeze(): Promise<void> {
+        return animSqueeze(this);
+    }
+
+    public animBorn(): Promise<void> {
+        return animBorn(this);
+    }
+
+    public isRised(): boolean {
+        return this.rised;
+    }
+
+    public rise(visible: boolean = true): void {
+        this.rised = true;
+        this.change();
+        if(visible)this.scale.set(BALL_RISED_SCALE);
+    }
+
+    public animRise(): Promise<any> {
+        return animRise(this);
+    }
+
+    public unrise(): void {
+        this.rised = false;
+        stopAnimations(this.scale);
+        this.scale.set(BALL_UNRISED_SCALE);
+    }
+
+    public async animCollect(wait: number = 0): Promise<void> {
+        const time: number = SECOND * .6;
+        await setPromisesTimer(wait);
+        await Promise.all([
+                animRiseFlash(this.flash, time),
+                animShake(this.wrap, time)
+            ]);
+
+        animRipple(this);
+        animCollectParts(this);
+    }
+
+    public animWrong(side: string = RIGHT): Promise<void> {
+        return animWrong(this.wrap, side);
+    }
+
+    public clean(): void {
+        this.setSize(BALL_SIZE);
+        this.stopAllAnimations();
+        this.unrise();
+        this.setType(RED_ITEM);
+        this.flash.visible = false;
+        this.change();
+    }
+
+    private stopAllAnimations(): void {
+        stopAnimations(this.flash);
+        stopAnimations(this.scale);
+        stopAnimations(this.wrap);
+        stopAnimations(this);
+        stopAnimations(this.position);
+    }
+
+    public change(): void {
+        this.changeId = changeId++;
+    }
+
+    public getChangeId(): number {
+        return this.changeId;
+    }
+
+    public resize(): void {
+        this.updateTexture();
+    }
+};

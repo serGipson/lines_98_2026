@@ -4,14 +4,15 @@ import { initAudio } from "./modules/audio";
 import { preloader } from "./modules/preloader";
 import { lazyAdsShowPreroll, lazyLoadLoader, lazyStorageLoad } from "./lazyLoaders";
 import { combinator } from "./modules/combinator";
-import { LEVEL_MENU_NAME, MAIN_MENU_NAME, menus } from "./modules/menus/menus";
+import { menus } from "./modules/menus/menus";
+import { LEVEL_MENU_NAME } from "./modules/menus/menusList";
 import { daysCounter } from "./modules/daysCounter";
 import { lazyCheckScore } from "./modules/checkScore";
-import { shop } from "./modules/shop/shop";
 import { ads } from "./modules/ads";
 import { pauseCore } from "./modules/pause";
 import { flags } from "./modules/flags";
 import { SECOND } from "./constants";
+import { purchases } from "./modules/purchases";
 
 function gameReady(): void {
     adapter.loading(1);
@@ -22,7 +23,7 @@ function gameReady(): void {
 
 function start(): Promise<any> {
     const promise = menus.open(LEVEL_MENU_NAME);
-    shop.receiveAndConsumePurchases();
+    purchases.receiveAndConsumePurchases();
     return promise;
 }
 
@@ -45,9 +46,7 @@ export async function run(): Promise<any> {
     await lazyAdsShowPreroll.get();
     await lazyCheckScore.get();
     await createMainMenus();
-    await shop.init();
-
-    //debug();
+    await purchases.init();
 
     preloader.hide();
     initAudio();
@@ -60,7 +59,6 @@ export async function run(): Promise<any> {
 
 function createMainMenus(): Promise<any> {
     return Promise.all([
-        menus.createMenu(MAIN_MENU_NAME),
         menus.createMenu(LEVEL_MENU_NAME)
     ]);
 };
@@ -84,22 +82,3 @@ function domainLock(): void {
 function keyToString(key: Array<number>): string {
     return key.map((item: number) => String.fromCharCode(item)).join("");
 };
-
-/*
-function debug(): void {
-    debugLevel();
-    debugCoins();
-};
-
-function debugLevel(): void {
-    const level: number = getParamsFromGET("level");
-    if(level === undefined)return;
-    storage.set(LEVEL_STORAGE_KEY, Math.max((Number(level) || 1) - 1, 0));
-};
-
-function debugCoins(): void {
-    const v: number = getParamsFromGET("coins");
-    if(v === undefined)return;
-    coins.add(Number(v) || 0);
-};
-*/

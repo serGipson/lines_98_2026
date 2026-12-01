@@ -1,25 +1,16 @@
 import { Texture } from "pixi.js-legacy";
 import CurrencyCounter from "./CurrencyCounter";
 import adapter from "../../adapter";
-import { AUTO_COLLECT_STORAGE_KEY, EXTRA_BUBBLES_STORAGE_KEY, HINT_STORAGE_KEY } from "../modules/storages/storage";
 import { CountedType } from "../interfaces";
 import { colors, TEXT_COLOR } from "../modules/colors";
 
 export const COINS_CURRENCY_TYPE: string = "coins";
-export const EXTRA_BUBBLES_CURRENCY_TYPE: string = EXTRA_BUBBLES_STORAGE_KEY;
-export const HINT_CURRENCY_TYPE: string = HINT_STORAGE_KEY;
-export const AUTO_COLLECT_CURRENCY_TYPE: string = AUTO_COLLECT_STORAGE_KEY;
 export const MONEY_CURRENCY_TYPE: string = "money";
 export const MUSIC_CURRENCY_TYPE: string = "music";
 export const REWARD_CURRENCY_TYPE: string = "reward";
 export const STORAGE_VARIABLE_CURRENCY_TYPE: string = "storage_variable";
-export const HEARTS_CURRENCY_TYPE: string = "hearts";
 
 export const SPECIAL_CURRENCY_TYPES: string[] = [
-    EXTRA_BUBBLES_CURRENCY_TYPE,
-    HINT_CURRENCY_TYPE,
-    AUTO_COLLECT_CURRENCY_TYPE,
-    HEARTS_CURRENCY_TYPE
 ];
 
 export class TypedCurrencyCounter extends CurrencyCounter {
@@ -60,18 +51,6 @@ export class TypedCurrencyCounter extends CurrencyCounter {
             case REWARD_CURRENCY_TYPE:
                 this.setRewardType();
                 break;
-            case HEARTS_CURRENCY_TYPE:
-                this.setHeartsType();
-                break;
-            case EXTRA_BUBBLES_CURRENCY_TYPE:
-                this.setExtraBubblesType();
-                break;
-            case HINT_CURRENCY_TYPE:
-                this.setHintType();
-                break;
-            case AUTO_COLLECT_CURRENCY_TYPE:
-                this.setAutoCollectType();
-                break;
             default:
                 break;
         }
@@ -103,26 +82,6 @@ export class TypedCurrencyCounter extends CurrencyCounter {
         this.text.setText("");
         this.normalColor();
         this.resize();
-    }
-
-    private setHeartsType(): void {
-        this.setImage({texture: "ui", frame: "heart", anchor: {x: .5, y: .5}});
-        this.normalColor();
-    }
-
-    private setExtraBubblesType(): void {
-        this.setImage({texture: "ui", frame: "plus_booster", anchor: {x: .5, y: .5}});
-        this.normalColor();
-    }
-
-    private setHintType(): void {
-        this.setImage({texture: "ui", frame: "telescope_booster", anchor: {x: .5, y: .5}});
-        this.normalColor();
-    }
-
-    private setAutoCollectType(): void {
-        this.setImage({texture: "ui", frame: "magnet_booster", anchor: {x: .5, y: .5}});
-        this.normalColor();
     }
 
     public resize(): void {

@@ -1,21 +1,37 @@
 import { Point } from "../../interfaces";
+import { Ball } from "./Ball";
+import { Tile } from "./Tile";
 
-export interface LevelData {
-    [result: string]: Array<string>;
+export interface FieldData {
+    score: number;
+    matrix: number[][];
+    history: Array<string>;
 };
 
-export interface ChangeField {
-    isStep: boolean;
-    isSuccess: boolean;
+export interface ItemInfo {
+    type: number;
+    point: Point;
+    isRised: boolean;
 };
 
-export interface CollectData {
-    center: Point;
-    words: Array<string>;
-    combinationResult: string;
+export interface StepChanges {
+    collect: Array<Array<Point>>;
+    rise: Array<ItemInfo>;
+    born: Array<ItemInfo>;
 };
 
-export interface FieldCallbacks {
-    change: (change: ChangeField) => void;
-    collect: (collectData: CollectData) => void;
+export interface Changes extends StepChanges {
+    move: Array<Point>;
+    score: number;
+};
+
+export interface AnimCollectData {
+    ball: Ball;
+    wait: number;
+    tile: Tile;
+};
+
+export interface InfoPanelInitData {
+    backStepCallback: () => void;
+    cancelCallback: () => void;
 };

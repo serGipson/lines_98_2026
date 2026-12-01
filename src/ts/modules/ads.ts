@@ -7,11 +7,12 @@ import { loaderContainer } from "./loaderContainer";
 import { localization } from "./localization";
 import { notifications } from "./notifications";
 import { muteAllSounds, sound, unmuteAllSounds } from "./sound";
-import { LEVEL_STORAGE_KEY, storage } from "./storages/storage";
+import { storage } from "./storages/storage";
+import { SCORE_STORAGE_KEY } from "./storages/storageItems";
 
 let lastTimeOfError: number = 0;
 const ERROR_DELAY: number = SECOND;
-const BEGGINER_LEVEL: number = 3;
+const BEGGINER_SCORE: number = 10;
 
 let lastTimeOfFullscreen: number = 0;
 const FULLSCREEN_MIN_INTERVAL: number = flags.get(FULLSCREEN_ADV_INTERVAL_FLAG) || 0;
@@ -26,7 +27,7 @@ export class Ads {
     }
 
     public isNewUser(): boolean {
-        return storage.get(LEVEL_STORAGE_KEY) <= 1;
+        return storage.get(SCORE_STORAGE_KEY) <= 1;
     }
 
     public showPreroll(): Promise<void> {
@@ -62,7 +63,7 @@ export class Ads {
     }
 
     public isBeginner(): boolean {
-        return storage.get(LEVEL_STORAGE_KEY) <= BEGGINER_LEVEL;
+        return storage.get(SCORE_STORAGE_KEY) <= BEGGINER_SCORE;
     }
 
     public showFullscreen(): Promise<void> {

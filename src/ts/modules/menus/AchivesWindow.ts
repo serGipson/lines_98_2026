@@ -4,7 +4,6 @@ import { achives } from "../achives";
 import { loader } from "../loader";
 import { localization } from "../localization";
 import { stage } from "../stage";
-import { topPanel } from "../topPanel";
 import { Menu } from "./Menu";
 
 export default class LeaderBoardWindow extends Menu {
@@ -35,18 +34,12 @@ export default class LeaderBoardWindow extends Menu {
     public open(): Promise<any> {
         achives.update();
         this.achives.show();
-        topPanel.showAchivesCounter();
         return super.open();
     }
 
     public close(): Promise<any> {
         this.achives.hide();
         return super.close();
-    }
-
-    public active(): void {
-        topPanel.switchToTitlePanel(localization.get("achievements"));
-        topPanel.showAchivesCounter();
     }
 
     public resize(): void {
@@ -67,7 +60,7 @@ export default class LeaderBoardWindow extends Menu {
         if(!this.top)return;
 
         const fullWith: number = this.getWidth(),
-            topHeight: number = topPanel.getHeight();
+            topHeight: number = 0;
 
         this.top.setSize(fullWith, topHeight);
         this.top.position.set(fullWith * .5, -topHeight);
@@ -78,7 +71,7 @@ export default class LeaderBoardWindow extends Menu {
 
         const fullWith: number = this.getWidth(),
             fullHeight: number = this.getHeight(),
-            top: number = topPanel.getHeight(),
+            top: number = 0,
             width: number = fullWith,
             height: number = fullHeight + top;
 

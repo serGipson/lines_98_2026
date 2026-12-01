@@ -1,85 +1,17 @@
 import { GAME_CODE } from "../../constants";
 import { LocalStorage } from "./localStorage";
 import { RemoteStorage } from "./RemoteStorage";
-import { VirtualStorage, NUMBER_TYPE, ARRAY_TYPE, STRING_TYPE, BOOLEAN_TYPE } from "./VirtualStorage";
+import { VirtualStorage } from "./VirtualStorage";
 import adapter from "../../../adapter";
 import { Events } from "../events";
-import { getParamsFromGET } from "../../helpingFunctiouns";
-
-export const USER_ID_STORAGE_KEY: string = "user_id";
-export const FIRST_START_STORAGE_KEY: string = "first_start";
-export const LAST_START_STORAGE_KEY: string = "last_start";
-export const TIME_IN_GAME_STORAGE_KEY: string = "time_in_game";
-
-export const MUSIC_VOLUME_STORAGE_KEY: string = "music_volume";
-export const SOUND_VOLUME_STORAGE_KEY: string = "sound_volume";
-
-export const LEVEL_STORAGE_KEY: string = "level";
-export const SCORE_STORAGE_KEY: string = "score";
-export const LIFES_STORAGE_KEY: string = "lifes";
-export const PIGGY_STORAGE_KEY: string = "piggy";
-export const IS_USED_BEGINNERS_SET_STORAGE_KEY: string = "is_used_beginners_set";
-export const LAST_TIME_OF_COINS_FREE_STORAGE_KEY: string = "last_time_of_coins_free";
-
-export const ACHIVES_STORAGE_KEY: string = "achives";
-export const REACHED_ACHIVES_STORAGE_KEY: string = "reached_achives";
-export const SHOWN_ACHIVES_STORAGE_KEY: string = "shown_achives";
-
-export const EXTRA_BUBBLES_STORAGE_KEY: string = "extra_bubbles";
-export const HINT_STORAGE_KEY: string = "hint";
-export const AUTO_COLLECT_STORAGE_KEY: string = "auto_collect";
-
-export const EXTRA_LIFES_STORAGE_KEY: string = "extra_lifes";
-
-export const SPEND_COINS_STORAGE_KEY: string = "spend_coins";
-export const GAIN_COINS_STORAGE_KEY: string = "gain_coins";
-
-export const DEPOSIT_HEARTS_STORAGE_KEY: string = "deposit_hearts";
-
-export const DAYS_HISTORY_STORAGE_KEY: string = "days_history";
-
-export const DID_USE_FREE_LIFES_STORAGE_KEY: string = "did_use_free_lifes";
+import { FIRST_START_STORAGE_KEY, LAST_START_STORAGE_KEY, STORAGE_ITEMS, TIME_IN_GAME_STORAGE_KEY, USER_ID_STORAGE_KEY } from "./storageItems";
 
 export class Storage {
     private pref: string = GAME_CODE;
 
     private lastTimeInGame: number = 0;
 
-    private pool: any = {
-        [USER_ID_STORAGE_KEY]: {type: STRING_TYPE, value: ""},
-        [FIRST_START_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
-        [LAST_START_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
-        [TIME_IN_GAME_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
-
-        [MUSIC_VOLUME_STORAGE_KEY]: {type: NUMBER_TYPE, value: 1},
-        [SOUND_VOLUME_STORAGE_KEY]: {type: NUMBER_TYPE, value: 1},
-
-        [LEVEL_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
-        [SCORE_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
-        [LIFES_STORAGE_KEY]: {type: ARRAY_TYPE, value: []},
-        [PIGGY_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
-        [IS_USED_BEGINNERS_SET_STORAGE_KEY]: {type: BOOLEAN_TYPE, value: false},
-        [LAST_TIME_OF_COINS_FREE_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
-
-        [ACHIVES_STORAGE_KEY]: {type: ARRAY_TYPE, value: []},
-        [REACHED_ACHIVES_STORAGE_KEY]: {type: ARRAY_TYPE, value: []},
-        [SHOWN_ACHIVES_STORAGE_KEY]: {type: ARRAY_TYPE, value: []},
-
-        [EXTRA_BUBBLES_STORAGE_KEY]: {type: NUMBER_TYPE, value: 5},
-        [HINT_STORAGE_KEY]: {type: NUMBER_TYPE, value: 5},
-        [AUTO_COLLECT_STORAGE_KEY]: {type: NUMBER_TYPE, value: 5},
-
-        [EXTRA_LIFES_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
-
-        [SPEND_COINS_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
-        [GAIN_COINS_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
-
-        [DEPOSIT_HEARTS_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
-
-        [DAYS_HISTORY_STORAGE_KEY]: {type: ARRAY_TYPE, value: []},
-
-        [DID_USE_FREE_LIFES_STORAGE_KEY]: {type: BOOLEAN_TYPE, value: false},
-    };
+    private pool: any = STORAGE_ITEMS;
 
     private virtual: VirtualStorage;
     private local: LocalStorage;

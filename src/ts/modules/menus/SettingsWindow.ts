@@ -1,5 +1,6 @@
 import { Container, Texture } from "pixi.js-legacy";
-import { MUSIC_VOLUME_STORAGE_KEY, SOUND_VOLUME_STORAGE_KEY, storage } from "../storages/storage";
+import { storage } from "../storages/storage";
+import { MUSIC_VOLUME_STORAGE_KEY, SOUND_VOLUME_STORAGE_KEY } from "../storages/storageItems";
 import UiText from "../../ui/adaptive/UiText";
 import { localization } from "../localization";
 import { Menu } from "./Menu";
@@ -10,12 +11,11 @@ import { animHideAlpha, animHideScale, animShowAlpha, animShowScale } from "../.
 import UiSprite, { NONE_FIT_TYPE } from "../../ui/adaptive/UiSprite";
 import { StatusButton } from "../../ui/buttons/StatusButton";
 import { Button } from "../../ui/buttons/Button";
-import { LEVEL_MENU_NAME, MAIN_MENU_NAME, menus, RESTART_WINDOW_NAME } from "./menus";
-import { mainField } from "../core/mainField";
+import { menus } from "./menus";
+import { LEVEL_MENU_NAME, MAIN_MENU_NAME, RESTART_WINDOW_NAME } from "./menusList";
 import { achives } from "../achives";
 import { sound } from "../sound";
 import { music } from "../music";
-import { checkLifes } from "./noLifes";
 
 export const SWITCH_BLIDNESS_SETTINGS_EVENT_NAME: string = "switch_blidness_settings";
 
@@ -149,15 +149,11 @@ export class SettingsWindow extends Menu {
         restartButton.setSize(width, height);
 
         restartButton.setCallback(() => {
-            checkLifes().then(() => {
-                this.closeItself();
-                menus.open(RESTART_WINDOW_NAME, (result: boolean) => {
-                    if(result) {
-                        mainField.restart();
-                    }
-                });
-            })
-            .catch(() => {
+            this.closeItself();
+            menus.open(RESTART_WINDOW_NAME, (result: boolean) => {
+                if(result) {
+                    //mainField.restart();
+                }
             });
         });
 

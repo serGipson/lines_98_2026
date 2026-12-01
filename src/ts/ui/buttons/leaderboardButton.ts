@@ -8,7 +8,8 @@ import { particles } from "../../modules/particles";
 import { localization } from "../../modules/localization";
 import { notifications } from "../../modules/notifications";
 import { sound } from "../../modules/sound";
-import { AUTH_WINDOW_NAME, LEADERBOARD_WINDOW_NAME, menus } from "../../modules/menus/menus";
+import { menus } from "../../modules/menus/menus";
+import { AUTH_WINDOW_NAME, LEADERBOARD_WINDOW_NAME } from "../../modules/menus/menusList";
 import { LEADERBOARD_MECHANIC_KEY, mechanics } from "../../modules/mechanics";
 
 const UPDATE_RANK_INTERVAL: number = SECOND * 5;

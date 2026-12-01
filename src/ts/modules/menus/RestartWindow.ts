@@ -7,10 +7,8 @@ import UiGraphics from "../../ui/adaptive/UiGraphics";
 import { stage } from "../stage";
 import { animHideAlpha, animHideScale, animShowAlpha, animShowScale } from "../../animation";
 import UiSprite, { NONE_FIT_TYPE } from "../../ui/adaptive/UiSprite";
-import { topPanel } from "../topPanel";
 import UiFloatedText from "../../ui/adaptive/UiFloatedText";
 import { PlayButton } from "../../ui/buttons/PlayButton";
-import { HEARTS_CURRENCY_TYPE, TypedCurrencyCounter } from "../../ui/TypedCurrencyCounter";
 import { SpriteButton } from "../../ui/buttons/SpriteButton";
 
 export const SWITCH_BLIDNESS_SETTINGS_EVENT_NAME: string = "switch_blidness_settings";
@@ -36,7 +34,6 @@ export class RestartWindow extends Menu {
         this.initBack();
         this.initTitle();
         this.initDescription();
-        this.initHeart();
         this.initButtons();
 
         this.animWrap.addChild(this.wrap);
@@ -80,18 +77,6 @@ export class RestartWindow extends Menu {
         description.setAnchor(.5, 0);
         description.position.set(0, 70);
         this.wrap.addChild(description);
-    }
-
-    private initHeart(): void {
-        const heart: TypedCurrencyCounter = new TypedCurrencyCounter();
-        heart.set({
-            type: HEARTS_CURRENCY_TYPE,
-            count: 1
-        });
-        heart.setPrefix("-");
-        heart.setSize(250);
-        heart.position.set(0, -70);
-        this.wrap.addChild(heart);
     }
 
     private initButtons(): void {
@@ -146,11 +131,6 @@ export class RestartWindow extends Menu {
             .then(() => super.close());
     }
 
-    public active(): void {
-        topPanel.switchToMainPanel();
-        topPanel.hideExtra();
-    }
-
     public resize(): void {
         this.resizeBackCover();
         this.resizePanel();
@@ -159,7 +139,7 @@ export class RestartWindow extends Menu {
     private resizeBackCover(): void {
         const fullWidth: number = this.getWidth(),
             fullHeight: number = this.getHeight(),
-            top: number = topPanel.getHeight();
+            top: number = 0;
         this.backCover?.setSize(fullWidth, fullHeight + top);
         this.backCover?.position.set(0, -top);
     }

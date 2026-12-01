@@ -1,7 +1,7 @@
-import { CountedType } from "../../../interfaces";
-import UiContainer from "../../../ui/adaptive/UiContainer";
-import { TypedCurrencyCounter } from "../../../ui/TypedCurrencyCounter";
-import { arrangementPixiObjects } from "../../../helpingFunctiouns";
+import { CountedType } from "../interfaces";
+import UiContainer from "./adaptive/UiContainer";
+import { TypedCurrencyCounter } from "./TypedCurrencyCounter";
+import { arrangementPixiObjects } from "../helpingFunctiouns";
 
 export const DEFAULT_GOODS_FIT_TYPE: string = "default";
 export const DIAGONAL_GOODS_FIT_TYPE: string = "diagonal";

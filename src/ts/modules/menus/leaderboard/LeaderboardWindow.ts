@@ -4,7 +4,6 @@ import { analytics } from "../../analytics";
 import { loader } from "../../loader";
 import { localization } from "../../localization";
 import { stage } from "../../stage";
-import { topPanel } from "../../topPanel";
 import { Menu } from "../Menu";
 import { Leaderboard } from "./Leaderboard";
 
@@ -46,10 +45,6 @@ export default class LeaderBoardWindow extends Menu {
         return super.close();
     }
 
-    public active(): void {
-        topPanel.switchToTitlePanel(localization.get("leaderboard"));
-    }
-
     public resize(): void {
         super.resize();
         this.resizeLeaderboard();
@@ -74,7 +69,7 @@ export default class LeaderBoardWindow extends Menu {
         if(!this.top)return;
 
         const fullWith: number = this.getWidth(),
-            topHeight: number = topPanel.getHeight();
+            topHeight: number = 0;
 
         this.top.setSize(fullWith, topHeight);
         this.top.position.set(fullWith * .5, -topHeight);
@@ -85,7 +80,7 @@ export default class LeaderBoardWindow extends Menu {
 
         const fullWith: number = this.getWidth(),
             fullHeight: number = this.getHeight(),
-            top: number = topPanel.getHeight(),
+            top: number = 0,
             width: number = fullWith,
             height: number = fullHeight + top;
 

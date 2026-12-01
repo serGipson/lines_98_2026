@@ -1,5 +1,5 @@
 import { Sound } from "./sound";
-import { MUSIC_VOLUME_STORAGE_KEY } from "./storages/storage";
+import { MUSIC_VOLUME_STORAGE_KEY } from "./storages/storageItems";
 
 export class Music {
     private sound: Sound;

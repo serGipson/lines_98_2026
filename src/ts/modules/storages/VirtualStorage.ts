@@ -1,20 +1,9 @@
 import { cloneObject, formatDataTo } from "../../helpingFunctiouns";
 import { Empty } from "../../interfaces";
 import { serverTime } from "../serverTime";
-import { TIME_IN_GAME_STORAGE_KEY } from "./storage";
-
-export const NUMBER_TYPE: string = "number";
-export const ARRAY_TYPE: string = "array";
-export const STRING_TYPE: string = "string";
-export const BOOLEAN_TYPE: string = "boolean";
-export const OBJECT_TYPE: string = "object";
-
-export type Item = {
-    type: string,
-    value: any
-};
-
-export const TIME_OF_SAVING_KEY: string = "time_of_saving";
+import { TIME_IN_GAME_STORAGE_KEY } from "./storageItems";
+import { Item } from "./interfaces";
+import { ARRAY_TYPE, NUMBER_TYPE, OBJECT_TYPE, STRING_TYPE, BOOLEAN_TYPE, TIME_OF_SAVING_KEY } from "./constants";
 
 export class VirtualStorage {
     private storage: any = {};

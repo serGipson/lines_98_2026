@@ -7,10 +7,12 @@ import { ACHIVES_LIST } from "./achivesList";
 import { coverContainer } from "./coverContainer";
 import { loader } from "./loader";
 import { localization } from "./localization";
-import { menus, RECEIVE_WINDOW_NAME } from "./menus/menus";
+import { menus } from "./menus/menus";
+import { RECEIVE_WINDOW_NAME } from "./menus/menusList";
 import { notifications } from "./notifications";
-import { shop } from "./shop/shop";
-import { ACHIVES_STORAGE_KEY, REACHED_ACHIVES_STORAGE_KEY, SHOWN_ACHIVES_STORAGE_KEY, storage } from "./storages/storage";
+import { storage } from "./storages/storage";
+import { ACHIVES_STORAGE_KEY, REACHED_ACHIVES_STORAGE_KEY, SHOWN_ACHIVES_STORAGE_KEY } from "./storages/storageItems";
+import { receiveGoods } from "./exchanger/exchangerFunctions";
 
 export const ACHIVE_STATUS_NOT_COMPLETED: string = "not_completed";
 export const ACHIVE_STATUS_COMPLETED: string = "completed";
@@ -144,7 +146,7 @@ export class Achives {
 
     private async receivePrize(achiveKey: string): Promise<Array<CountedType>> {
         const prize: Array<CountedType> = this.getPrize(achiveKey);
-        await shop.receive(prize);
+        await receiveGoods(prize);
         return prize;
     }
 

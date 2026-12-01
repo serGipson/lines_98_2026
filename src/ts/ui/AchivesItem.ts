@@ -5,7 +5,7 @@ import UiText from "./adaptive/UiText";
 import UiSprite from "./adaptive/UiSprite";
 import { pixiBuilder } from "../modules/pixiBuilder";
 import { Button } from "./buttons/Button";
-import { Goods } from "../modules/menus/shop/Goods";
+import { Goods } from "./Goods";
 import { localization } from "../modules/localization";
 import { PlayButton } from "./buttons/PlayButton";
 import { AchiveInfo } from "../interfaces";

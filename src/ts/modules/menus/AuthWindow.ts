@@ -9,7 +9,8 @@ import { SpriteButton } from "../../ui/buttons/SpriteButton";
 import { loaderContainer } from "../loaderContainer";
 import adapter from "../../../adapter";
 import { storage } from "../storages/storage";
-import { MAIN_MENU_NAME, menus } from "./menus";
+import { menus } from "./menus";
+import { MAIN_MENU_NAME } from "./menusList";
 
 export default class AuthMenu extends Menu {
     public isCover: boolean = true;

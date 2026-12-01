@@ -1,7 +1,8 @@
 import {Howl, Howler} from 'howler';
 import { Empty, Point3D } from '../interfaces';
 import antiMuteIOS from './antiMuteIOS';
-import { SOUND_VOLUME_STORAGE_KEY, storage } from './storages/storage';
+import { storage } from './storages/storage';
+import { SOUND_VOLUME_STORAGE_KEY } from './storages/storageItems';
 import adapter from '../../adapter';
 import { AUDIO_OFF_EVENT, AUDIO_ON_EVENT, PAUSE_EVENT, RESUME_EVENT } from '../../adapterConstants';
 

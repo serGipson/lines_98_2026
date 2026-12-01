@@ -1,5 +1,5 @@
 import { coins } from "../modules/coins";
-import { menus, SHOP_WINDOW_NAME } from "../modules/menus/menus";
+import { menus } from "../modules/menus/menus";
 import UiSprite from "./adaptive/UiSprite";
 import EmptyButton from "./buttons/EmptyButton";
 import { CounterPanel } from "./CounterPanel";
@@ -45,7 +45,7 @@ export class CoinsPanel extends CounterPanel {
         button.position.set(width * .5, height * .5);
         this.wrap.addChild(button);
         button.setCallback(() => {
-            menus.open(SHOP_WINDOW_NAME);
+            //menus.open(SHOP_WINDOW_NAME);
         });
     }
 };

@@ -1,5 +1,6 @@
 import { Events } from "./events";
-import { GAIN_COINS_STORAGE_KEY, SPEND_COINS_STORAGE_KEY, storage } from "./storages/storage";
+import { storage } from "./storages/storage";
+import { GAIN_COINS_STORAGE_KEY, SPEND_COINS_STORAGE_KEY } from "./storages/storageItems";
 
 const CHANGE_EVENT: string = "change";
 

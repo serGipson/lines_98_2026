@@ -1,30 +1,43 @@
-import { MAX_LIFES_COUNT } from "../lifesLogic";
+import { Point } from "../../interfaces";
 
-export const PHYSICS_SCALE: number = 10;
+export const FIELD_SIZE: number = 9;
 
-export const FIELD_WIDTH: number = 600;
-export const FIELD_HEIGHT: number = 1000;
+export const EMPTY_CELL: number = 0;
 
-export const STARTED_BUBBLE_RADIUS: number = 65;
-export const STARDET_BUBBLES_COUNT: number = 16;
-export const MAX_WORDS_COUNT: number = 28;
+export const RED_ITEM: number = 1;
+export const BLUE_ITEM: number = 2;
+export const GREEN_ITEM: number = 3;
+export const YELLOW_ITEM: number = 4;
+export const PURPLE_ITEM: number = 5;
+export const ORANGE_ITEM: number = 6;
+export const PINK_ITEM: number = 7;
+export const BROWN_ITEM: number = 8;
+export const GRAY_ITEM: number = 9;
 
-export const WORDS_COUNT_FOR_COLLECT: number = 4;
+export const BALL_TYPES: number[] = [
+    RED_ITEM,
+    BLUE_ITEM,
+    GREEN_ITEM,
+    YELLOW_ITEM,
+    PURPLE_ITEM,
+    ORANGE_ITEM,
+    PINK_ITEM,
+    BROWN_ITEM,
+    GRAY_ITEM
+];
 
-export const MIN_IMPACT: number = 5;
+export const NEW_BALLS_COUNT: number = 3;
 
-export const SERIA_STEPS: number = 5;
+export const COUNT_FOR_MATCH: number = 5;
 
-export const NEXT_BUBBLES_COUNT: number = WORDS_COUNT_FOR_COLLECT;
-export const EXTRA_BUBBLES_COUNT: number = 3;
+export const TILE_SIZE: number = 100;
+export const BALL_SIZE: number = TILE_SIZE * .7;
 
-export const COINS_PER_LEVEL: number = 30;
+export const HORIZONTAL_DIRECTION: Point = { x: 1, y: 0 };
+export const VERTICAL_DIRECTION: Point = { x: 0, y: 1 };
+export const DIAGONAL_DIRECTION: Point = { x: 1, y: 1 };
 
-export const EXTRA_MOVES_BY_REWARD: number = 5;
-export const EXTRA_MOVES_BY_COINS: number = 15;
-export const EXTRA_MOVES_COINS_PRICE: number = 300;
+export const BALL_RISED_SCALE: number = 1;
+export const BALL_UNRISED_SCALE: number = .35;
 
-export const FIRST_FREE_LIFES_COUNT: number = MAX_LIFES_COUNT;
-export const LIFES_COUNT_FOR_REWARD: number = 1;
-export const LIFES_COUNT_FOR_COINS: number = MAX_LIFES_COUNT;
-export const LIFES_FOR_COINS_PRICE: number = 300;
+export const HISTORY_MAX_LENGTH: number = 100;

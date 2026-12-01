@@ -1,12 +1,10 @@
 import { Container } from "pixi.js-legacy";
-import { ACHIVE_STATUS_CLAIMED, ACHIVE_STATUS_COMPLETED, ACHIVE_STATUS_NOT_COMPLETED, ACHIVES_ITEM_BUILDER_KEY, AchivesItem, ITEM_HEIGHT, ITEM_WIDTH } from "./AchivesItem";
+import { ACHIVES_ITEM_BUILDER_KEY, AchivesItem, ITEM_HEIGHT, ITEM_WIDTH } from "./AchivesItem";
 import UiContainer from "./adaptive/UiContainer";
 import { Scrollable } from "./Scrollable";
 import { pixiBuilder } from "../modules/pixiBuilder";
 import { getBetween, isBetween } from "../helpingFunctiouns";
-import { topPanel } from "../modules/topPanel";
 import { achives } from "../modules/achives";
-import { localization } from "../modules/localization";
 import { AchiveInfo } from "../interfaces";
 
 const ITEMS_GAP: number = ITEM_HEIGHT * .07;
@@ -50,7 +48,7 @@ export class Achives extends UiContainer {
             cols: this.cols,
             count: this.getAllAchivesCount(),
             height: this.getHeight() / scale,
-            extraVisibleTop: topPanel.getHeight(),
+            extraVisibleTop: 0,
             y: this.wrap.position.y / scale,
             rowHeight: ITEM_HEIGHT + ITEMS_GAP
         });
