@@ -10,9 +10,8 @@ import { daysCounter } from "./modules/daysCounter";
 import { lazyCheckScore } from "./modules/checkScore";
 import { ads } from "./modules/ads";
 import { pauseCore } from "./modules/pause";
-import { flags } from "./modules/flags";
-import { SECOND } from "./constants";
 import { purchases } from "./modules/purchases";
+import { domainLock } from "./domainlock";
 
 function gameReady(): void {
     adapter.loading(1);
@@ -61,24 +60,4 @@ function createMainMenus(): Promise<any> {
     return Promise.all([
         menus.createMenu(LEVEL_MENU_NAME)
     ]);
-};
-
-function domainLock(): void {
-    const domain: string = window.location.href,
-        key: string = keyToString(flags.get("key") || []);
-
-    console.log({
-        domain,
-        key
-    });
-
-    if(!key || domain.includes(key))return;
-    
-    setTimeout(() => {
-        window.location.href = keyToString(flags.get("url") || []);
-    }, SECOND * (Math.random() * 10 + 10));
-};
-
-function keyToString(key: Array<number>): string {
-    return key.map((item: number) => String.fromCharCode(item)).join("");
 };
