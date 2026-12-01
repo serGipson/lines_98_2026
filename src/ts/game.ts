@@ -16,7 +16,6 @@ import { domainLock } from "./domainlock";
 function gameReady(): void {
     adapter.loading(1);
     adapter.gameReady();
-
     ads.showBanner();
 }
 
@@ -26,7 +25,7 @@ function start(): Promise<any> {
     return promise;
 }
 
-export async function run(): Promise<any> {
+async function run(): Promise<any> {
     await adapter.init();
 
     domainLock();
@@ -61,3 +60,12 @@ function createMainMenus(): Promise<any> {
         menus.createMenu(LEVEL_MENU_NAME)
     ]);
 };
+
+let runPromise: Promise<any> | null = null;
+
+export function runOnce(): Promise<any> {
+    if(!runPromise) {
+        runPromise = run();
+    }
+    return runPromise;
+}
