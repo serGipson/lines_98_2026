@@ -4,10 +4,12 @@ import UiContainer from "../../ui/adaptive/UiContainer";
 import { Point } from "../../interfaces";
 import { getNewPromiseObject } from "../../helpingFunctiouns";
 import { Changes, FieldData } from "./interfaces";
+import { FieldSelection } from "./FieldSelection";
 
 export class Field extends UiContainer {
     protected logicalField: LogicalField = new LogicalField();
     protected visualField: VisualField = new VisualField();
+    private selection: FieldSelection = this.createSelection();
 
     protected startPromiseCallbacks: {resolve: any, reject: any} | null = null;
 
@@ -62,22 +64,35 @@ export class Field extends UiContainer {
     }
 
     private initEvents(): void {
-        this.visualField.setMoveCallback((from: Point, to: Point) => {
-            const result: Changes | null = this.logicalField.move(from, to);
-            if(!result)return;
-            this.informAboutChanges();
-            this.visualField.change(result, this.logicalField.getMatrix());
-            this.check();
-            return result;
-        });
-
-        this.visualField.setHaveRaisedBallCallback((point: Point) => {
-            return this.logicalField.isThereRaisedBall(point);
+        this.visualField.setTileTapCallback((point: Point) => {
+            this.selection.tap(point);
         });
     }
 
+    private createSelection(): FieldSelection {
+        return new FieldSelection({
+            hasRisenBall: (point: Point) => this.logicalField.isThereRaisedBall(point),
+            tryMove: (from: Point, to: Point) => this.move(from, to),
+            clearHighlight: () => this.visualField.clearHighlight(),
+            highlight: (point: Point) => this.visualField.highlight(point),
+            animSelect: (point: Point) => this.visualField.animSelect(point),
+            animWrongMove: (from: Point, to: Point) => this.visualField.animWrongMove(from, to),
+        });
+    }
+
+    /** Applies a move to the logic and plays it on the visual field; false if the move is impossible. */
+    private move(from: Point, to: Point): boolean {
+        const result: Changes | null = this.logicalField.move(from, to);
+        if(!result)return false;
+        this.informAboutChanges();
+        this.visualField.change(result, this.logicalField.getMatrix());
+        this.check();
+        return true;
+    }
+
+    /** Same as tapping the cell. */
     public select(point: Point): void {
-        this.visualField.select(point);
+        this.selection.tap(point);
     }
 
     private check(): void {

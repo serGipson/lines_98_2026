@@ -34,8 +34,7 @@ export class VisualField extends UiContainer {
     private tilesContainer: Container = new Container();
     private ballsContainer: Container = new Container();
 
-    private moveCallback: ((from: Point, to: Point) => void) | null = null;
-    private haveRaisedBallCallback: ((point: Point) => boolean) | null = null;
+    private tileTapCallback: ((point: Point) => void) | null = null;
 
     constructor() {
         super();
@@ -52,12 +51,9 @@ export class VisualField extends UiContainer {
         return this.tiles[0].length;
     }
 
-    public setMoveCallback(callback: (from: Point, to: Point) => void): void {
-        this.moveCallback = callback;
-    }
-
-    public setHaveRaisedBallCallback(callback: (point: Point) => boolean): void {
-        this.haveRaisedBallCallback = callback;
+    /** Called with the cell coordinates when a tile is tapped. */
+    public setTileTapCallback(callback: (point: Point) => void): void {
+        this.tileTapCallback = callback;
     }
 
     public redraw(matrix: number[][]): void {
@@ -205,55 +201,39 @@ export class VisualField extends UiContainer {
 
     private createTile(): Tile {
         const tile: Tile = pixiBuilder.get(TILE_BUILDER_KEY);
-        tile.setCallback(this.selectTile.bind(this));
+        tile.setCallback(this.onTileTap.bind(this));
         tile.setInteractive(true);
         this.tilesContainer.addChild(tile);
         return tile;
     }
 
-    public select(point: Point): void {
-        const tile: Tile | null = this.getTileByPoint(point);
+    private onTileTap(tile: Tile): void {
         if(!tile)return;
-        this.selectTile(tile);
+        this.tileTapCallback?.(this.getPointByTile(tile));
     }
 
-    private selectTile(tile: Tile): void {
-        if(!tile)return;
-
-        const haveRaisedBall: boolean = this.haveRaisedBall(tile),
-            selectedTile: Tile | null = this.findSelectedTile();
-
-        this.unselectAllTiles();
-
-        if(haveRaisedBall) {
-            tile.getBall()?.animSqueeze();
-            tile.select();
-        } else if(selectedTile) {
-            if(!this.tryMove(selectedTile, tile)) {
-                selectedTile.getBall()?.animWrong(sideByPoints(this.getPointByTile(selectedTile), this.getPointByTile(tile)));
-                selectedTile.select();
-            }
-        }
-    }
-
-    private haveRaisedBall(tile: Tile): boolean {
-        return this.haveRaisedBallCallback?.(this.getPointByTile(tile)) || false;
-    }
-
-    private tryMove(from: Tile, to: Tile): boolean {
-        return this.moveCallback?.(this.getPointByTile(from), this.getPointByTile(to)) || false;
-    }
-
-    private findSelectedTile(): Tile | null {
-        return this.tiles.flat().find((tile: Tile) => tile.isSelected() && tile.getBall()?.isRised()) || null;
-    }
-
-    private unselectAllTiles(): void {
+    /** Removes the selection highlight from every tile. */
+    public clearHighlight(): void {
         this.tiles.forEach((row: Tile[]) => {
             row.forEach((tile: Tile) => {
                 tile.unselect();
             });
         });
+    }
+
+    /** Highlights the tile of the selected ball. */
+    public highlight(point: Point): void {
+        this.getTileByPoint(point)?.select();
+    }
+
+    /** Feedback that the ball in this cell was picked. */
+    public animSelect(point: Point): void {
+        this.getTileByPoint(point)?.getBall()?.animSqueeze();
+    }
+
+    /** Feedback that the ball at `from` cannot be moved to `to`. */
+    public animWrongMove(from: Point, to: Point): void {
+        this.getTileByPoint(from)?.getBall()?.animWrong(sideByPoints(from, to));
     }
 
     private getPointByTile(tile: Tile): Point {
