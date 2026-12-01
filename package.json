@@ -16,15 +16,7 @@
     "scripts": {
         "spritesheet": "node spritesheet/index.js",
         "dev": "vite",
-        "build:dev": "vite build --mode Base",
-        "build:Yandex": "vite build --mode Yandex",
-        "build:CrazyGamesBasic": "vite build --mode CrazyGamesBasic",
-        "build:CrazyGames": "vite build --mode CrazyGames",
-        "build:Vk": "vite build --mode Vk",
-        "build:Youtube": "vite build --mode Youtube",
-        "build:Playgama": "vite build --mode Playgama",
-        "build:GameDistribution": "vite build --mode GameDistribution",
-        "build:Site": "vite build --mode Site",
+        "build": "node scripts/build.js",
         "preview": "vite preview",
         "typecheck": "tsc --noEmit"
     },
