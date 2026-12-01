@@ -1,9 +1,11 @@
+import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import legacy from "@vitejs/plugin-legacy";
 import { viteStaticCopy } from "vite-plugin-static-copy";
+import { GAME_TITLE, PLATFORM_HTML } from "./build.config.ts";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(ROOT, "src");
@@ -11,9 +13,6 @@ const SRC = path.resolve(ROOT, "src");
 const LANGUAGES = ["en", "ru"];
 const LOCALE_IMAGES = ["assets/images/logo_${locale}.png"];
 const LOCALE_JSON = ["assets/json/localizations/${locale}/"];
-
-// Platforms that need their own HTML template (src/index<Platform>.html).
-const SPECIAL_INDEX_TEMPLATE_PLATFORMS = ["Youtube"];
 
 // Static folders served in dev and copied to dist as-is: [from (in src), to (in dist)].
 const STATIC_DIRS: [string, string][] = [
@@ -41,17 +40,68 @@ function resolvePlatform(mode: string) {
     return mode;
 }
 
-/** Swaps index.html for src/index<Platform>.html on platforms that have their own template. */
-function platformHtmlTemplate(platform: string): Plugin {
-    const useSpecial = SPECIAL_INDEX_TEMPLATE_PLATFORMS.includes(platform);
+function git(args: string): string | undefined {
+    try {
+        return execSync(`git ${args}`, { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+    } catch {
+        return undefined;
+    }
+}
+
+/** YYYYMMDD.HHmm in local time, e.g. 20261201.1432. */
+function buildStamp(date: Date): string {
+    const pad = (value: number) => String(value).padStart(2, "0");
+    return (
+        `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}` +
+        `.${pad(date.getHours())}${pad(date.getMinutes())}`
+    );
+}
+
+/** Version info shown in the console at startup (see src/buildInfo.ts). */
+function createBuildInfo(platform: string, mode: string) {
+    const pkg = JSON.parse(readFileSync(path.resolve(ROOT, "package.json"), "utf-8"));
+    const hash = git("rev-parse --short HEAD");
+    const dirty = hash !== undefined && git("status --porcelain") !== "";
     return {
-        name: "platform-html-template",
+        title: GAME_TITLE,
+        version: String(pkg.version),
+        build: buildStamp(new Date()),
+        commit: hash ? `${hash}${dirty ? "-dirty" : ""}` : "unknown",
+        platform,
+        mode,
+    };
+}
+
+/**
+ * Fills placeholders in src/index.html (%GAME_TITLE%, %GAME_VERSION%) and adds the
+ * platform's extra lines from build.config.ts (PLATFORM_HTML).
+ */
+function platformHtml(platform: string, info: ReturnType<typeof createBuildInfo>): Plugin {
+    const sources = [PLATFORM_HTML.default, PLATFORM_HTML[platform]].filter(Boolean);
+    const collect = (key: "headPrepend" | "head" | "body") => sources.flatMap((source) => source[key] ?? []);
+    const indent = (lines: string[]) => lines.map((line) => `    ${line}\n`).join("");
+
+    const headPrepend = collect("headPrepend");
+    const head = collect("head");
+    const body = collect("body");
+
+    return {
+        name: "platform-html",
         transformIndexHtml: {
             order: "pre",
             handler(html) {
-                return useSpecial
-                    ? readFileSync(path.resolve(SRC, `index${platform}.html`), "utf-8")
-                    : html;
+                html = html.replaceAll("%GAME_TITLE%", info.title).replaceAll("%GAME_VERSION%", info.version);
+                if (headPrepend.length) {
+                    // Right after <meta charset> (it must stay first), otherwise right after <head>.
+                    const anchor =
+                        /<meta\s+charset[^>]*>[ \t]*\r?\n?/i.exec(html) ?? /<head[^>]*>[ \t]*\r?\n?/i.exec(html);
+                    if (!anchor) throw new Error("index.html: <head> not found");
+                    const at = anchor.index + anchor[0].length;
+                    html = html.slice(0, at) + indent(headPrepend) + html.slice(at);
+                }
+                if (head.length) html = html.replace(/([ \t]*)<\/head>/i, `${indent(head)}$1</head>`);
+                if (body.length) html = html.replace(/([ \t]*)<\/body>/i, `${indent(body)}$1</body>`);
+                return html;
             },
         },
     };
@@ -89,6 +139,8 @@ export default defineConfig(({ command, mode }) => {
         ADAPTER_PARAMS: adapterParams,
     };
 
+    const buildInfo = createBuildInfo(platform, buildMode);
+
     return {
         root: SRC,
         base: "./",
@@ -107,6 +159,7 @@ export default defineConfig(({ command, mode }) => {
             ),
             // Cache-busting key for json/config.json (replaces __webpack_hash__).
             __BUILD_HASH__: JSON.stringify(Date.now().toString(36)),
+            __BUILD_INFO__: JSON.stringify(buildInfo),
         },
         server: {
             port: 8000,
@@ -122,7 +175,7 @@ export default defineConfig(({ command, mode }) => {
             assetsDir: "",
         },
         plugins: [
-            platformHtmlTemplate(platform),
+            platformHtml(platform, buildInfo),
             viteStaticCopy({
                 targets: STATIC_DIRS.map(([from, to]) => ({
                     src: `${from}/**/*`,
