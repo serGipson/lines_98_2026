@@ -1,15 +1,14 @@
 /**
  * AssetPack pipes for audio sprites: a folder of sounds (tag `sprite`, see layout.js) becomes one
  * audio file with all clips back to back. The clip timings go into the manifest as
- * `data.sprites` ({ clip: { start, end } } in seconds), which @pixi/sound reads when it loads
- * the file through Assets, so `sound.play("sfx", { sprite: "click" })` works out of the box.
+ * `data.sprites` ({ clip: { start, end } } in seconds; written by manifestData.js), which
+ * @pixi/sound reads when it loads the file through Assets: play("sfx", { sprite: "click" }).
  *
- *   audioSprite()          - transform: builds the file (put it before pixiPipes, so the result
- *                            still goes through the audio, cache-busting and manifest pipes)
- *   audioSpriteManifest()  - finish: writes the clip timings into the manifest (after pixiPipes)
+ * Goes right after AssetPack's audio pipe, so the result still gets cache busting and a
+ * manifest entry from the pipes that follow.
  */
 import { spawn } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
@@ -114,37 +113,6 @@ export function audioSprite(options = {}) {
             // transformData is kept in AssetPack's cache, so cached runs still know the clips.
             audio.transformData.sprites = sprites;
             return [audio];
-        },
-    };
-}
-
-export function audioSpriteManifest({ output }) {
-    return {
-        name: "audio-sprite-manifest",
-        folder: false,
-        defaultOptions: {},
-        async finish(root, _options, pipeSystem) {
-            const manifest = JSON.parse(await readFile(output, "utf-8"));
-            const spriteByFile = new Map();
-            for (const folder of findAssets((asset) => asset.isFolder && asset.metaData.sprite, root, true)) {
-                for (const built of folder.transformChildren) {
-                    const sprites = built.transformData?.sprites;
-                    if (!sprites) continue;
-                    for (const final of built.getFinalTransformedChildren()) {
-                        spriteByFile.set(path.relative(pipeSystem.outputPath, final.path).split(path.sep).join("/"), sprites);
-                    }
-                }
-            }
-            if (!spriteByFile.size) return;
-
-            for (const bundle of manifest.bundles) {
-                for (const entry of bundle.assets) {
-                    const sources = (Array.isArray(entry.src) ? entry.src : [entry.src]).map((src) => (typeof src === "string" ? src : src.src));
-                    const sprites = sources.map((src) => spriteByFile.get(src)).find(Boolean);
-                    if (sprites) entry.data = { ...entry.data, sprites };
-                }
-            }
-            await writeFile(output, JSON.stringify(manifest, null, 2));
         },
     };
 }

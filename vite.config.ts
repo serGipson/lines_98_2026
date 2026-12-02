@@ -13,20 +13,21 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(ROOT, "src");
 
 const LANGUAGES = ["en", "ru"];
-// AssetPack adds a hash and format to the name (logo_en-3ogHWA.png / .webp), so these are name prefixes.
-const LOCALE_IMAGES = ["res/logo/logo_${locale}-"];
-const LOCALE_JSON = ["assets/json/localizations/${locale}/"];
+// Localized resources of other languages are left out of single-locale builds (paths relative to src).
+// AssetPack adds a hash and format to built names (logo_en-3ogHWA.png / .webp), so these are prefixes.
+const LOCALE_FILES = [
+    "res/images/logo_${locale}-",
+    "res/json/texts_${locale}-",
+    "../origins/static/json/localizations/${locale}/",
+];
 
 // Static folders served in dev and copied to dist as-is: [from (relative to src), to (in dist)].
 const STATIC_DIRS: [string, string][] = [
-    // Files with fixed urls (index.html icon, css background, iOS silence hack): ./images, ./sounds.
+    // Files with fixed urls (index.html icon, css background, iOS silence hack, ...).
     ["../origins/static", "."],
-    // Game resources built by AssetPack (see scripts/assetpack). In dev Vite serves src/res directly.
+    // Game resources built by AssetPack from origins/ (see scripts/assetpack). Dev serves src/res directly.
     ["res", "res"],
     ["extra", "extra"],
-    ["assets/spines", "spines"],
-    ["assets/fonts", "fonts"],
-    ["assets/json", "json"],
 ];
 
 function getAdapterParams(platform: string) {
@@ -122,7 +123,7 @@ export default defineConfig(({ command, mode }) => {
     if (onlyOneLocale) {
         for (const locale of LANGUAGES) {
             if (locale === onlyOneLocale) continue;
-            for (const entry of [...LOCALE_IMAGES, ...LOCALE_JSON]) {
+            for (const entry of LOCALE_FILES) {
                 excluded.push(path.resolve(SRC, entry.replace("${locale}", locale)));
             }
         }

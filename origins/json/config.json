@@ -5,14 +5,13 @@
         "ru": "ru",
         "be": "ru"
     },
-    "fonts": {
-        "main": "./fonts/Roundedmplus1cblack.ttf"
-    },
-    "texts": "./json/localizations/${lang}/texts.json",
     "resources": {
         "packages": {
             "first": [
-                "main"
+                "main",
+                "ui",
+                "sfx",
+                "dark_gradient"
             ]
         }
     }

@@ -16,7 +16,7 @@ export function assetpackPlugin() {
     let restarting = Promise.resolve();
 
     const startWatch = async () => {
-        assetPack = new AssetPack(createAssetPackConfig());
+        assetPack = new AssetPack(createAssetPackConfig({ strict: false }));
         await assetPack.watch();
     };
 

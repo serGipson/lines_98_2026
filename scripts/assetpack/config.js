@@ -6,22 +6,29 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { pixiPipes } from "@assetpack/core/pixi";
-import { audioSprite, audioSpriteManifest } from "./audioSprite.js";
-import { layoutSettings, NOT_BUNDLES } from "./layout.js";
+import { audioSprite } from "./audioSprite.js";
+import { layoutSettings, STATIC_DIR } from "./layout.js";
+import { manifestData } from "./manifestData.js";
 import { pruneOutput } from "./pruneOutput.js";
-import { resourceTypes } from "./resourceTypes.js";
+import { checkPackages, resourceTypes } from "./resourceTypes.js";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
-/** Originals; the folder layout decides what is built (see layout.js and origins/README.md). */
+/** Originals; the folder layout decides how they are built (see layout.js, origins/README.md). */
 export const ORIGINS_DIR = path.join(ROOT, "origins");
 /** Everything generated (git-ignored). Served at ./res/ (dev: Vite root is src/, build: dist/res). */
 export const OUTPUT_DIR = path.join(ROOT, "src/res");
 export const MANIFEST_FILE = path.join(OUTPUT_DIR, "manifest.json");
 /** Typed names of all resources, imported by the game code (type-only). */
 export const TYPES_FILE = path.join(OUTPUT_DIR, "resources.ts");
+/** Game config with the resource packages. */
+export const GAME_CONFIG_FILE = path.join(ORIGINS_DIR, "json/config.json");
 
-export function createAssetPackConfig({ log = console.warn } = {}) {
+/**
+ * @param {object} [options]
+ * @param {boolean} [options.strict] fail on problems (build) instead of only logging them (dev)
+ */
+export function createAssetPackConfig({ strict = true, log = console.warn } = {}) {
     const { settings, warnings } = layoutSettings(ORIGINS_DIR);
     warnings.forEach((message) => log(`[assets] ${message}`));
 
@@ -40,9 +47,10 @@ export function createAssetPackConfig({ log = console.warn } = {}) {
         },
         manifest: {
             output: MANIFEST_FILE,
-            // Aliases without extensions: "click", "ui", "logo_en".
+            // One alias per resource: "<type>/<name>" ("images/ui", "sounds/sfx"), so the same
+            // name may be used by different types; the loader adds the type itself.
             trimExtensions: true,
-            createShortcuts: true,
+            createShortcuts: false,
             includeMetaData: false,
         },
     });
@@ -55,13 +63,16 @@ export function createAssetPackConfig({ log = console.warn } = {}) {
         output: OUTPUT_DIR,
         cache: true,
         cacheLocation: path.join(ROOT, ".assetpack"),
+        // Build: a failing pipe (e.g. an unknown name in a package) fails the whole run.
+        strict,
         logLevel: "info",
-        ignore: [...NOT_BUNDLES.map((name) => `${name}/**`), "README.md", "**/.*"],
+        ignore: [`${STATIC_DIR}/**`, "README.md", "**/.*"],
         assetSettings: settings,
         pipes: [
             ...pipes,
-            audioSpriteManifest({ output: MANIFEST_FILE }),
+            manifestData({ output: MANIFEST_FILE }),
             resourceTypes({ manifest: MANIFEST_FILE, output: TYPES_FILE }),
+            checkPackages({ manifest: MANIFEST_FILE, config: GAME_CONFIG_FILE, strict }),
             // Last: drops old hashed versions that AssetPack leaves behind (keeps resources.ts).
             pruneOutput({ manifest: MANIFEST_FILE, keep: [TYPES_FILE] }),
         ],

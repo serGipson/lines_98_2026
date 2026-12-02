@@ -36,7 +36,7 @@ export function unmuteAllSounds(): void {
 antiMuteIOS("./sounds/silence.mp3");
 
 export interface SoundUnitData {
-    /** A single sound or an audio sprite clip (available once its bundle is loaded). */
+    /** A single sound or an audio sprite clip (available once it is loaded). */
     key: SoundName;
     volume?: number;
     loop?: boolean;
@@ -70,7 +70,7 @@ export class Sound {
     }
 
     public isLoaded(key: SoundName): boolean {
-        return pixiSound.exists(loader.getClipSprite(key) ?? key);
+        return pixiSound.exists(loader.getSoundSource(key).alias);
     }
 
     public play(data?: SoundUnitData | Empty): number {
@@ -80,12 +80,12 @@ export class Sound {
             return -1;
         }
         const volume = data.volume !== undefined ? data.volume : 1;
-        // A clip is played from its audio sprite: play("sfx", { sprite: "click" }).
-        const sprite = loader.getClipSprite(data.key);
-        const result = pixiSound.play(sprite ?? data.key, {
+        // A clip is played from its audio sprite: play("sounds/sfx", { sprite: "click" }).
+        const { alias, sprite } = loader.getSoundSource(data.key);
+        const result = pixiSound.play(alias, {
             volume: volume * this.getCommonVolume(),
             loop: data.loop || false,
-            ...(sprite ? { sprite: data.key } : {}),
+            ...(sprite ? { sprite } : {}),
         });
         // A loaded sound returns the instance right away; a promise means it's still decoding.
         if (result instanceof Promise) return -1;
