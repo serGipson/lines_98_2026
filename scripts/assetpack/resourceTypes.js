@@ -3,7 +3,9 @@
  *   - resourceTypes(): writes TypeScript types with the name of every image, spritesheet frame,
  *     sound, audio sprite clip, json and font. The game imports them type-only (`import type`),
  *     so names are autocompleted and a missing resource fails `npm run typecheck`;
- *   - checkPackages(): checks that every name in json/config.json → resources.packages exists.
+ *   - checkResources(): checks that sound names are unambiguous (sound.play({ key }) takes a clip
+ *     or a single sound by its bare name) and that every name in json/config.json →
+ *     resources.packages exists.
  *
  * Both must come after the manifest pipes (they read the manifest in `finish`).
  * Names are "<type>/<name>" aliases in the manifest; code and packages use the bare <name>.
@@ -111,39 +113,55 @@ export function resourceTypes({ manifest, output }) {
     };
 }
 
+/** A clip or single sound name used more than once can't be played by name. */
+function soundNameErrors(r) {
+    const owners = new Map();
+    const add = (name, owner) => owners.set(name, [...(owners.get(name) ?? []), owner]);
+    r.sounds.forEach((name) => add(name, `sounds/${name}`));
+    Object.entries(r.audioSprites).forEach(([sprite, clips]) => clips.forEach((clip) => add(clip, `sounds/${sprite}/`)));
+    return [...owners]
+        .filter(([, list]) => list.length > 1)
+        .map(([name, list]) => `sound "${name}" exists in ${list.join(" and ")}; sound names must be unique`);
+}
+
 /**
  * Package entries are resource names; `${lang}` is checked for every language in config.languages.
  * strict: throw (build, `npm run assets`); otherwise only log (dev watcher keeps running).
  */
-export function checkPackages({ manifest, config, strict, log = console.error }) {
+export function checkResources({ manifest, config, strict, log = console.error }) {
     return {
-        name: "check-packages",
+        name: "check-resources",
         folder: false,
         defaultOptions: {},
         async finish() {
-            if (!existsSync(manifest) || !existsSync(config)) return;
-            const names = allNames(await collectResources(manifest));
-            const gameConfig = JSON.parse(await readFile(config, "utf-8"));
-            const languages = sorted(Object.values(gameConfig.languages ?? {}));
-            const packages = gameConfig.resources?.packages ?? {};
-
-            const errors = [];
-            for (const [packageName, list] of Object.entries(packages)) {
-                for (const item of list) {
-                    if (item.startsWith(">")) {
-                        if (!packages[item.slice(1)]) errors.push(`package "${packageName}": unknown package "${item.slice(1)}"`);
-                        continue;
-                    }
-                    const variants = item.includes("${lang}") ? languages.map((lang) => item.replaceAll("${lang}", lang)) : [item];
-                    for (const name of variants) {
-                        if (!names.has(name)) errors.push(`package "${packageName}": no resource named "${name}"`);
-                    }
-                }
-            }
+            if (!existsSync(manifest)) return;
+            const resources = await collectResources(manifest);
+            const errors = soundNameErrors(resources);
+            if (existsSync(config)) errors.push(...packageErrors(allNames(resources), JSON.parse(await readFile(config, "utf-8"))));
             if (!errors.length) return;
-            const message = `[assets] origins/json/config.json → resources.packages:\n  ${errors.join("\n  ")}`;
+            const message = `[assets] problems in origins/:\n  ${errors.join("\n  ")}`;
             if (strict) throw new Error(message);
             log(message);
         },
     };
+}
+
+function packageErrors(names, gameConfig) {
+    const languages = sorted(Object.values(gameConfig.languages ?? {}));
+    const packages = gameConfig.resources?.packages ?? {};
+
+    const errors = [];
+    for (const [packageName, list] of Object.entries(packages)) {
+        for (const item of list) {
+            if (item.startsWith(">")) {
+                if (!packages[item.slice(1)]) errors.push(`package "${packageName}": unknown package "${item.slice(1)}"`);
+                continue;
+            }
+            const variants = item.includes("${lang}") ? languages.map((lang) => item.replaceAll("${lang}", lang)) : [item];
+            for (const name of variants) {
+                if (!names.has(name)) errors.push(`package "${packageName}": no resource named "${name}"`);
+            }
+        }
+    }
+            return errors.map((error) => `json/config.json → resources.packages: ${error}`);
 }

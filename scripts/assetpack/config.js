@@ -10,7 +10,7 @@ import { audioSprite } from "./audioSprite.js";
 import { layoutSettings, STATIC_DIR } from "./layout.js";
 import { manifestData } from "./manifestData.js";
 import { pruneOutput } from "./pruneOutput.js";
-import { checkPackages, resourceTypes } from "./resourceTypes.js";
+import { checkResources, resourceTypes } from "./resourceTypes.js";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -18,18 +18,22 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const ORIGINS_DIR = path.join(ROOT, "origins");
 /** Everything generated (git-ignored). Served at ./res/ (dev: Vite root is src/, build: dist/res). */
 export const OUTPUT_DIR = path.join(ROOT, "src/res");
-export const MANIFEST_FILE = path.join(OUTPUT_DIR, "manifest.json");
-/** Typed names of all resources, imported by the game code (type-only). */
-export const TYPES_FILE = path.join(OUTPUT_DIR, "resources.ts");
-/** Game config with the resource packages. */
-export const GAME_CONFIG_FILE = path.join(ORIGINS_DIR, "json/config.json");
 
 /**
  * @param {object} [options]
  * @param {boolean} [options.strict] fail on problems (build) instead of only logging them (dev)
+ * @param {string} [options.originsDir] / outputDir / cacheDir: other folders (e.g. for tests)
  */
-export function createAssetPackConfig({ strict = true, log = console.warn } = {}) {
-    const { settings, warnings } = layoutSettings(ORIGINS_DIR);
+export function createAssetPackConfig({
+    strict = true,
+    log = console.warn,
+    originsDir = ORIGINS_DIR,
+    outputDir = OUTPUT_DIR,
+    cacheDir = path.join(ROOT, ".assetpack"),
+} = {}) {
+    const manifestFile = path.join(outputDir, "manifest.json");
+    const typesFile = path.join(outputDir, "resources.ts");
+    const { settings, ignore, warnings } = layoutSettings(originsDir);
     warnings.forEach((message) => log(`[assets] ${message}`));
 
     const pipes = pixiPipes({
@@ -46,7 +50,7 @@ export function createAssetPackConfig({ strict = true, log = console.warn } = {}
             outputs: [{ formats: [".mp3"], recompress: false, options: {} }],
         },
         manifest: {
-            output: MANIFEST_FILE,
+            output: manifestFile,
             // One alias per resource: "<type>/<name>" ("images/ui", "sounds/sfx"), so the same
             // name may be used by different types; the loader adds the type itself.
             trimExtensions: true,
@@ -59,22 +63,22 @@ export function createAssetPackConfig({ strict = true, log = console.warn } = {}
     pipes.splice(pipes.findIndex((pipe) => pipe.name === "audio") + 1, 0, audioSprite());
 
     return {
-        entry: ORIGINS_DIR,
-        output: OUTPUT_DIR,
+        entry: originsDir,
+        output: outputDir,
         cache: true,
-        cacheLocation: path.join(ROOT, ".assetpack"),
+        cacheLocation: cacheDir,
         // Build: a failing pipe (e.g. an unknown name in a package) fails the whole run.
         strict,
         logLevel: "info",
-        ignore: [`${STATIC_DIR}/**`, "README.md", "**/.*"],
+        ignore: [`${STATIC_DIR}/**`, "README.md", "**/.*", ...ignore],
         assetSettings: settings,
         pipes: [
             ...pipes,
-            manifestData({ output: MANIFEST_FILE }),
-            resourceTypes({ manifest: MANIFEST_FILE, output: TYPES_FILE }),
-            checkPackages({ manifest: MANIFEST_FILE, config: GAME_CONFIG_FILE, strict }),
+            manifestData({ output: manifestFile }),
+            resourceTypes({ manifest: manifestFile, output: typesFile }),
+            checkResources({ manifest: manifestFile, config: path.join(originsDir, "json/config.json"), strict }),
             // Last: drops old hashed versions that AssetPack leaves behind (keeps resources.ts).
-            pruneOutput({ manifest: MANIFEST_FILE, keep: [TYPES_FILE] }),
+            pruneOutput({ manifest: manifestFile, keep: [typesFile] }),
         ],
     };
 }

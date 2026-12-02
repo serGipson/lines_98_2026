@@ -86,7 +86,10 @@ export function audioSprite(options = {}) {
             const clipName = (file) => path.basename(file, path.extname(file));
             const names = files.map(clipName);
             const duplicate = names.find((name, i) => names.indexOf(name) !== i);
-            if (duplicate) throw new Error(`[audio-sprite] ${asset.path}: two clips named "${duplicate}"`);
+            if (duplicate) {
+                const folder = path.relative(asset.rootAsset.path, asset.path).split(path.sep).join("/");
+                throw new Error(`[audio-sprite] origins/${folder}: two clips named "${duplicate}"`);
+            }
 
             const bytesPerSecond = opts.sampleRate * opts.channels * BYTES_PER_SAMPLE;
             const silence = Buffer.alloc(Math.round(opts.gap * opts.sampleRate) * opts.channels * BYTES_PER_SAMPLE);
