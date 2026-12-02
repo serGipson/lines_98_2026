@@ -74,17 +74,17 @@ export class Storage extends LazyModule {
         return this.remote.load(keys)
             .then((arr: Array<any>) => {
                 if(arr && arr.length)saves.push(...arr);
+            })
+            .catch(() => {})
+            .finally(() => {
                 if(this.isOwner(localData))saves.push(localData);
-
                 console.log("LOAD SAVES", {
                     saves,
                     localData,
                     keys
                 });
+                return this.virtual.boot(saves)
             })
-            .catch(() => {})
-            //debug
-            .finally(() => this.virtual.boot(saves))//getParamsFromGET("blank") ? [] : 
             .then(() => this.writeStartTime());
     }
 

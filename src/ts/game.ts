@@ -29,12 +29,11 @@ function start(): Promise<any> {
 
 async function run(): Promise<any> {
     // The PixiJS renderer is created asynchronously; nothing can be drawn before it exists.
-    await Promise.all([stage.init(), adapter.init()]);
-
+    adapter.init();
+    await stage.init();
     domainLock();
 
     pauseCore.init();
-
     combinator.init();
 
     preloader.show();
