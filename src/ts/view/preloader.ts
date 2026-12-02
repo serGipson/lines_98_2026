@@ -18,7 +18,7 @@ export class Preloader extends UiContainer {
     private wrap: Container = new Container();
     private logoAnimWrap: Container = new Container();
 
-    private panelSize: Size = {w: 400, h: 200};
+    private panelSize: Size = {width: 400, height: 200};
 
     constructor() {
         super();
@@ -49,8 +49,8 @@ export class Preloader extends UiContainer {
     }
 
     private initWrap(): void {
-        const width: number = this.panelSize.w,
-            height: number = this.panelSize.h;
+        const width: number = this.panelSize.width,
+            height: number = this.panelSize.height;
 
         this.logo.anchor.set(.5);
         this.logo.setSize(width, height * .85);
@@ -101,7 +101,7 @@ export class Preloader extends UiContainer {
 
     private resizeWrap(): void {
         this.wrap?.position.set(this.getWidth() * .5, this.getHeight() * .5);
-        this.wrap?.scale.set(Math.min(this.getWidth() * .6 / this.panelSize.w, this.getHeight() * .5 / this.panelSize.h, 1));
+        this.wrap?.scale.set(Math.min(this.getWidth() * .6 / this.panelSize.width, this.getHeight() * .5 / this.panelSize.height, 1));
     }
 };
 

@@ -15,8 +15,8 @@ export class Button extends EmptyButton {
     private iconData: ImageData | Empty = null;
 
     protected maxContextSizeFactor: Size = {
-        w: .8,
-        h: .7
+        width: .8,
+        height: .7
     };
 
     constructor() {
@@ -75,8 +75,8 @@ export class Button extends EmptyButton {
 
     protected resizeContext(): void {
         if(!this.text)return;
-        const contextWidth: number = this.back.width * this.maxContextSizeFactor.w,
-            contextHeight: number = this.back.height * this.maxContextSizeFactor.h,
+        const contextWidth: number = this.back.width * this.maxContextSizeFactor.width,
+            contextHeight: number = this.back.height * this.maxContextSizeFactor.height,
             iconMaxWidth: number = contextWidth * .2,
             border: number = contextWidth * .025;
 

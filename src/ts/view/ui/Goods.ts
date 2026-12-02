@@ -78,8 +78,8 @@ export class Goods extends UiContainer {
         arrangementPixiObjects({
             container: this,
             objects: this.pool,
-            areaSize: {w: this.getWidth(), h: this.getHeight()},
-            objectSize: {w: width, h: height}
+            areaSize: {width: this.getWidth(), height: this.getHeight()},
+            objectSize: {width: width, height: height}
         });
     }
 

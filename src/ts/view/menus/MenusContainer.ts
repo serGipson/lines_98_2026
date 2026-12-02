@@ -209,13 +209,13 @@ export class MenusContainer extends UiContainer {
 
     public setSize(fullWidth: number, fullHeight: number): void {
         const size: Size = this.matchSize(fullWidth, fullHeight);
-        super.setSize(size.w, size.h);
+        super.setSize(size.width, size.height);
     }
 
     protected matchSize(fullWidth: number, fullHeight: number): Size {
         return {
-            w: fullWidth,
-            h: fullHeight
+            width: fullWidth,
+            height: fullHeight
         };
     }
 

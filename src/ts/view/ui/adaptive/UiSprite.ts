@@ -10,8 +10,8 @@ export const SCALE_DOWN_TYPE: string = "scaleDown";
 
 export default class UiSprite extends Sprite {
     readonly size: Size = {
-        w: 1,
-        h: 1
+        width: 1,
+        height: 1
     };
     private fitType: string = CONTAIN_FIT_TYPE;
 
@@ -20,7 +20,7 @@ export default class UiSprite extends Sprite {
     }
 
     public getWidth(): number {
-        return this.size.w;
+        return this.size.width;
     }
 
     public setWidth(v: number): void {
@@ -29,11 +29,11 @@ export default class UiSprite extends Sprite {
     }
 
     private _setUiWidth(v: number): void {
-        this.size.w = Number(v) || 0;
+        this.size.width = Number(v) || 0;
     }
 
     public getHeight(): number {
-        return this.size.h;
+        return this.size.height;
     }
 
     public setHeight(v: number): void {
@@ -42,7 +42,7 @@ export default class UiSprite extends Sprite {
     }
 
     private _setUiHeight(v: number): void {
-        this.size.h = Number(v) || 0;
+        this.size.height = Number(v) || 0;
     }
 
     /**

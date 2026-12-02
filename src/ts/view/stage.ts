@@ -26,8 +26,8 @@ export const UPDATE_EVENT = "update";
 
 class Stage {
     private size: Size = {
-        w: 600,
-        h: 800
+        width: 600,
+        height: 800
     };
 
     // In PixiJS 8 the stage exists right away, but the renderer, canvas and ticker only after init().
@@ -45,8 +45,8 @@ class Stage {
             this.initPromise = this.app.init({
                 // Default: PixiJS picks WebGL, then WebGPU, then Canvas 2D (no WebGL at all).
                 ...getRendererPreference(),
-                width: this.size.w,
-                height: this.size.h,
+                width: this.size.width,
+                height: this.size.height,
                 antialias: true,
                 resolution: Math.min(2, window.devicePixelRatio || 1),
                 autoDensity: true,
@@ -114,16 +114,16 @@ class Stage {
     }
 
     public getWidth(): number {
-        return this.size.w;
+        return this.size.width;
     }
 
     public getHeight(): number {
-        return this.size.h;
+        return this.size.height;
     }
 
     public setSize(w: number, h: number): void {
-        this.size.w = w;
-        this.size.h = h;
+        this.size.width = w;
+        this.size.height = h;
         this.resize();
     }
 

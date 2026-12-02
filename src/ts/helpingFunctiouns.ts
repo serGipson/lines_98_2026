@@ -258,22 +258,22 @@ export function arrangementPixiObjects({
     if(!container || !objects?.length)return;
 
     const count: number = objects.length;
-    let row: number = getBetween(Math.round(Math.sqrt(areaSize.h * count * objectSize.w / objectSize.h / areaSize.w)), 1, count),//round
+    let row: number = getBetween(Math.round(Math.sqrt(areaSize.height * count * objectSize.width / objectSize.height / areaSize.width)), 1, count),//round
         col: number = getBetween(Math.ceil(count / row), 1, count);//ceil
 
     row-=Math.floor((row * col - count) / col);
 
-    const dw: number = objectSize.w * col,
-        dh: number = objectSize.h * row,
-        s: number = Math.min(1, areaSize.w / dw, areaSize.h / dh),
+    const dw: number = objectSize.width * col,
+        dh: number = objectSize.height * row,
+        s: number = Math.min(1, areaSize.width / dw, areaSize.height / dh),
         lastD: number = count % col,
         dx: number = -dw * .5,
         dy: number = -dh * .5;
 
     objects.forEach((el: any, i: number) => {
-        const dx1 = dx + (lastD && (Math.floor(i / col) === (row - 1)) ? ((col - (count % col)) / 2) * objectSize.w : 0),
-            y: number = objectSize.h * (Math.floor(i / col) + .5) + dy,
-            x: number = objectSize.w * ((i % col) + .5) + dx1;
+        const dx1 = dx + (lastD && (Math.floor(i / col) === (row - 1)) ? ((col - (count % col)) / 2) * objectSize.width : 0),
+            y: number = objectSize.height * (Math.floor(i / col) + .5) + dy,
+            x: number = objectSize.width * ((i % col) + .5) + dx1;
         el.position.set(x, y);
     });
     

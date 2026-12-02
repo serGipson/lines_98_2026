@@ -21,7 +21,7 @@ import adapter from "../../../adapter";
 import { coinsPanel } from "../coinsPanel";
 import { PlayButton } from "../ui/buttons/PlayButton";
 
-const GOODS_SIZE: Size = {w: 420, h: 150};
+const GOODS_SIZE: Size = {width: 420, height: 150};
 
 export interface ReceiveWindowProps {
     goods: Array<CountedType>;
@@ -115,7 +115,7 @@ export class ReceiveWindow extends Menu {
         goods.forEach((item: CountedType) => {
             const counter: TypedCurrencyCounter = new TypedCurrencyCounter();
             counter.set(item);
-            counter.setSize(GOODS_SIZE.w, GOODS_SIZE.h);
+            counter.setSize(GOODS_SIZE.width, GOODS_SIZE.height);
             this.pool.push(counter);
             this.goodsContainer.addChild(counter);
         });
@@ -267,8 +267,8 @@ export class ReceiveWindow extends Menu {
         arrangementPixiObjects({
             objects: this.pool,
             container: this.goodsContainer,
-            areaSize: {w: width, h: height},
-            objectSize: {w: GOODS_SIZE.w * 1.5, h: GOODS_SIZE.h * 1.5}
+            areaSize: {width: width, height: height},
+            objectSize: {width: GOODS_SIZE.width * 1.5, height: GOODS_SIZE.height * 1.5}
         });
 
         this.goodsContainer.position.set(this.getWidth() * .5, this.getHeight() * .37);

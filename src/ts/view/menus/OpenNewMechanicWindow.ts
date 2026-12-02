@@ -162,8 +162,8 @@ class Bonus extends UiContainer {
     private light: Light = new Light();
 
     private realSize: Size = {
-        w: 500,
-        h: 600
+        width: 500,
+        height: 600
     };
 
     constructor() {
@@ -258,6 +258,6 @@ class Bonus extends UiContainer {
         if(!this.wrap)return;
         const fullWidth: number = this.getWidth(),
             fullHeight: number = this.getHeight();
-        this.wrap.scale.set(Math.min(fullWidth / this.realSize.w, fullHeight / this.realSize.h));
+        this.wrap.scale.set(Math.min(fullWidth / this.realSize.width, fullHeight / this.realSize.height));
     }
 };

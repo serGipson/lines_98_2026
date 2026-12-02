@@ -3,13 +3,13 @@ import { Point, Size } from "../../../interfaces";
 
 export default class UiContainer extends Container {
     readonly size: Size = {
-        w: 1,
-        h: 1
+        width: 1,
+        height: 1
     };
 
     readonly anchor: Point = {
-        x: 0.5,
-        y: 0.5
+        x: .5,
+        y: .5
     };
 
     constructor() {
@@ -25,20 +25,20 @@ export default class UiContainer extends Container {
     }
 
     public getWidth(): number {
-        return this.size.w;
+        return this.size.width;
     }
 
     public setWidth(v: number): void {
         this._setUiWidth(v);
-        this.resize();
+        this._resize();
     }
 
     private _setUiWidth(v: number): void {
-        this.size.w = Number(v) || 0;
+        this.size.width = Number(v) || 0;
     }
 
     public getHeight(): number {
-        return this.size.h;
+        return this.size.height;
     }
 
     public setHeight(v: number): void {
@@ -47,14 +47,14 @@ export default class UiContainer extends Container {
     }
 
     private _setUiHeight(v: number): void {
-        this.size.h = Number(v) || 0;
+        this.size.height = Number(v) || 0;
     }
 
     /**
      * Sets the logical size the container lays itself out in (it does not scale the container,
      * unlike PixiJS's own Container.setSize). Accepts the PixiJS form `{ width, height }` too.
      */
-    public setSize(value: number | { width: number, height?: number }, h?: number): void {
+    public setSize(value: number | Size, h?: number): void {
         const w: number = typeof value === "number" ? value : value?.width;
         if(typeof value === "object" && value !== null && h === undefined)h = value.height;
         if(w === undefined && h === undefined)return;

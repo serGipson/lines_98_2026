@@ -4,8 +4,8 @@ import { Button } from "./Button";
 
 export class PlayButton extends Button {
     protected maxContextSizeFactor: Size = {
-        w: .75,
-        h: .6
+        width: .75,
+        height: .6
     };
     
     constructor() {

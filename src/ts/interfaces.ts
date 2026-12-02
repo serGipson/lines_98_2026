@@ -10,8 +10,8 @@ export interface Point3D extends Point {
 };
 
 export interface Size {
-    w: number,
-    h: number
+    width: number,
+    height: number
 };
 
 export interface Range {
