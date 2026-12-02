@@ -1,8 +1,13 @@
+// Runs an async init function at most once at a time and caches its result.
+// - Concurrent get() calls share the same in-flight attempt.
+// - On success the result is cached forever.
+// - On failure every waiter of that attempt is rejected and the object is reset,
+//   so the NEXT explicit get() starts a new attempt. There is no automatic retry,
+//   which means a permanently failing init cannot cause a retry loop.
 export class LazyObject {
-    private _called: boolean = false;
     private _completed: boolean = false;
     private _result: any;
-    private waiters: { resolve: (result: any) => void, reject: (error: any) => void }[] = [];
+    private pending: Promise<any> | null = null;
 
     constructor(readonly init: () => Promise<any>) {
 
@@ -10,39 +15,21 @@ export class LazyObject {
 
     public get(): Promise<any> {
         if(this._completed)return Promise.resolve(this._result);
-        const promise: Promise<any> = this.newPromise();
-        this.act();
-        return promise;
+        if(!this.pending)this.pending = this.act();
+        return this.pending;
     }
 
-    private act(): void {
-        if(this._called)return;
-        this._called = true;
-        
-        this.init()
+    private act(): Promise<any> {
+        // new Promise() also turns a synchronous throw inside init() into a rejection
+        return new Promise((resolve) => resolve(this.init()))
             .then((result: any) => {
-                this.callWaiters(true, result);
-            })
-            .catch((error: any) => {
-                this.callWaiters(false, error);
+                this._completed = true;
+                this._result = result;
+                this.pending = null;
+                return result;
+            }, (error: any) => {
+                this.pending = null;
+                throw error;
             });
-    }
-
-    private newPromise(): Promise<any> {
-        return new Promise((resolve, reject) => {
-            this.waiters.push({ resolve, reject });
-        });
-    }
-
-    private callWaiters(isSuccess: boolean, result?: any): void {
-        this._completed = true;
-        this._result = result;
-
-        this.waiters.forEach(waiter => {
-            if(isSuccess)waiter.resolve(result);
-            else waiter.reject(result);
-        });
-
-        this.waiters = [];
     }
 };
