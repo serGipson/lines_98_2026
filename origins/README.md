@@ -1,46 +1,48 @@
 # origins
 
-Original (source) game assets. [AssetPack](https://pixijs.io/assetpack/) builds them into
-`src/res/` (git-ignored) together with `src/res/manifest.json` for PixiJS `Assets`.
-It runs automatically on `npm run dev` (and rebuilds on every change here) and `npm run build`;
-`npm run assets` runs it on its own. Settings: `scripts/assetpack/config.js`.
+All original game assets. Edit files only here.
 
-## Layout
+[AssetPack](https://pixijs.io/assetpack/) builds them into `src/res/` (git-ignored, never edit it):
+`npm run dev` builds and then rebuilds on every change here, `npm run build` builds before
+bundling, `npm run assets` builds on its own. Pipeline code: `scripts/assetpack/`.
 
-Folder names carry AssetPack tags in braces:
+## Where things go
+
+The folder layout decides what is built, no special names needed:
 
 ```
 origins/
-  main{m}/              bundle "main"   — everything inside is loaded together
-    ui{tps}/            spritesheet "ui" — every image inside becomes a frame
-    sounds/click.mp3    sound "click"
-    dark_gradient.png   image "dark_gradient"
-  music{m}/loop.mp3     bundle "music"
-  logo{m}/logo_en.png   bundle "logo"  (localized: code loads `logo_<lang>`)
-  static/               NOT processed: copied to the site root as is
-    images/icon.png     -> ./images/icon.png  (index.html, css and other fixed urls)
+  main/                  bundle "main" (every top-level folder is a bundle, loaded as a whole)
+    ui/*.png             folder of images  -> spritesheet "ui", frames "close", "coin", ...
+    sfx/*.mp3            folder of sounds  -> audio sprite "sfx", clips "click", "win", ...
+    dark_gradient.png    single file       -> image "dark_gradient"
+  music/loop.mp3         bundle "music", single sound "loop"
+  logo/logo_en.png       bundle "logo"; code loads logo_<lang>
+  static/                NOT built: copied to the site root as is, for fixed urls
+    images/icon.png      -> ./images/icon.png (index.html, css, ...)
 ```
 
-Common tags: `{m}` bundle, `{tps}` spritesheet, `{nc}` no compression, `{fix}` / `{nomip}` no
-resolution variants, `{jpg}` jpg spritesheet. Files and folders starting with `.` are ignored.
+- A folder inside a bundle must hold only images or only sounds; a mixed folder is not packed
+  (its files become single resources, with a warning).
+- Names are file / folder names without extensions and must be unique across all bundles.
+- Files and folders starting with `.` are ignored.
 
-What AssetPack does: packs spritesheets, compresses images (palette png + webp; the browser gets
-webp when it supports it), copies sounds as they are, adds content hashes to file names, and only
-rebuilds what changed (cache in `.assetpack/`).
+## What you get
+
+`src/res/` holds the result: packed and compressed images (palette png + webp, the browser gets
+webp when it supports it), audio sprites (mp3, 128 kbps), single sounds copied as they are,
+content hashes in file names, `manifest.json` for PixiJS `Assets`, and `resources.ts` with the
+typed names of everything.
 
 ## In code
-
-Names are the file / folder names without tags and extensions. After every build the list of all
-names is written to `src/ts/generated/resources.ts`, so names are autocompleted and a missing
-resource fails `npm run typecheck`:
 
 ```ts
 await loader.loadBundle("main");                 // or loader.loadResourcesPackage("first")
 new Sprite(loader.getTexture("ui", "close"));    // spritesheet frame
 new Sprite(loader.getTexture("dark_gradient"));  // single image
-sound.play({ key: "click" });                    // sound from a loaded bundle
+sound.play({ key: "click" });                    // clip of an audio sprite or a single sound
 ```
 
-Packages (`json/config.json` → `resources.packages`) are named groups of bundles, e.g. `first`
-is loaded before the game starts. Names must be unique across all bundles; on a clash AssetPack
-keeps only the long name (`main/ui`).
+Names are autocompleted, and a name that doesn't exist fails `npm run typecheck`.
+Packages (`src/assets/json/config.json` → `resources.packages`) are named groups of bundles;
+`first` is loaded before the game starts.

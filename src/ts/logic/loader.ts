@@ -1,5 +1,5 @@
 import FontFaceObserver from "fontfaceobserver";
-import { Assets, Spritesheet, Texture } from "pixi.js";
+import { Assets, type AssetsManifest, Spritesheet, Texture } from "pixi.js";
 import "@pixi/sound";
 import { events } from "./events";
 import { localization } from "./localization";
@@ -8,12 +8,14 @@ import { uniqueArray } from "../helpingFunctiouns";
 import { flags } from "./flags";
 import { LazyModule } from "./LazyModule";
 import type {
+    AudioSpriteName,
     BundleName,
+    ClipName,
     FrameName,
     ImageName,
     ResourceName,
     SpritesheetName,
-} from "../generated/resources";
+} from "../../res/resources";
 
 export const STARTED_RESOURCES_LOADED_EVENT = "started_resources_loaded";
 const HASH: string = __BUILD_HASH__ || String(Date.now());
@@ -46,7 +48,8 @@ export interface GameConfig {
  * Loads game resources through PixiJS Assets:
  *   - resources live in bundles built by AssetPack from origins/ (src/res/manifest.json);
  *   - sounds in those bundles are registered in @pixi/sound under their names;
- *   - names are typed (src/ts/generated/resources.ts), so typos fail the typecheck.
+ *   - audio sprite clips are found by name (sound.play({ key: "click" })), see getClipSprite;
+ *   - names are typed (src/res/resources.ts, generated), so typos fail the typecheck.
  */
 export class Loader extends LazyModule {
     private configFileUrl: string = CONFIG_FILE_URL;
@@ -54,6 +57,8 @@ export class Loader extends LazyModule {
     private assetsInit: Promise<void> | null = null;
     /** True once the manifest is known, so unknown names can be told apart from not-loaded ones. */
     private manifestReady: boolean = false;
+    /** Audio sprite clip -> name of the audio sprite that contains it (from the manifest). */
+    private clipSprites: Map<string, string> = new Map();
 
     constructor(isMatchPath: boolean = false) {
         super();
@@ -63,13 +68,38 @@ export class Loader extends LazyModule {
     protected async _init(): Promise<any> {
         // Assets.init must run once, before the first Assets.load, otherwise the manifest is ignored.
         // Kept separately because _init may be retried after a failure.
-        this.assetsInit ??= Assets.init({
-            basePath: this.generAbsoluteUrl(RESOURCES_DIR),
-            manifest: jsonVersion(MANIFEST_FILE),
-        });
+        this.assetsInit ??= this.initAssets();
         await this.assetsInit;
         this.manifestReady = true;
         return Promise.all([adapter.init(), Assets.load(this.generAbsoluteUrl(jsonVersion(this.configFileUrl)))]);
+    }
+
+    private async initAssets(): Promise<void> {
+        const basePath = this.generAbsoluteUrl(RESOURCES_DIR);
+        // Fetched here (not by Assets) because the loader also needs the audio sprite clips from it.
+        const response = await fetch(basePath + jsonVersion(MANIFEST_FILE));
+        if (!response.ok) throw new Error(`Failed to load the resources manifest: ${response.status}`);
+        const manifest: AssetsManifest = await response.json();
+        this.readClipSprites(manifest);
+        await Assets.init({ basePath, manifest });
+    }
+
+    private readClipSprites(manifest: AssetsManifest): void {
+        manifest.bundles.forEach((bundle) => {
+            // AssetPack always writes bundle assets as an array.
+            (bundle.assets as Array<any>).forEach((asset: any) => {
+                const sprites = asset.data?.sprites;
+                if (!sprites) return;
+                const aliases: Array<string> = Array.isArray(asset.alias) ? asset.alias : [asset.alias];
+                const name = aliases.reduce((best, alias) => (alias.length < best.length ? alias : best));
+                Object.keys(sprites).forEach((clip: string) => this.clipSprites.set(clip, name));
+            });
+        });
+    }
+
+    /** The audio sprite a clip belongs to, e.g. "click" -> "sfx"; undefined for single sounds. */
+    public getClipSprite(clip: ClipName | string): AudioSpriteName | undefined {
+        return this.clipSprites.get(clip) as AudioSpriteName | undefined;
     }
 
     public getConfig(): GameConfig {

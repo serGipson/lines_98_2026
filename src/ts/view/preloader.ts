@@ -5,7 +5,7 @@ import UiSprite from "./ui/adaptive/UiSprite";
 import ProgressBar from "./ui/ProgressBar";
 import adapter from "../../adapter";
 import { loader } from "../logic/loader";
-import type { ImageName } from "../generated/resources";
+import type { ImageName } from "../../res/resources";
 import { SECOND } from "../constants";
 import { Ease, Tween } from "../animation";
 import { Size } from "../interfaces";

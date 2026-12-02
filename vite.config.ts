@@ -127,6 +127,8 @@ export default defineConfig(({ command, mode }) => {
             }
         }
     }
+    // The generated resource types live next to the resources but aren't shipped.
+    excluded.push(path.resolve(SRC, "res/resources.ts"));
     const isExcluded = (file: string) => excluded.some((entry) => path.resolve(file).startsWith(entry));
 
     // Only the current platform's adapter is bundled (replaces webpack's require.context).
@@ -196,13 +198,10 @@ export default defineConfig(({ command, mode }) => {
                     dest: to,
                     // Matched paths come without leading "../", so those segments don't count.
                     rename: { stripBase: from.split("/").filter((part) => part !== "..").length },
-                    transform: excluded.length
-                        ? {
-                              encoding: "buffer" as const,
-                              handler: (content: Buffer, filename: string) =>
-                                  isExcluded(filename) ? null : content,
-                          }
-                        : undefined,
+                    transform: {
+                        encoding: "buffer" as const,
+                        handler: (content: Buffer, filename: string) => (isExcluded(filename) ? null : content),
+                    },
                 })),
                 silent: true,
             }),

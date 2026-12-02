@@ -6,7 +6,8 @@ import { storage } from "../../logic/storages/storage";
 import { SOUND_VOLUME_STORAGE_KEY } from "../../logic/storages/storageItems";
 import adapter from "../../../adapter";
 import { AUDIO_OFF_EVENT, AUDIO_ON_EVENT, PAUSE_EVENT, RESUME_EVENT } from "../../../adapterConstants";
-import type { SoundName } from "../../generated/resources";
+import type { SoundName } from "../../../res/resources";
+import { loader } from "../../logic/loader";
 
 const update = (): void => {
     const shouldMute = muted || !adapter.isSoundEnabled();
@@ -35,7 +36,7 @@ export function unmuteAllSounds(): void {
 antiMuteIOS("./sounds/silence.mp3");
 
 export interface SoundUnitData {
-    /** Sound name from origins (registered in @pixi/sound when its bundle is loaded). */
+    /** A single sound or an audio sprite clip (available once its bundle is loaded). */
     key: SoundName;
     volume?: number;
     loop?: boolean;
@@ -69,7 +70,7 @@ export class Sound {
     }
 
     public isLoaded(key: SoundName): boolean {
-        return pixiSound.exists(key);
+        return pixiSound.exists(loader.getClipSprite(key) ?? key);
     }
 
     public play(data?: SoundUnitData | Empty): number {
@@ -79,7 +80,13 @@ export class Sound {
             return -1;
         }
         const volume = data.volume !== undefined ? data.volume : 1;
-        const result = pixiSound.play(data.key, { volume: volume * this.getCommonVolume(), loop: data.loop || false });
+        // A clip is played from its audio sprite: play("sfx", { sprite: "click" }).
+        const sprite = loader.getClipSprite(data.key);
+        const result = pixiSound.play(sprite ?? data.key, {
+            volume: volume * this.getCommonVolume(),
+            loop: data.loop || false,
+            ...(sprite ? { sprite: data.key } : {}),
+        });
         // A loaded sound returns the instance right away; a promise means it's still decoding.
         if (result instanceof Promise) return -1;
 

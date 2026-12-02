@@ -1,12 +1,12 @@
 import { Sound } from "./sound";
 import { MUSIC_VOLUME_STORAGE_KEY } from "../../logic/storages/storageItems";
 import { loader } from "../../logic/loader";
-import type { SoundName } from "../../generated/resources";
+import type { SingleSoundName } from "../../../res/resources";
 
 export class Music {
     private sound: Sound;
 
-    private musicKey: SoundName | "" = "";
+    private musicKey: SingleSoundName | "" = "";
     private musicId: number = 0;
 
     constructor(storageKey: string) {
@@ -14,7 +14,7 @@ export class Music {
     }
 
     /** Plays a looped track; loads it first if its bundle isn't loaded yet. */
-    public async play(key: SoundName): Promise<void> {
+    public async play(key: SingleSoundName): Promise<void> {
         this.stop();
         this.musicKey = key;
 

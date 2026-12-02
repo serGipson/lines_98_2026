@@ -3,7 +3,7 @@
  * AssetPack (1.7) keeps the previous hashed versions of changed assets (e.g. ui-OLD.webp next to
  * ui-NEW.webp), and they would otherwise end up in dist.
  *
- * Kept: the manifest, every `src` in it, and the images a spritesheet json points to.
+ * Kept: the manifest, every `src` in it, the images a spritesheet json points to, and `keep`.
  * Must come after the manifest pipes.
  */
 import { existsSync } from "node:fs";
@@ -51,7 +51,7 @@ export async function referencedFiles(manifestFile) {
     return keep;
 }
 
-export function pruneOutput({ manifest }) {
+export function pruneOutput({ manifest, keep: extra = [] }) {
     return {
         name: "prune-output",
         folder: false,
@@ -60,6 +60,7 @@ export function pruneOutput({ manifest }) {
             if (!existsSync(manifest)) return;
             const outputDir = path.dirname(manifest);
             const keep = await referencedFiles(manifest);
+            extra.forEach((file) => keep.add(path.resolve(file)));
             for (const file of await listFiles(outputDir)) {
                 if (!keep.has(path.resolve(file))) await rm(file);
             }
