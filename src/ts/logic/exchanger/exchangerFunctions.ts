@@ -5,7 +5,6 @@ import { COINS_CURRENCY_TYPE, MONEY_CURRENCY_TYPE, REWARD_CURRENCY_TYPE } from "
 import { ads } from "../ads";
 import { coins } from "../coins";
 import { coinsPanel } from "../../view/coinsPanel";
-import { loaderContainer } from "../../view/loaderContainer";
 import { localization } from "../localization";
 import { notifications } from "../../view/notifications";
 import { sound } from "../../view/audio/sound";
@@ -41,14 +40,11 @@ export function takeGoods(goods: Array<CountedType> | CountedType, itemId?: stri
     }));
 };
 
+// The loader is owned by the caller (exchanger), so it is not toggled here.
 function payMoney(itemId?: string): Promise<any> {
     if(!itemId)return Promise.reject("item id is required");
     if(!adapter.purchase.isAvailable())return Promise.reject("purchase is not available");
-    loaderContainer.show();
-    return adapter.purchase.buy(itemId)
-        .finally(() => {
-            loaderContainer.hide();
-        });
+    return adapter.purchase.buy(itemId);
 }
 
 function takeCoins(count: number): Promise<any> {
@@ -103,11 +99,34 @@ export function receiveGoods(goods: Array<CountedType> | CountedType): void {
     });
 };
 
+// Saves locally right away (inside storage.save) and remotely in the background.
+// A failed remote save must not break an exchange, so it is only logged.
+export function saveStorageSafely(): void {
+    try {
+        storage.save().catch((err: any) => console.error("remote save error", err));
+    } catch(err) {
+        console.error("save error", err);
+    }
+};
+
+// Goods that cannot be given back once taken (real money, a watched ad).
+export function isIrreversibleGood(good: CountedType): boolean {
+    return good.type === MONEY_CURRENCY_TYPE || good.type === REWARD_CURRENCY_TYPE;
+};
+
+// Returns a new array of new objects; the input is never mutated.
+export function cloneGoods(goods: Array<CountedType> | CountedType): Array<CountedType> | CountedType {
+    if(Array.isArray(goods))return goods.map((good: CountedType) => ({ ...good }));
+    return { ...goods };
+};
+
+// Normalizes goods to an array with one entry per type. Returns new objects.
 export function packGoodsInArray(goods: Array<CountedType> | CountedType): Array<CountedType> {
     if(!Array.isArray(goods))goods = [goods];
     return sumGooods(goods);
 };
 
+// Merges entries of the same type. Returns new objects; the input is never mutated.
 export function sumGooods(goods: Array<CountedType>): Array<CountedType> {
     const summedGoods: Array<CountedType> = [];
     goods.forEach((good: CountedType) => {
@@ -115,18 +134,19 @@ export function sumGooods(goods: Array<CountedType>): Array<CountedType> {
         if(existingGood) {
             existingGood.count += good.count;
         } else {
-            summedGoods.push(good);
+            summedGoods.push({ ...good });
         }
     });
     return summedGoods;
 };
 
+// Returns new objects; neither input is mutated.
 export function substractGoods(goods: Array<CountedType>, substractedGoods: Array<CountedType>): Array<CountedType> {
     return goods.map((good: CountedType) => {
         const existingGood: CountedType | Empty = substractedGoods.find((g: CountedType) => g.type === good.type);
-        if(existingGood) {
-            good.count -= existingGood.count;
-        }
-        return good;
+        return {
+            ...good,
+            count: existingGood ? good.count - existingGood.count : good.count
+        };
     });
 };

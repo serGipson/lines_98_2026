@@ -20,6 +20,10 @@ export const GAIN_COINS_STORAGE_KEY: string = "gain_coins";
 
 export const DAYS_HISTORY_STORAGE_KEY: string = "days_history";
 
+// Tokens of platform purchases whose goods were already given but which are not consumed yet.
+// Guards against giving the same purchase twice when consumption fails or the game restarts.
+export const DELIVERED_PURCHASES_STORAGE_KEY: string = "delivered_purchases";
+
 export const STORAGE_ITEMS: any = {
     [USER_ID_STORAGE_KEY]: {type: STRING_TYPE, value: ""},
     [FIRST_START_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
@@ -39,5 +43,7 @@ export const STORAGE_ITEMS: any = {
     [SPEND_COINS_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
     [GAIN_COINS_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
 
-    [DAYS_HISTORY_STORAGE_KEY]: {type: ARRAY_TYPE, value: []}
+    [DAYS_HISTORY_STORAGE_KEY]: {type: ARRAY_TYPE, value: []},
+
+    [DELIVERED_PURCHASES_STORAGE_KEY]: {type: ARRAY_TYPE, value: []}
 };
