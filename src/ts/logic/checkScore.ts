@@ -1,7 +1,6 @@
 import adapter from "../../adapter";
 import { COMPARE_SCORE_TYPE } from "../../adapterConstants";
 import { MAIN_LEADERBOARD_ID } from "../constants";
-import { lazyStorageLoad } from "../lazyLoaders";
 import { flags } from "./flags";
 import { LazyObject } from "./LazyObject";
 import { storage } from "./storages/storage";
@@ -11,7 +10,7 @@ export const CHECK_SCORE_MAXIMUM_TYPE: string = "maximum";
 export const CHECK_SCORE_SERVER_TYPE: string = "server";
 
 export async function checkScore(): Promise<void> {
-    await lazyStorageLoad.get();
+    await storage.init();
     const serverScore: number = await adapter.leaderboards.getScore(MAIN_LEADERBOARD_ID),
         storageScore: number = storage.get(SCORE_STORAGE_KEY),
         compareType: string = flags.get(COMPARE_SCORE_TYPE) || CHECK_SCORE_MAXIMUM_TYPE,

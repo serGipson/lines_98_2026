@@ -2,7 +2,7 @@ import adapter from "../adapter";
 import "./logic/session";
 import { initAudio } from "./view/audio/audio";
 import { preloader } from "./view/preloader";
-import { lazyAdsShowPreroll, lazyLoadLoader, lazyStorageLoad } from "./lazyLoaders";
+import { lazyAdsShowPreroll, lazyLoadStartResources } from "./lazyLoaders";
 import { combinator } from "./view/combinator";
 import { menus } from "./view/menus/menus";
 import { LEVEL_MENU_NAME } from "./view/menus/menusList";
@@ -13,6 +13,7 @@ import { pauseCore } from "./view/pause";
 import { purchases } from "./logic/purchases";
 import { domainLock } from "./domainlock";
 import { stage } from "./view/stage";
+import { storage } from "./logic/storages/storage";
 
 function gameReady(): void {
     adapter.loading(1);
@@ -37,12 +38,12 @@ async function run(): Promise<any> {
     combinator.init();
 
     preloader.show();
-    lazyStorageLoad.get();
+    storage.init();
     lazyAdsShowPreroll.get();
     lazyCheckScore.get();
 
-    await lazyLoadLoader.get();
-    await lazyStorageLoad.get();
+    await lazyLoadStartResources.get();
+    await storage.init();
     await lazyAdsShowPreroll.get();
     await lazyCheckScore.get();
     await createMainMenus();

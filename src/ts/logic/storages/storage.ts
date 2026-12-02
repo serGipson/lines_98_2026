@@ -5,8 +5,9 @@ import { VirtualStorage } from "./VirtualStorage";
 import adapter from "../../../adapter";
 import { Events } from "../events";
 import { FIRST_START_STORAGE_KEY, LAST_START_STORAGE_KEY, STORAGE_ITEMS, TIME_IN_GAME_STORAGE_KEY, USER_ID_STORAGE_KEY } from "./storageItems";
+import { LazyModule } from "../LazyModule";
 
-export class Storage {
+export class Storage extends LazyModule {
     private pref: string = GAME_CODE;
 
     private lastTimeInGame: number = 0;
@@ -20,9 +21,14 @@ export class Storage {
     readonly events: Events = new Events();
 
     constructor() {
+        super();
         this.virtual = new VirtualStorage(this.pool);
         this.local = new LocalStorage(this.pref);
         this.remote = new RemoteStorage();
+    }
+    
+    protected _init(): Promise<any> {
+        return Promise.all([ adapter.init(), this.load() ]);
     }
 
     public has(key: string): boolean {

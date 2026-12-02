@@ -6,8 +6,8 @@ import { Sound, sound } from "../view/audio/sound";
 import { Music, music } from "../view/audio/music";
 import adapter from "../../adapter";
 import { uniqueArray } from "../helpingFunctiouns";
-import { LazyObject } from "./LazyObject";
 import { flags } from "./flags";
+import { LazyModule } from "./LazyModule";
 
 export const STARTED_RESOURCES_LOADED_EVENT = "started_resources_loaded";
 const HASH: string = __BUILD_HASH__ || String(Date.now());
@@ -15,22 +15,19 @@ const OFF_JSON_HASH: boolean = flags.getBoolean("off_json_hash");
 console.log("HASH: ", HASH);
 const CONFIG_FILE_URL = "json/config.json" + (OFF_JSON_HASH ? "" : "?v=" + HASH);
 
-export class Loader {
+export class Loader extends LazyModule {
     private assets: AssetsClass = Assets;
     private resources: any = null;
     private configFileUrl: string = CONFIG_FILE_URL;
     private dir: string = "";
 
-    private lazyInit: LazyObject = new LazyObject(() => {
-        return Promise.all([ adapter.init(), this.loadConfigFile() ]);
-    });
-
     constructor(isMatchPath: boolean = false) {
+        super();
         if(isMatchPath)this.mathPathToDir();
     }
 
-    public init(): Promise<any> {
-        return this.lazyInit.get();
+    protected _init(): Promise<any> {
+        return Promise.all([ adapter.init(), this.loadConfigFile() ]);
     }
 
     private loadConfigFile(): Promise<any> {
