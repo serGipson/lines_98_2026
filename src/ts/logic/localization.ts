@@ -37,8 +37,15 @@ export class Localization {
         return loader.getConfig();
     }
 
-    private getTexts(): any {
-        return loader.getResource("texts");
+    private texts: Record<string, string> = {};
+
+    /** Called by the loader once the texts of the current language are loaded. */
+    public setTexts(texts: Record<string, string> | undefined): void {
+        this.texts = texts || {};
+    }
+
+    private getTexts(): Record<string, string> {
+        return this.texts;
     }
 
     public get(key: string): string {

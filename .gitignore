@@ -6,3 +6,6 @@ dist
 trash
 .qodo
 /.idea/
+# Built by AssetPack from origins/ (scripts/assetpack)
+src/res
+.assetpack

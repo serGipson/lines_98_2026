@@ -69,7 +69,7 @@ export class WindowPanel extends Container {
         this.options = options;
 
         const { skin } = options;
-        this.background = new Sprite(loader.getTexture(skin.texture, skin.frame));
+        this.background = new Sprite(loader.findTexture(skin.texture, skin.frame));
         this.content = new Column({ width: this.background.width, gap: options.contentGap ?? 0 });
 
         this.addChild(this.background, this.content);

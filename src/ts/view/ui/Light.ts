@@ -86,7 +86,7 @@ export default class Light extends UiContainer {
 
     public setTexture(texture: string, frame?: string): void {
         this.pool.forEach((sprite: Sprite) => {
-            sprite.texture = loader.getTexture(texture, frame);
+            sprite.texture = loader.findTexture(texture, frame);
         });
     }
 

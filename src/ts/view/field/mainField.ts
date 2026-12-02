@@ -6,6 +6,7 @@ import { LEVEL_PROGRESS_STORAGE_KEY } from "../../logic/storages/storageItems";
 import { Field } from "./Field";
 import { InfoPanel } from "./InfoPanel";
 import { FieldData } from "../../logic/field/interfaces";
+import { lazyLoadStartResources } from "../../lazyLoaders";
 
 export class MainField extends Field {
     private infoPanel: InfoPanel = new InfoPanel();
@@ -23,7 +24,7 @@ export class MainField extends Field {
             storage.localSave();
         });
 
-        loader.init()
+        lazyLoadStartResources.get()
             .then(() => {
                 this.infoPanel.init({
                     backStepCallback: () => {
@@ -61,7 +62,7 @@ export class MainField extends Field {
         const fullWidth: number = this.getWidth(),
             fullHeight: number = this.getHeight(),
             infoPanelHeight: number = Math.min(fullHeight * .1, 100, fullWidth * .2),
-            fieldSize: number = Math.min(fullWidth, (fullHeight - infoPanelHeight * 2));
+            fieldSize: number = Math.min(fullWidth, fullHeight);//
 
         this.visualField.setSize(fieldSize);
         this.visualField.position.set(0, (fullHeight - fieldSize) * .5);

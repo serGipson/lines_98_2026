@@ -5,6 +5,7 @@ import UiSprite from "./ui/adaptive/UiSprite";
 import ProgressBar from "./ui/ProgressBar";
 import adapter from "../../adapter";
 import { loader } from "../logic/loader";
+import type { ImageName } from "../generated/resources";
 import { SECOND } from "../constants";
 import { Ease, Tween } from "../animation";
 import { Size } from "../interfaces";
@@ -67,11 +68,12 @@ export class Preloader extends UiContainer {
         await this.loadLogo();
     }
 
-    private loadLogo(): Promise<void> {
-        return loader.loadResources(["logo"])
-            .then((res: any) => {
-                this.logo.setTexture("logo");
-            });
+    private async loadLogo(): Promise<void> {
+        // The language comes from the game config, so wait for the loader first.
+        await loader.init();
+        const logo = loader.localized("logo") as ImageName;
+        await loader.loadResources([logo]);
+        this.logo.setTexture(logo);
     }
 
     private anim(): void {

@@ -1,261 +1,224 @@
 import FontFaceObserver from "fontfaceobserver";
-import { Assets, AssetsClass, Texture } from "pixi.js";
+import { Assets, Spritesheet, Texture } from "pixi.js";
+import "@pixi/sound";
 import { events } from "./events";
 import { localization } from "./localization";
-import { Sound, sound } from "../view/audio/sound";
-import { Music, music } from "../view/audio/music";
 import adapter from "../../adapter";
 import { uniqueArray } from "../helpingFunctiouns";
 import { flags } from "./flags";
 import { LazyModule } from "./LazyModule";
+import type {
+    BundleName,
+    FrameName,
+    ImageName,
+    ResourceName,
+    SpritesheetName,
+} from "../generated/resources";
 
 export const STARTED_RESOURCES_LOADED_EVENT = "started_resources_loaded";
 const HASH: string = __BUILD_HASH__ || String(Date.now());
 const OFF_JSON_HASH: boolean = flags.getBoolean("off_json_hash");
 console.log("HASH: ", HASH);
-const CONFIG_FILE_URL = "json/config.json" + (OFF_JSON_HASH ? "" : "?v=" + HASH);
+const jsonVersion = (url: string): string => url + (OFF_JSON_HASH ? "" : "?v=" + HASH);
 
+/** Game config (hand-written) and the AssetPack manifest (generated from origins/). */
+const CONFIG_FILE_URL = "json/config.json";
+const RESOURCES_DIR = "res/";
+const MANIFEST_FILE = "manifest.json";
+
+/** Package names (config.resources.packages) that are loaded before the game starts. */
+const START_PACKAGE = "first";
+
+export interface GameConfig {
+    default_language: string;
+    languages: Record<string, string>;
+    fonts?: Record<string, string>;
+    /** Url of the localization texts; `${lang}` is replaced with the current language. */
+    texts?: string;
+    resources?: {
+        /** Package -> AssetPack bundles (or other packages, prefixed with ">"). */
+        packages?: Record<string, Array<string>>;
+    };
+    [key: string]: any;
+}
+
+/**
+ * Loads game resources through PixiJS Assets:
+ *   - resources live in bundles built by AssetPack from origins/ (src/res/manifest.json);
+ *   - sounds in those bundles are registered in @pixi/sound under their names;
+ *   - names are typed (src/ts/generated/resources.ts), so typos fail the typecheck.
+ */
 export class Loader extends LazyModule {
-    private assets: AssetsClass = Assets;
-    private resources: any = null;
     private configFileUrl: string = CONFIG_FILE_URL;
     private dir: string = "";
+    private assetsInit: Promise<void> | null = null;
+    /** True once the manifest is known, so unknown names can be told apart from not-loaded ones. */
+    private manifestReady: boolean = false;
 
     constructor(isMatchPath: boolean = false) {
         super();
-        if(isMatchPath)this.mathPathToDir();
+        if (isMatchPath) this.matchPathToDir();
     }
 
-    protected _init(): Promise<any> {
-        return Promise.all([ adapter.init(), this.loadConfigFile() ]);
+    protected async _init(): Promise<any> {
+        // Assets.init must run once, before the first Assets.load, otherwise the manifest is ignored.
+        // Kept separately because _init may be retried after a failure.
+        this.assetsInit ??= Assets.init({
+            basePath: this.generAbsoluteUrl(RESOURCES_DIR),
+            manifest: jsonVersion(MANIFEST_FILE),
+        });
+        await this.assetsInit;
+        this.manifestReady = true;
+        return Promise.all([adapter.init(), Assets.load(this.generAbsoluteUrl(jsonVersion(this.configFileUrl)))]);
     }
 
-    private loadConfigFile(): Promise<any> {
-        return this.assets.load(this.configFileUrl)
-            .then(() => {
-                this.resources = this.getConfig()?.resources || {};
-                return true;
-            });
+    public getConfig(): GameConfig {
+        const url = this.generAbsoluteUrl(jsonVersion(this.configFileUrl));
+        return Assets.cache.has(url) ? Assets.get(url) : (undefined as any);
     }
 
-    public loadStartResources(cb?: any): Promise<any> {
-        return this.init()
-            .then(() => Promise.all([
-                this.loadSounds(),
-                this.loadFonts(), 
-                this.loadResources(this.getFirstResourcesList(), cb)
-            ]))
-            .then((res: any) => {
-                events.emit(STARTED_RESOURCES_LOADED_EVENT);
-                return res;
-            });
+    // ---- loading ----
+
+    /** Loads everything the game needs before it starts. */
+    public async loadStartResources(onProgress?: (progress: number) => void): Promise<any> {
+        await this.init();
+        const res = await Promise.all([
+            this.loadFonts(),
+            this.loadTexts(),
+            this.loadResourcesPackage(START_PACKAGE, onProgress),
+        ]);
+        events.emit(STARTED_RESOURCES_LOADED_EVENT);
+        return res;
     }
 
-    public getTexture(texture: string, frame?: string): Texture {
-        const data: any = this.getResource(texture);
+    /** Loads AssetPack bundles (folders tagged {m} in origins/). */
+    public async loadBundle(names: BundleName | Array<BundleName>, onProgress?: (progress: number) => void): Promise<any> {
+        await this.init();
+        return Assets.loadBundle(names, onProgress);
+    }
 
-        try {
-            if(frame) {
-                return (data ? data.textures[frame] : null) || Texture.EMPTY;
-            } else {
-                return (data ? data : null) || Texture.EMPTY;
-            }
-        } catch(e) {
-            console.error(e);
+    /** Starts loading bundles in the background (e.g. the next screen), without blocking. */
+    public async backgroundLoadBundle(names: BundleName | Array<BundleName>): Promise<void> {
+        await this.init();
+        return Assets.backgroundLoadBundle(names);
+    }
+
+    /** Loads a package from config.resources.packages: a named group of bundles. */
+    public async loadResourcesPackage(
+        packageName: Array<string> | string,
+        onProgress?: (progress: number) => void,
+    ): Promise<any> {
+        await this.init();
+        const packages: Array<string> = Array.isArray(packageName) ? packageName : [packageName];
+        const bundles = uniqueArray(packages.map((name: string) => this.getBundlesFromPackage(name)).flat());
+        if (!bundles.length) return {};
+        return Assets.loadBundle(bundles, onProgress);
+    }
+
+    private getBundlesFromPackage(packageName: string): Array<string> {
+        const list: Array<string> = this.getConfig()?.resources?.packages?.[packageName] || [];
+        if (!list.length) console.error("Resource package not found: " + packageName);
+        return list.flatMap((name: string) =>
+            name.startsWith(">") ? this.getBundlesFromPackage(name.substring(1)) : [name],
+        );
+    }
+
+    /** Loads single resources by name (any name from the manifest). */
+    public async loadResources(names: Array<ResourceName>, onProgress?: (progress: number) => void): Promise<any> {
+        await this.init();
+        return Assets.load(names, onProgress);
+    }
+
+    /** Loads arbitrary urls that are not part of the manifest (e.g. ./images/loader.png). */
+    public async load(urls: Array<string>, onProgress?: (progress: number) => void): Promise<any> {
+        await this.init();
+        return Assets.load(urls.map((url: string) => this.generAbsoluteUrl(url)), onProgress);
+    }
+
+    public async unloadBundle(names: BundleName | Array<BundleName>): Promise<void> {
+        await this.init();
+        return Assets.unloadBundle(names);
+    }
+
+    // ---- access ----
+
+    /** A loaded resource by name (texture, spritesheet, sound, json). */
+    public getResource<T = any>(name: ResourceName | string): T {
+        return Assets.cache.has(name) ? Assets.get<T>(name) : (undefined as T);
+    }
+
+    /** Typed texture access: getTexture("ui", "close") or getTexture("dark_gradient"). */
+    public getTexture<S extends SpritesheetName>(sheet: S, frame: FrameName<S>): Texture;
+    public getTexture(image: ImageName): Texture;
+    public getTexture(name: string, frame?: string): Texture {
+        return this.findTexture(name, frame);
+    }
+
+    /**
+     * Untyped texture access for names that come from data (skins, configs).
+     * Returns Texture.EMPTY (and logs) when the resource isn't loaded or doesn't exist.
+     */
+    public findTexture(name: string, frame?: string): Texture {
+        if (!Assets.cache.has(name)) {
+            // Not loaded yet is normal (views are often built before their bundle arrives);
+            // a name that isn't in the manifest at all is a bug.
+            if (this.manifestReady && !Assets.resolver.hasKey(name)) this.reportMissing(name);
             return Texture.EMPTY;
         }
+        const data: any = Assets.get(name);
+        if (!frame) return data instanceof Texture ? data : Texture.EMPTY;
+        if (!(data instanceof Spritesheet)) {
+            console.error(`Not a spritesheet: ${name}`);
+            return Texture.EMPTY;
+        }
+        // Frames keep their file extension in the atlas ("close.png"); names in code don't.
+        const texture = data.textures[frame] ?? data.textures[this.frameKey(data, frame)];
+        if (!texture) console.error(`Frame not found: ${name}/${frame}`);
+        return texture ?? Texture.EMPTY;
     }
 
-    public getResource(key: string): any {
-        return this.getFromCache(this.keyToUrl(key));
+    private reported: Set<string> = new Set();
+
+    private reportMissing(name: string): void {
+        if (this.reported.has(name)) return;
+        this.reported.add(name);
+        console.error(`Resource not found: ${name}`);
     }
 
-    public getFromCache(url: string): any {
-        return this.assets.cache.get(this.generAbsoluteUrl(url));
+    private frameKey(sheet: Spritesheet, frame: string): string {
+        return Object.keys(sheet.textures).find((key: string) => key.replace(/\.[^./]+$/, "") === frame) ?? frame;
     }
 
-    public keyToUrl(key: string): string {
-        if(!this.resources)return "";
-        if(!this.resources[key]) {
-            console.error("Resource not found: " + key);
-            return "";
-        };
-        let url: string = this.matchUrl(this.resources[key]);
-        if(!url)return "";
-        const needHash = !OFF_JSON_HASH && (url.split(".").pop()?.toLowerCase() || "") === "json";
-        return url + (needHash ? ("?v=" + HASH) : "");
+    /** `name_<lang>` for localized resources, e.g. localized("logo") -> "logo_en". */
+    public localized(name: string): string {
+        return `${name}_${localization.getLang()}`;
     }
+
+    // ---- config files ----
 
     private matchUrl(url: string): string {
-        return url.replaceAll("${lang}", localization.getLang())
+        return url
+            .replaceAll("${lang}", localization.getLang())
             .replaceAll("${images_url}", adapter.getFlag("images_url"))
             .replaceAll("${configs_url}", adapter.getFlag("images_url"));
     }
 
-    public async loadResourcesPackage(packageName: Array<string> | string, progressFunc?: any): Promise<any> {
-        await this.init();
-        const packages: Array<string> = Array.isArray(packageName) ? packageName : [packageName],
-            resources: Array<string> = uniqueArray(packages.map((p: string) => this.getResourcesFromPackage(p)).flat());
-        return this.loadResources(resources, progressFunc);
-    }
-
-    private getResourcesFromPackage(packageName: string): Array<string> {
-        return this.getConfig()?.["resources_packages"][packageName]?.reduce((iter: any, key: string) => {
-            if(key.startsWith(">")) {
-                iter.push(...this.getResourcesFromPackage(key.substring(1)));
-            } else {
-                iter.push(key);
-            }
-            return iter;
-        }, []) || [];
-    }
-
-    public async loadResources(arr: Array<string>, progressFunc?: any): Promise<any> {
-        await this.init();
-        return this.load(arr.map((key: string) => this.keyToUrl(key)), progressFunc);
-    }
-
-    public load(arr: Array<string>, progressFunc?: any): Promise<any> {
-        if(!arr || !arr.length)return Promise.resolve();
-        const absoluteArr: Array<string> = arr.map((url: string) => this.generAbsoluteUrl(url)),
-            newArr: Array<string> = this.keepOnlyNewResources(absoluteArr);
-
-        if(!newArr.length) {
-            const obj: any = arr.reduce((iter: any, url: string) => {
-                iter[url] = this.assets.cache.get(this.generAbsoluteUrl(url));
-                return iter;
-            }, {});
-            return Promise.resolve(obj);
-        }
-
-        return this.assets.load(newArr, progressFunc)
-            .then((res: any) => {
-                const obj: any = arr.reduce((iter: any, key: string) => {
-                    iter[key] = res[this.generAbsoluteUrl(key)];
-                    return iter;
-                }, {});
-                return obj;
-            });
-    }
-
-    private keepOnlyNewResources(arr: Array<string>): Array<string> {
-        return arr.filter((key: string) => !this.assets.cache.has(key));
-    }
-
-    public generAbsoluteUrl(url: string): string {
-        if(this.isAbsoluteUrl(url))return url;
-
-        while(url.charAt(0) === "." || url.charAt(0) === "/") {
-            url = url.substring(1);
-        }
-        return this.dir + url;
-    }
-
-    public isAbsoluteUrl(url: string): boolean {
-        return url.includes("http://") || url.includes("https://");
-    }
-
-    private mathPathToDir(): void {
-        let path = window.location.origin + window.location.pathname;
-
-        const regex = /^(.*)\/([^.]+(\.([^\/?#]+))+)(\?[^#]*)?(#.*)?$/;
-        const match = path.match(regex);
-
-        if (match !== null) {
-            const { [1]:dirname, [2]:file, [4]:ext } = match;
-            path = dirname;
-        }
-
-        if(path.charAt(path.length - 1) !== "/")path+="/";
-        this.dir = path;
-        this.configFileUrl = this.dir + CONFIG_FILE_URL;
-    }
-
-    public remove(arr: Array<string>): void {
-        this.removeResources(arr.map((key: string) => this.keyToUrl(key)));
-    }
-
-    public removeResources(arr: Array<string>): void {
-        if(!arr || !arr.length)return;
-        arr.forEach((url: string) => {
-            this.assets.cache.remove(url);
-        });
-    }
-
-    private getFirstResourcesList(): Array<string> {
-        return this.getConfig()?.["resources_packages"]?.["first"] || [];
-    }
-
-    public getConfig(): any {
-        return this.getFromCache(this.configFileUrl);
-    }
-
-    private loadSounds(): Promise<any> {
-        return Promise.all([
-                this._loadSounds(sound, this.getFirstSounds()),
-                this._loadSounds(music, this.getMusics())
-            ])
-            .then(() => {
-                this._loadSounds(sound, this.getRestSounds());
-            });
-    }
-
-    private _loadSounds(core: Sound | Music, data: any): Promise<any> {
-        if(!core || !data)return Promise.reject();
-
-        const arr: Array<any> = [];
-
-        Object.keys(data).forEach((key: string) => {
-            arr.push(core.add(key, data[key]));
-        });
-
-        return Promise.all(arr);
-    }
-
-    private getSounds(): any {
-        return this.getConfig()?.sounds || {};
-    }
-
-    private getFirstSoundsKeys(): Array<string> {
-        return this.getConfig()?.["first_load_sounds"] || [];
-    }
-
-    private getFirstSounds(): any {
-        const allSounds: any = this.getSounds(),
-            firstList: Array<string> = this.getFirstSoundsKeys();
-
-        return Object.keys(allSounds).reduce((iter: any, key: string) => {
-            if(firstList.includes(key))iter[key] = allSounds[key];
-            return iter;
-        }, {});
-    }
-
-    private getRestSounds(): any {
-        const allSounds: any = this.getSounds(),
-            firstList: Array<string> = this.getFirstSoundsKeys();
-
-        return Object.keys(allSounds).reduce((iter: any, key: string) => {
-            if(!firstList.includes(key))iter[key] = allSounds[key];
-            return iter;
-        }, {});
-    }
-
-    private getMusics(): any {
-        return this.getConfig()?.musics || {};
+    private async loadTexts(): Promise<any> {
+        const url = this.getConfig()?.texts;
+        if (!url) return;
+        const texts = await Assets.load(this.generAbsoluteUrl(jsonVersion(this.matchUrl(url))));
+        localization.setTexts(texts);
     }
 
     private loadFonts(): Promise<any> {
-        const fonts: any = this.getConfig()?.fonts;
-        if (!fonts) {
-            return Promise.resolve();
-        }
-        const container = document.getElementsByTagName('head')[0],
+        const fonts = this.getConfig()?.fonts;
+        if (!fonts) return Promise.resolve();
+        const container = document.getElementsByTagName("head")[0],
             observer: Array<any> = [];
 
         Object.keys(fonts).forEach((key: string) => {
             const url = fonts[key],
-                s = document.createElement('style');
-            //s.type = "text/css";
+                s = document.createElement("style");
             s.appendChild(document.createTextNode("@font-face {font-family: " + key + "; src: url(" + url + ");" + "}"));
             container.appendChild(s);
             observer.push(new FontFaceObserver(key).load());
@@ -265,9 +228,33 @@ export class Loader extends LazyModule {
             .then(() => true)
             .catch((err: any) => {
                 console.warn("Failed to load font", err);
-                return Promise.resolve(false);
+                return false;
             });
     }
-};
+
+    // ---- urls ----
+
+    /** Full url (with origin), so PixiJS doesn't prefix it with the resources basePath. */
+    public generAbsoluteUrl(url: string): string {
+        if (this.isAbsoluteUrl(url)) return url;
+        while (url.charAt(0) === "." || url.charAt(0) === "/") {
+            url = url.substring(1);
+        }
+        return new URL(this.dir + url, document.baseURI).href;
+    }
+
+    public isAbsoluteUrl(url: string): boolean {
+        return url.includes("http://") || url.includes("https://");
+    }
+
+    private matchPathToDir(): void {
+        let path = window.location.origin + window.location.pathname;
+        const match = path.match(/^(.*)\/([^.]+(\.([^\/?#]+))+)(\?[^#]*)?(#.*)?$/);
+        if (match !== null) path = match[1];
+        if (path.charAt(path.length - 1) !== "/") path += "/";
+        this.dir = path;
+        this.configFileUrl = this.dir + CONFIG_FILE_URL;
+    }
+}
 
 export const loader = new Loader(flags.get("need_match_local_url"));

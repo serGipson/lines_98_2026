@@ -1,137 +1,134 @@
-import {Howl, Howler} from 'howler';
-import { Empty, Point3D } from '../../interfaces';
-import antiMuteIOS from './antiMuteIOS';
-import { storage } from '../../logic/storages/storage';
-import { SOUND_VOLUME_STORAGE_KEY } from '../../logic/storages/storageItems';
-import adapter from '../../../adapter';
-import { AUDIO_OFF_EVENT, AUDIO_ON_EVENT, PAUSE_EVENT, RESUME_EVENT } from '../../../adapterConstants';
+import { sound as pixiSound, type IMediaInstance } from "@pixi/sound";
+import { Ticker } from "pixi.js";
+import { Empty } from "../../interfaces";
+import antiMuteIOS from "./antiMuteIOS";
+import { storage } from "../../logic/storages/storage";
+import { SOUND_VOLUME_STORAGE_KEY } from "../../logic/storages/storageItems";
+import adapter from "../../../adapter";
+import { AUDIO_OFF_EVENT, AUDIO_ON_EVENT, PAUSE_EVENT, RESUME_EVENT } from "../../../adapterConstants";
+import type { SoundName } from "../../generated/resources";
 
-const update: any = () => {
-        const shouldMute = muted || !adapter.isSoundEnabled();
-        Howler.mute(shouldMute);
-    };
+const update = (): void => {
+    const shouldMute = muted || !adapter.isSoundEnabled();
+    if (shouldMute) pixiSound.muteAll();
+    else pixiSound.unmuteAll();
+};
 
 let muted: boolean = false;
 
-adapter.init()
-    .then(() => {
-        [PAUSE_EVENT, RESUME_EVENT, AUDIO_OFF_EVENT, AUDIO_ON_EVENT].forEach((event: string) => {
-            adapter.on(event, update);
-        });
+adapter.init().then(() => {
+    [PAUSE_EVENT, RESUME_EVENT, AUDIO_OFF_EVENT, AUDIO_ON_EVENT].forEach((event: string) => {
+        adapter.on(event, update);
     });
+});
 
 export function muteAllSounds(): void {
     muted = true;
     update();
-};
+}
 
 export function unmuteAllSounds(): void {
     muted = false;
     update();
-};
+}
 
 antiMuteIOS("./sounds/silence.mp3");
 
 export interface SoundUnitData {
-    key: string,
-    volume?: number,
-    loop?: boolean,
-    p3d?: Point3D
-};
+    /** Sound name from origins (registered in @pixi/sound when its bundle is loaded). */
+    key: SoundName;
+    volume?: number;
+    loop?: boolean;
+}
 
+/**
+ * A group of sounds with a common volume (sounds / music each have their own setting).
+ * Sounds come from the loaded AssetPack bundles; play() returns an id for stop/volume calls.
+ */
 export class Sound {
-    private pool: any = {};
-    private commonVolume: number = 0;//0-1
+    private commonVolume: number = 0; // 0-1
     private maxVolume: number = 1;
+    private lastId: number = 0;
+    private instances: Map<number, { key: string; instance: IMediaInstance; volume: number }> = new Map();
 
-    constructor(readonly storageKey: string) {
-        //this.updateVolume();
-    }
+    constructor(readonly storageKey: string) {}
 
     public updateVolume(): void {
         this.setCommonVolume(storage.get(this.storageKey) * this.maxVolume);
     }
 
-    public get(name: string = ""): any {
-        return this.pool[name];
-    }
-
-    public add(name: string = "", url: string = ""): Promise<any> {
-        if(!name)return Promise.resolve(undefined);
-
-        return new Promise((resolve: any) => {
-            const sound: any = new Howl({
-                src: [url],
-                onload: () => {
-                    resolve(sound);
-                },
-                onerror: (e) => {
-                    console.error(e);
-                    resolve(undefined);
-                }
-            });
-
-            this.pool[name] = sound;
-        });
-    }
-
     public setCommonVolume(v: number = 1): void {
         this.commonVolume = v;
+        this.instances.forEach((data) => {
+            data.instance.volume = data.volume * v;
+        });
     }
 
     public getCommonVolume(): number {
         return this.commonVolume;
     }
 
-    public volumeTo(key: string, id: number, v: number, t: number): void {
-        const sound: any = this.get(key);
-        if(!sound)return;
-        const commonVolume: number = this.getCommonVolume();
-        if(commonVolume === 0) {
-            sound.volume(0, id);
-            return;
-        }
-        
-        sound.fade(sound.volume(id), v * commonVolume, t, id);
-    }
-
-    public volume(key: string, v: number, id?: number): void {
-        this.callFunc(key, "volume", v * this.getCommonVolume(), id);
-    }
-
-    public stop(key: string, id?: number): void {
-        this.callFunc(key, "stop", id);
-    }
-
-    public pause(key: string, id?: number): void {
-        this.callFunc(key, "pause", id);
-    }
-
-    public rate(key: string, rate: number, id?: number): void {
-        this.callFunc(key, "rate", rate, id);
-    }
-
-    public seek(key: string, time: number, id?: number): void {
-        this.callFunc(key, "seek", time, id);
-    }
-
-    private callFunc(key: string, func: string, ...args: Array<any>): void {
-        const sound: any = this.get(key);
-        if(!sound)return;
-        sound[func](...args);
+    public isLoaded(key: SoundName): boolean {
+        return pixiSound.exists(key);
     }
 
     public play(data?: SoundUnitData | Empty): number {
-        if(!data)return -1;
-        const sound: any = this.get(data.key);
-        if(!sound)return -1;
-        const volume: number = (data.volume !== undefined ? data.volume : 1) * this.getCommonVolume(),
-            _3d: Point3D | Empty = data.p3d;
-        sound.loop(data.loop || false);
-        sound.volume(volume * this.getCommonVolume());
-        if(_3d)sound.pos(_3d.x, _3d.y, _3d.z);
-        return sound.play();
+        if (!data) return -1;
+        if (!this.isLoaded(data.key)) {
+            console.warn(`Sound not loaded: ${data.key}`);
+            return -1;
+        }
+        const volume = data.volume !== undefined ? data.volume : 1;
+        const result = pixiSound.play(data.key, { volume: volume * this.getCommonVolume(), loop: data.loop || false });
+        // A loaded sound returns the instance right away; a promise means it's still decoding.
+        if (result instanceof Promise) return -1;
+
+        const id = ++this.lastId;
+        this.instances.set(id, { key: data.key, instance: result, volume });
+        const forget = () => this.instances.delete(id);
+        result.on("end", forget);
+        result.on("stop", forget);
+        return id;
     }
-};
+
+    public stop(key: string, id?: number): void {
+        if (id !== undefined) {
+            this.instances.get(id)?.instance.stop();
+            return;
+        }
+        this.instances.forEach((data) => {
+            if (data.key === key) data.instance.stop();
+        });
+    }
+
+    public volume(key: string, v: number, id?: number): void {
+        this.instances.forEach((data, instanceId) => {
+            if (data.key !== key || (id !== undefined && id !== instanceId)) return;
+            data.volume = v;
+            data.instance.volume = v * this.getCommonVolume();
+        });
+    }
+
+    /** Fades an instance to `v` (0-1, relative to the common volume) over `t` ms. */
+    public volumeTo(key: string, id: number, v: number, t: number): void {
+        const data = this.instances.get(id);
+        if (!data || data.key !== key) return;
+        const from = data.instance.volume;
+        const to = v * this.getCommonVolume();
+        data.volume = v;
+        if (t <= 0 || to === 0 && this.getCommonVolume() === 0) {
+            data.instance.volume = to;
+            return;
+        }
+        let elapsed = 0;
+        const step = (ticker: Ticker) => {
+            elapsed += ticker.deltaMS;
+            const k = Math.min(1, elapsed / t);
+            data.instance.volume = from + (to - from) * k;
+            if (k >= 1 || !this.instances.has(id)) Ticker.shared.remove(step);
+        };
+        Ticker.shared.add(step);
+    }
+}
 
 export const sound = new Sound(SOUND_VOLUME_STORAGE_KEY);

@@ -111,7 +111,7 @@ export default class CurrencyCounter extends UiContainer {
         if(!data) {
             this.sprite.texture = Texture.EMPTY;
         } else {
-            this.sprite.texture = loader.getTexture(data.texture, data.frame);
+            this.sprite.texture = loader.findTexture(data.texture, data.frame);
         }
 
         this.resize();

@@ -50,13 +50,13 @@ export class Button extends EmptyButton {
     }
 
     public setTexture(texture: string, frame: string): void {
-        this.back.texture = loader.getTexture(texture, frame);
+        this.back.texture = loader.findTexture(texture, frame);
         this.resize();
     }
 
     public setIcon(data: ImageData): void {
         this.iconData = data;
-        this.icon.texture = loader.getTexture(data.texture, data.frame);
+        this.icon.texture = loader.findTexture(data.texture, data.frame);
         this.resizeContext();
     }
 

@@ -323,7 +323,7 @@ export class Particles extends UiContainer {
         switch(data.type) {
             case PART_TYPE_IMAGE:
                 part = pixiBuilder.get(PIXI_SPRITE);
-                part.texture = loader.getTexture(data.texture || "", data.frame) || Texture.EMPTY;
+                part.texture = loader.findTexture(data.texture || "", data.frame) || Texture.EMPTY;
                 const anchor: Point = data.anchor || {x: 0.5, y: 0.5};
                 part.anchor.set(anchor.x === undefined ? 0.5 : anchor.x, anchor.y === undefined ? 0.5 : anchor.y);
                 scale = Math.min(D / part.width, D2 / part.height);

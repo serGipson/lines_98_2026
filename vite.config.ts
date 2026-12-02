@@ -7,19 +7,23 @@ import { defineConfig, type Plugin } from "vite";
 import legacy from "@vitejs/plugin-legacy";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 import { GAME_TITLE, PLATFORM_HTML } from "./build.config.ts";
+import { assetpackPlugin } from "./scripts/assetpack/vitePlugin.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(ROOT, "src");
 
 const LANGUAGES = ["en", "ru"];
-const LOCALE_IMAGES = ["assets/images/logo_${locale}.png"];
+// AssetPack adds a hash and format to the name (logo_en-3ogHWA.png / .webp), so these are name prefixes.
+const LOCALE_IMAGES = ["res/logo/logo_${locale}-"];
 const LOCALE_JSON = ["assets/json/localizations/${locale}/"];
 
-// Static folders served in dev and copied to dist as-is: [from (in src), to (in dist)].
+// Static folders served in dev and copied to dist as-is: [from (relative to src), to (in dist)].
 const STATIC_DIRS: [string, string][] = [
-    ["assets/images", "images"],
+    // Files with fixed urls (index.html icon, css background, iOS silence hack): ./images, ./sounds.
+    ["../origins/static", "."],
+    // Game resources built by AssetPack (see scripts/assetpack). In dev Vite serves src/res directly.
+    ["res", "res"],
     ["extra", "extra"],
-    ["assets/sounds", "sounds"],
     ["assets/spines", "spines"],
     ["assets/fonts", "fonts"],
     ["assets/json", "json"],
@@ -183,12 +187,15 @@ export default defineConfig(({ command, mode }) => {
             environment: "node",
         },
         plugins: [
+            // First: builds src/res before the static copy picks it up.
+            assetpackPlugin(),
             platformHtml(platform, buildInfo),
             viteStaticCopy({
                 targets: STATIC_DIRS.map(([from, to]) => ({
                     src: `${from}/**/*`,
                     dest: to,
-                    rename: { stripBase: from.split("/").length },
+                    // Matched paths come without leading "../", so those segments don't count.
+                    rename: { stripBase: from.split("/").filter((part) => part !== "..").length },
                     transform: excluded.length
                         ? {
                               encoding: "buffer" as const,

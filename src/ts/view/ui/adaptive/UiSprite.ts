@@ -68,7 +68,7 @@ export default class UiSprite extends Sprite {
     }
 
     public setTexture(textureName: string, frameName?: string): void {
-        this.texture = loader.getTexture(textureName, frameName);
+        this.texture = loader.findTexture(textureName, frameName);
         this.resize();
     }
 

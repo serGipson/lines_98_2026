@@ -282,7 +282,7 @@ export class PixiBuilder extends ObjectsCache {
         if(data.anchor !== undefined)el.anchor.set(data.anchor.x || 0, data.anchor.y || 0);
         if(data.rotation !== undefined)el.rotation = data.rotation || 0;
         if(data.alpha !== undefined)el.alpha = data.alpha;
-        if(data.type === PIXI_SPRITE && data.texture)el.texture = loader.getTexture(data.texture, data.frame);
+        if(data.type === PIXI_SPRITE && data.texture)el.texture = loader.findTexture(data.texture, data.frame);
 
         if(data.operations)data.operations.forEach((op: IOperation) => {
             try {

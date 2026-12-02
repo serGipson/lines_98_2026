@@ -14,7 +14,7 @@
     "author": "Serhii Khrystenko",
     "type": "module",
     "scripts": {
-        "spritesheet": "node spritesheet/index.js",
+        "assets": "node scripts/assetpack/run.js",
         "dev": "vite",
         "build": "node scripts/build.js",
         "preview": "vite preview",
@@ -23,14 +23,15 @@
         "test:watch": "vitest"
     },
     "dependencies": {
+        "@pixi/sound": "^6.0.3",
         "@pixi/ui": "^2.4.1",
         "fontfaceobserver": "^2.3.0",
         "gameanalytics": "^4.4.7",
-        "howler": "^2.2.4",
         "matter-js": "^0.20.0",
         "pixi.js": "^8.23.0"
     },
     "devDependencies": {
+        "@assetpack/core": "^1.7.0",
         "@vitejs/plugin-legacy": "^8.2.4",
         "happy-dom": "^21.0.4",
         "spritesmith": "^3.5.1",
