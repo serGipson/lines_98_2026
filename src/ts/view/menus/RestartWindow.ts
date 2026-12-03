@@ -111,7 +111,7 @@ export class RestartWindow extends Menu {
             padding: number = stage.getMainPadding();
 
         // Content sizes may have changed (e.g. the button texture arrived), so lay it out again.
-        this.panel.layout();
+        this.panel.arrange();
         this.animWrap.position.set(fullWidth * .5, fullHeight * .5);
         this.panel.scale.set(Math.min(
             (fullWidth - padding * 2) / this.panel.getPanelWidth(),

@@ -45,7 +45,7 @@ class AchivesItem extends UiContainer {
 
     constructor() {
         super();
-        this.layout();
+        this.arrange();
         this.addChild(this.back, this.icon, this.prize, this.description, this.title, this.progressBar, this.collectButton);
         this.redraw();
     }
@@ -56,7 +56,7 @@ class AchivesItem extends UiContainer {
         });
     }
 
-    private layout(): void {
+    private arrange(): void {
         const icon: UiSprite = this.icon,
             title: UiText = this.title,
             description: UiFloatedText = this.description,

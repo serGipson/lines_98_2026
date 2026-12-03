@@ -86,7 +86,7 @@ class NotificationMessage extends UiContainer {
         this.id = data.id || "";
         this.text.set(data.title, data.text);
         this.setImage(data.image);
-        this.layout();
+        this.arrange();
     }
 
     public remove(): void {
@@ -117,10 +117,10 @@ class NotificationMessage extends UiContainer {
 
     public resize(): void {
         this.redrawBack();
-        this.layout();
+        this.arrange();
     }
 
-    public layout(): void {
+    public arrange(): void {
         const fullWidth: number = this.getWidth(),
             fullHeight: number = this.getHeight(),
             minHeight: number = NOTIFICATION_MESSAGE_MINIMUM_HEIGHT,
@@ -188,12 +188,12 @@ class NotificationText extends UiContainer {
 
     public center(): void {
         this.__centered = true;
-        this.layout();
+        this.arrange();
     }
 
     public left(): void {
         this.__centered = false;
-        this.layout();
+        this.arrange();
     }
 
     public isCentered(): boolean {
@@ -203,10 +203,10 @@ class NotificationText extends UiContainer {
     public set(title: string, description: string = ""): void {
         this.title.setText(title);
         this.description.setText(description);
-        this.layout();
+        this.arrange();
     }
 
-    public layout(): void {
+    public arrange(): void {
         if(!this.title)return;
 
         const fullWidth: number = this.getWidth(),
@@ -241,7 +241,7 @@ class NotificationText extends UiContainer {
     }
 
     public resize(): void {
-        this.layout();
+        this.arrange();
     }
 };
 

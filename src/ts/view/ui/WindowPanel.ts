@@ -55,7 +55,7 @@ export interface WindowPanelOptions {
  * and a centered column for the content. Built on @pixi/ui (FancyButton, List).
  *
  * The panel is centered on its own origin, so the owner only positions and scales it.
- * Call layout() after the content changes size (e.g. when a texture arrives).
+ * Call arrange() after the content changes size (e.g. when a texture arrives).
  */
 export class WindowPanel extends Container {
     readonly content: Column;
@@ -76,7 +76,7 @@ export class WindowPanel extends Container {
         this.initTitle();
         if(options.onClose)this.initCloseButton(options.onClose);
 
-        this.layout();
+        this.arrange();
     }
 
     public getPanelWidth(): number {
@@ -90,11 +90,11 @@ export class WindowPanel extends Container {
     /** Adds items to the content column (top to bottom). */
     public addContent(...items: Container[]): void {
         this.content.addChild(...items);
-        this.layout();
+        this.arrange();
     }
 
     /** Re-arranges the content column and keeps the panel centered on its origin. */
-    public layout(): void {
+    public arrange(): void {
         const width: number = this.getPanelWidth(),
             height: number = this.getPanelHeight(),
             { skin, contentAlign = "top", contentPadding = 0 } = this.options;

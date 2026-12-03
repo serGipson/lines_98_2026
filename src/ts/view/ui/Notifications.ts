@@ -61,13 +61,13 @@ export class Notifications extends UiContainer {
     private addMessage(message: NotificationMessage): void {
         this.addChild(message);
         this.messages.push(message);
-        this.layout();
+        this.arrange();
     }
 
     private removeMessage(message: NotificationMessage): void {
         message.removeFromParent();
         removeFromArray(message, this.messages);
-        this.layout();
+        this.arrange();
     }
 
     public clear(): void {
@@ -93,7 +93,7 @@ export class Notifications extends UiContainer {
         this.scale.set(scale);
     }
 
-    public layout(): void {
+    public arrange(): void {
         let y: number = 0;
 
         this.messages.slice().reverse().forEach((message) => {

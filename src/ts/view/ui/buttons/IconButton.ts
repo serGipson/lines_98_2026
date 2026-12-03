@@ -38,14 +38,14 @@ export class IconButton extends EmptyButton {
         this.iconData = data;
         this.icon.setTexture(data.texture, data.frame);
         this.icon.rotation = data.rotation || 0;
-        this.layout();
+        this.arrange();
     }
 
     public resize(): void {
-        this.layout();
+        this.arrange();
     }
 
-    private layout(): void {
+    private arrange(): void {
         const fullWidth: number = this.getWidth(),
             fullHeight: number = this.getHeight();
         this.back?.setSize(fullWidth, fullHeight);

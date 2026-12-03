@@ -1,44 +1,27 @@
-import { PI } from "../../constants";
 import { pixiBuilder } from "../pixiBuilder";
 import UiContainer from "../ui/adaptive/UiContainer";
-import UiGraphics from "../ui/adaptive/UiGraphics";
 import { IconButton } from "../ui/buttons/IconButton";
+import { buildUi, UiTree } from "../ui/layout/buildUi";
+import type { UiNodeData } from "../ui/layout/uiData";
+import infoPanelUi from "../layouts/infoPanel.json";
 import { Ball } from "./Ball";
 import { InfoPanelInitData } from "./interfaces";
 import { BALL_BUILDER_KEY } from "./VisualField";
 
+/** Panel above the field: cancel button, the next balls, step back button (see layouts/infoPanel.json). */
 export class InfoPanel extends UiContainer {
-    private back: UiGraphics = new UiGraphics(0, 1);
     private ballsInfo: BallsInfo = new BallsInfo();
-    //score
+    private ui: UiTree | null = null;
 
-    private backStepButton: IconButton;
-    private cancelButton: IconButton;
-
-    constructor() {
-        super();
-        this.addChild(this.back, this.ballsInfo);
-    }
-
+    /** Builds the panel; needs the renderer to be ready (layout loads Yoga during its init). */
     public init(data: InfoPanelInitData): void {
-        this.backStepButton = new IconButton();
-        this.backStepButton.setIcon({
-            texture: "ui",
-            frame: "arrow"
+        this.ui = buildUi(infoPanelUi as UiNodeData, {
+            nextBalls: () => this.ballsInfo
         });
-        this.backStepButton.setCallback(data.backStepCallback);
-
-        this.cancelButton = new IconButton();
-        this.cancelButton.setIcon({
-            texture: "ui",
-            frame: "plus",
-            rotation: PI * .25
-        });
-        this.cancelButton.setCallback(data.cancelCallback);
-
-        this.addChild(this.backStepButton, this.cancelButton);
-
-        this.resizeButtons();
+        this.ui.get<IconButton>("cancelButton").setCallback(data.cancelCallback);
+        this.ui.get<IconButton>("backStepButton").setCallback(data.backStepCallback);
+        this.addChild(this.ui.root);
+        this.resize();
     }
 
     public setNextBallsTypes(types: Array<number>): void {
@@ -46,34 +29,7 @@ export class InfoPanel extends UiContainer {
     }
 
     public resize(): void {
-        this.redrawBack();
-        this.redrawBallsInfo();
-        this.resizeButtons();
-    }
-
-    private redrawBack(): void {
-        if(!this.back)return;
-        this.back.setSize(this.getWidth(), this.getHeight());
-    }
-
-    private redrawBallsInfo(): void {
-        if(!this.ballsInfo)return;
-        this.ballsInfo.setSize(this.getWidth() * .5, this.getHeight() * .9);
-        this.ballsInfo.position.set(this.getWidth() * .5, this.getHeight() * .5);
-    }
-
-    private resizeButtons(): void {
-        if(!this.backStepButton || !this.cancelButton)return;
-
-        const fullWidth: number = this.getWidth(),
-            fullHeight: number = this.getHeight(),
-            buttonSize: number = Math.min(fullWidth * .15, fullHeight * .8);
-
-        this.backStepButton.setSize(buttonSize, buttonSize);
-        this.cancelButton.setSize(buttonSize, buttonSize);
-
-        this.cancelButton.position.set(fullWidth * .1, fullHeight * .5);
-        this.backStepButton.position.set(fullWidth * .9, fullHeight * .5);
+        this.ui?.setSize(this.getWidth(), this.getHeight());
     }
 };
 

@@ -76,7 +76,7 @@ export class LeaderboardItem extends UiContainer {
 
     public resize(): void {
         this.redraw();
-        this.layout();
+        this.arrange();
     }
 
     public redraw(): void {
@@ -137,7 +137,7 @@ export class LeaderboardItem extends UiContainer {
         }
     }
 
-    public layout(): void {
+    public arrange(): void {
         if(!this.textName)return;
 
         const h: number = this.getHeight(),
