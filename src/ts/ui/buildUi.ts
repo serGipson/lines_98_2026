@@ -3,9 +3,7 @@ import type { LayoutStyles } from "@pixi/layout";
 import { LayoutContainer } from "@pixi/layout/components";
 import { Size } from "../interfaces";
 import {
-    bindToLayout,
     getUiComponent,
-    isAdaptiveView,
     toUiComponent,
     UiComponent,
     UiComponentFactory
@@ -153,7 +151,6 @@ export class UiTree {
         if(!component)throw new Error(`UI: unknown component type "${data.type}" (${path})`);
 
         const view: Container = component.create(data.props ?? {});
-        if(isAdaptiveView(view))bindToLayout(view);
         view.layout = data.layout ?? {};
 
         this.dataByView.set(view, data);

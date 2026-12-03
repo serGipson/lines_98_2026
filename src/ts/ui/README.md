@@ -9,14 +9,14 @@ import panelUi from "../layouts/myPanel.json";
 
 const ui = buildUi(panelUi as UiNodeData, {
     name: "myPanel", // the file name in src/ts/view/layouts
-    // Views used only by this panel (any UiContainer works).
-    components: { nextBalls: () => this.ballsInfo }
+    // Views used only by this panel; sizeFromLayout() hands a view its box (resizeTo).
+    components: { nextBalls: () => sizeFromLayout(this.ballsInfo) }
 });
 ui.get<UiButton>("settingsButton").setCallback(() => screens.open(SettingsScreen));
 this.addChild(ui.root);
 
-// In the owner's resize(): the size the percentages are counted from.
-ui.setSize(this.getWidth(), this.getHeight());
+// In the owner's resizeTo(width, height): the size the percentages are counted from.
+ui.setSize(width, height);
 ```
 
 Example: `src/ts/view/layouts/infoPanel.json` (used by `field/InfoPanel.ts`).
@@ -148,6 +148,7 @@ pauseOverlay.show();
 ## Rules
 
 - Build trees after `stage.init()`: layout loads Yoga during the renderer init.
-- Views of the old adaptive system (`UiContainer`) get their box through
-  `setSize()` and are placed by their anchor; don't set their `position` yourself.
+- A view that draws its own content for a given size (the field, the next balls) has
+  `resizeTo(width, height)`; wrap it in `sizeFromLayout()` in its component factory and
+  draw from (0, 0). Don't use PixiJS `setSize()` for that: it scales the container.
 - `layout` is a property of every PixiJS `Container` now: don't name methods `layout()`.

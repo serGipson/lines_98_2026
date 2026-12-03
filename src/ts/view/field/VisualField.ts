@@ -1,9 +1,7 @@
 import { Container } from "pixi.js";
 import { Point } from "../../interfaces";
-import UiContainer from "../adaptive/UiContainer";
 import { Tile } from "./Tile";
-import { Ball } from "./Ball";
-import { pixiBuilder } from "../pixiBuilder";
+import { Ball, ballPool } from "./Ball";
 import { EMPTY_CELL, FIELD_SIZE } from "../../logic/field/constants";
 import { TILE_SIZE } from "./constants";
 import { findPointsByCondition } from "../../logic/field/logicFunctions";
@@ -12,24 +10,8 @@ import { AnimCollectData } from "./interfaces";
 import { animMoveItemByTilesPoints, sideByPoints, tilePointToPosition } from "./visualFunctions";
 import { matchDistance } from "../../helpingFunctiouns";
 
-export const TILE_BUILDER_KEY = "tile";
-export const BALL_BUILDER_KEY = "ball";
-
-pixiBuilder.initClass(TILE_BUILDER_KEY, {
-    cl: Tile,
-    generator: () => {
-        return new Tile();
-    }
-});
-
-pixiBuilder.initClass(BALL_BUILDER_KEY, {
-    cl: Ball,
-    generator: () => {
-        return new Ball();
-    }
-});
-
-export class VisualField extends UiContainer {
+/** The grid of tiles and the balls on it, scaled to fit the box it is given (resizeTo). */
+export class VisualField extends Container {
     private tiles: Tile[][] = [];
 
     private wrap: Container = new Container();
@@ -200,11 +182,10 @@ export class VisualField extends UiContainer {
             }
             this.tiles.push(row);
         }
-        this.resize();
     }
 
     private createTile(): Tile {
-        const tile: Tile = pixiBuilder.get(TILE_BUILDER_KEY);
+        const tile: Tile = new Tile();
         this.tilesContainer.addChild(tile);
         return tile;
     }
@@ -257,7 +238,7 @@ export class VisualField extends UiContainer {
     }
 
     private createBall(tile: Tile, type: number): Ball {
-        const ball: Ball = pixiBuilder.get(BALL_BUILDER_KEY),
+        const ball: Ball = ballPool.get(),
             position: Point = tilePointToPosition(this.getPointByTile(tile));
         tile.setBall(ball);
         ball.position.set(position.x, position.y);
@@ -280,14 +261,12 @@ export class VisualField extends UiContainer {
     }
 
     private putBallInStorage(ball: Ball): void {
-        ball.parent?.removeChild(ball);
-        pixiBuilder.put(ball);
+        ballPool.put(ball);
     }
 
-    public resize(): void {
-        const fullWidth: number = this.getWidth(),
-            fullHeight: number = this.getHeight(),
-            row: number = this.getRowCount(),
+    /** Scales the grid to fit the box and centers it there. */
+    public resizeTo(fullWidth: number, fullHeight: number): void {
+        const row: number = this.getRowCount(),
             col: number = this.getColumnCount(),
             width: number = row * TILE_SIZE,
             height: number = col * TILE_SIZE,

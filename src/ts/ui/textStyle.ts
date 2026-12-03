@@ -1,6 +1,6 @@
 /**
  * Text styles written in the PixiJS 7 format, turned into PixiJS 8 options
- * (layout "label" styles, particle texts, pixiBuilder configs).
+ * (layout "label" styles).
  *
  * The game's styles still use two v7 conventions that PixiJS 8 does not understand:
  * - `stroke` (color) + `strokeThickness` (width) as separate keys; v8 wants `stroke: { color, width }`.

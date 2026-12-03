@@ -1,4 +1,4 @@
-import UiContainer from "./adaptive/UiContainer";
+import { Container } from "pixi.js";
 import { stage, UPDATE_EVENT } from "./stage";
 import { events } from "../logic/events";
 import { screens } from "../ui/screens";
@@ -13,7 +13,8 @@ import { loaderOverlay } from "./overlays/LoaderOverlay";
 import { notifications } from "./notifications";
 import { pauseOverlay } from "./pause";
 
-export class Combinator extends UiContainer {
+/** Everything on the stage, in drawing order; sizes the layers to the screen. */
+export class Combinator extends Container {
     public init(): void {
         this.addChild(
             background.view,
@@ -33,14 +34,12 @@ export class Combinator extends UiContainer {
         UiButton.onAnyPress = () => sound.play({ key: "click", volume: .7 });
     }
 
-    public resize(): void {
-        const fullWidth: number = this.getWidth(),
-            fullHeight: number = this.getHeight(),
-            // The game screen keeps the same space free (layouts/gameScreen.json).
-            topPanelHeight: number = Math.min(fullHeight * .095, fullWidth * .17),
+    /** Called by the stage with the screen size. */
+    public resizeTo(fullWidth: number, fullHeight: number): void {
+        // The game screen keeps the same space free (layouts/gameScreen.json).
+        const topPanelHeight: number = Math.min(fullHeight * .095, fullWidth * .17),
             bottomPanelHeight: number = topPanelHeight * 1.16;
 
-        particles.setSize(fullWidth, fullHeight);
         [
             screens,
             preloader,

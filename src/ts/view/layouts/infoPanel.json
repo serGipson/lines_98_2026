@@ -23,13 +23,13 @@
                     "id": "settingsButton",
                     "type": "iconButton",
                     "props": { "icon": "ui/setting_icon" },
-                    "layout": { "width": "47%", "height": "100%" }
+                    "layout": { "height": "100%", "aspectRatio": 1 }
                 },
                 {
                     "id": "cancelButton",
                     "type": "iconButton",
                     "props": { "icon": "ui/plus", "iconRotation": 45 },
-                    "layout": { "width": "47%", "height": "100%" }
+                    "layout": { "height": "100%", "aspectRatio": 1 }
                 }
             ]
         },
@@ -53,7 +53,7 @@
                     "id": "backStepButton",
                     "type": "iconButton",
                     "props": { "icon": "ui/arrow" },
-                    "layout": { "width": "47%", "height": "100%" }
+                    "layout": { "height": "100%", "aspectRatio": 1 }
                 }
             ]
         }

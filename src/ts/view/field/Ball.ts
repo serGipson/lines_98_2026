@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js";
 import { BLUE_ITEM, BROWN_ITEM, GRAY_ITEM, GREEN_ITEM, ORANGE_ITEM, PINK_ITEM, PURPLE_ITEM, RED_ITEM, YELLOW_ITEM } from "../../logic/field/constants";
 import { BALL_RISED_SCALE, BALL_SIZE, BALL_UNRISED_SCALE } from "./constants";
-import UiContainer from "../adaptive/UiContainer";
+import { Pool } from "../pool";
 import { animBorn, animCollectParts, animRiseFlash, animRipple, animRise, animShake, animWrong, animSqueeze } from "./visualFunctions";
 import { tweens, wait as waitGameTime } from "../../ui/tween";
 import { RIGHT, SECOND } from "../../constants";
@@ -20,7 +20,7 @@ const BALL_COLORS: any = {
     [GRAY_ITEM]: 0x808080
 };
 
-export class Ball extends UiContainer {
+export class Ball extends Container {
     private type: number = RED_ITEM;
     private rised: boolean = false;
 
@@ -29,6 +29,7 @@ export class Ball extends UiContainer {
     private flash: Graphics = new Graphics();
 
     private changeId: number = 0;
+    private diameter: number = BALL_SIZE;
 
     constructor() {
         super();
@@ -46,19 +47,24 @@ export class Ball extends UiContainer {
         return this.type;
     }
 
+    /** Size of the ball when it is fully risen (the field's balls are BALL_SIZE). */
+    public setDiameter(diameter: number): void {
+        this.diameter = diameter;
+        this.redrawGraphics();
+    }
+
     private updateTexture(): void {
-        //
         this.redrawGraphics();
     }
 
     private redrawGraphics(): void {
         if(!this.graphics)return;
         this.graphics.clear();
-        this.graphics.circle(0, 0, .5 * this.getWidth()).fill({ color: BALL_COLORS[this.type], alpha: 1 });
+        this.graphics.circle(0, 0, .5 * this.diameter).fill({ color: BALL_COLORS[this.type], alpha: 1 });
 
         if(!this.flash)return;
         this.flash.clear();
-        this.flash.circle(0, 0, .5 * this.getWidth()).fill({ color: 0xffffff, alpha: 1 });
+        this.flash.circle(0, 0, .5 * this.diameter).fill({ color: 0xffffff, alpha: 1 });
     }
 
     public animSqueeze(): Promise<boolean> {
@@ -108,10 +114,12 @@ export class Ball extends UiContainer {
     }
 
     public clean(): void {
-        this.setSize(BALL_SIZE);
+        this.setDiameter(BALL_SIZE);
         this.stopAllAnimations();
         this.unrise();
         this.setType(RED_ITEM);
+        this.wrap.scale.set(1);
+        this.wrap.position.set(0);
         this.flash.visible = false;
         this.change();
     }
@@ -128,8 +136,10 @@ export class Ball extends UiContainer {
     public getChangeId(): number {
         return this.changeId;
     }
-
-    public resize(): void {
-        this.updateTexture();
-    }
 };
+
+/** Balls of the field and of the next balls panel; a ball put back is taken off the stage and reset. */
+export const ballPool: Pool<Ball> = new Pool(() => new Ball(), (ball: Ball) => {
+    ball.removeFromParent();
+    ball.clean();
+});

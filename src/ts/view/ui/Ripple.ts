@@ -1,119 +1,40 @@
-import { Graphics } from "pixi.js";
-import UiContainer from "../adaptive/UiContainer";
-import { Empty, PromiseCallback } from "../../interfaces";
-import { easeOutQuad, tween, tweens } from "../../ui/tween";
+import { Container, Graphics } from "pixi.js";
 import { SECOND } from "../../constants";
-import { pixiBuilder } from "../pixiBuilder";
+import { easeOutQuad, tween } from "../../ui/tween";
 
 export interface RippleData {
     color?: number;
+    /** Radius the ring grows to. */
     radius?: number;
     startRadius?: number;
     time?: number;
+    /** Line width at the start, of the radius; it thins to 0 at the end. */
     maxWidthFactor?: number;
 }
 
-class Ripple extends UiContainer {
-    private graphics: Graphics = new Graphics();
-    private promiseCallback: PromiseCallback | Empty;
-
-    private color: number = 0xffffff;
-    private time: number = .5 * SECOND;
-    private startRadius: number = 0;
-    private maxWidthFactor: number = .4;
-
-    private animationObject: { v: number } = {
-        v: 0
-    };
+/** A ring that grows from the center and fades into a thin line. */
+export class Ripple extends Container {
+    private readonly graphics: Graphics = new Graphics();
+    private readonly progress: { value: number } = { value: 0 };
 
     constructor() {
         super();
-        this.init();
-        this.setSize(70);
-    }
-
-    private init(): void {
         this.addChild(this.graphics);
     }
 
-    public setColor(color: number): void {
-        this.color = color;
-    }
-
-    public start({color, radius, time, startRadius, maxWidthFactor}: RippleData): Promise<void> {
-        this.stop();
-
-        if(color)this.setColor(color);
-        if(radius)this.setSize(radius * 2);
-        if(time)this.time = time;
-        if(startRadius)this.startRadius = startRadius;
-        if(maxWidthFactor)this.maxWidthFactor = maxWidthFactor;
-
-        const promise: Promise<void> = this.newPromise();
-        this.anim();
-        return promise;
-    }
-
-    public stop(): void {
-        this.clear();
-        this.promiseCallback?.resolve();
-    }
-
-    public clear(): void {
-        this.setColor(0xffffff);
-        tweens.stop(this.animationObject);
-        this.animationObject.v = 0;
-        this.startRadius = 0;
-        this.maxWidthFactor = .4;
-        this.graphics.clear();
-        this.time = .5 * SECOND;
-        this.setSize(100);
-    }
-
-    private newPromise(): Promise<void> {
-        return new Promise((resolve, reject) => {
-            this.promiseCallback = { resolve, reject };
+    /** Plays once; resolves at the end (or with false when stopped). */
+    public start({ color = 0xffffff, radius = 50, startRadius = 0, time = .5 * SECOND, maxWidthFactor = .4 }: RippleData): Promise<boolean> {
+        this.progress.value = 0;
+        return tween(this.progress, { value: 1 }, {
+            duration: time,
+            ease: easeOutQuad,
+            onUpdate: () => {
+                const factor: number = Math.max(this.progress.value, .001),
+                    current: number = startRadius + (radius - startRadius) * factor;
+                this.graphics.clear();
+                this.graphics.circle(0, 0, current)
+                    .stroke({ width: current * maxWidthFactor * (1 - factor), color, alpha: 1 });
+            }
         });
     }
-
-    private anim(): void {
-        const time: number = this.time;
-        this.animationObject.v = 0;
-        tween(this.animationObject, { v: 1 }, { duration: time, ease: easeOutQuad, onUpdate: () => this.redraw() })
-            .then((finished: boolean) => {
-                if(finished)this.stop();
-            });
-    }
-
-    private redraw(): void {
-        if(!this.graphics)return;
-        const gr: Graphics = this.graphics,
-            r: number = this.getRadius();
-        gr.clear();
-        gr.circle(0, 0, r)
-            .fill({ color: 0, alpha: 0 })
-            .stroke({ width: this.getLineWidth(), color: this.color, alpha: 1 });
-    }
-
-    private getRadius(): number {
-        const maxRadius: number = Math.min(this.getWidth(), this.getHeight()) * .5,
-            factor: number = Math.max(this.getFactor(), 0.001);
-        return this.startRadius + (maxRadius - this.startRadius) * factor;
-    }
-
-    private getLineWidth(): number {
-        return this.getRadius() * this.maxWidthFactor * (1 - this.getFactor());
-    }
-
-    private getFactor(): number {
-        return this.animationObject.v;
-    }
-};
-
-const RIPPLE_BUILDER_CLASS_NAME: string = "Ripple";
-pixiBuilder.initClass(RIPPLE_BUILDER_CLASS_NAME, { cl: Ripple });
-
-export {
-    RIPPLE_BUILDER_CLASS_NAME,
-    Ripple
 };

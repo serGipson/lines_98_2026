@@ -146,7 +146,8 @@ export class Tweens {
             }
 
             const progress: number = item.duration > 0 ? Math.min(1, (item.elapsed - item.delay) / item.duration) : 1,
-                eased: number = progress >= 1 ? 1 : item.ease(progress);
+                // The ease decides the end too: a shake ends where it started, not at `to`.
+                eased: number = item.ease(progress);
             Object.keys(item.to).forEach((key) => {
                 target[key] = item.from[key] + (item.to[key] - item.from[key]) * eased;
             });

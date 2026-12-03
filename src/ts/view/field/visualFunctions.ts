@@ -2,8 +2,7 @@ import { BOTTOM, LEFT, PI, RIGHT, SECOND, TOP } from "../../constants";
 import { Container } from "pixi.js";
 import { absAngle, matchAngle } from "../../helpingFunctiouns";
 import { Point } from "../../interfaces";
-import { particles } from "../particles";
-import { WorldTransform } from "../pixiBuilder";
+import { particles, WorldTransform } from "../particles";
 import { Ripple } from "../ui/Ripple";
 import { Ball } from "./Ball";
 import {
@@ -151,16 +150,17 @@ export async function animFlash(item: Container, time: number = SECOND): Promise
     return finished;
 };
 
-export function animRipple(item: any): Promise<void> {
+export async function animRipple(item: Container): Promise<void> {
     const ripple: Ripple = new Ripple(),
-        tr: WorldTransform = particles.getWorldTransform(item);
+        transform: WorldTransform = particles.getWorldTransform(item);
     particles.addChild(ripple);
-    ripple.position.set(tr.x, tr.y);
-    return ripple.start({
-        radius: BALL_SIZE * tr.s * .6,
+    ripple.position.set(transform.x, transform.y);
+    await ripple.start({
+        radius: BALL_SIZE * transform.s * .6,
         maxWidthFactor: 2,
         time: SECOND * .4
     });
+    ripple.destroy({ children: true });
 };
 
 export function animCollectParts(item: any): Promise<void> {

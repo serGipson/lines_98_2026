@@ -1,12 +1,11 @@
-import { Graphics } from "pixi.js";
-import UiContainer from "../adaptive/UiContainer";
+import { Container, Graphics } from "pixi.js";
 import { TILE_SIZE } from "./constants";
 import { Ball } from "./Ball";
 import { animFlash } from "./visualFunctions";
 import { wait as waitGameTime } from "../../ui/tween";
 import { SECOND } from "../../constants";
 
-export class Tile extends UiContainer {
+export class Tile extends Container {
     private back: Graphics = new Graphics();
     private flash: Graphics = new Graphics();
     private selected: boolean = false;
@@ -15,7 +14,6 @@ export class Tile extends UiContainer {
 
     constructor() {
         super();
-        this.setSize(TILE_SIZE);
         this.addChild(this.back, this.flash);
         this.clean();
     }
@@ -30,10 +28,6 @@ export class Tile extends UiContainer {
         if(!this.flash)return;
         this.flash.clear();
         this.flash.rect(0, 0, TILE_SIZE, TILE_SIZE).fill({ color: 0xffffff, alpha: 1 });
-    }
-
-    public resize(): void {
-        this.redrawBack();
     }
 
     public select(): void {

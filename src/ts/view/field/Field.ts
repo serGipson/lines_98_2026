@@ -1,6 +1,6 @@
 import { LogicalField } from "../../logic/field/LogicField";
 import { VisualField } from "./VisualField";
-import UiContainer from "../adaptive/UiContainer";
+import { Container } from "pixi.js";
 import { Point } from "../../interfaces";
 import { getNewPromiseObject } from "../../helpingFunctiouns";
 import { Changes, FieldData } from "../../logic/field/interfaces";
@@ -8,7 +8,7 @@ import { FieldSelection } from "../../input/field/FieldSelection";
 import { FieldInput } from "../../input/field/FieldInput";
 import { TILE_SIZE } from "./constants";
 
-export class Field extends UiContainer {
+export class Field extends Container {
     protected logicalField: LogicalField = new LogicalField();
     protected visualField: VisualField = new VisualField();
     private selection: FieldSelection = this.createSelection();
@@ -118,7 +118,8 @@ export class Field extends UiContainer {
         this.visualField.redraw(this.logicalField.getMatrix());
     }
 
-    public resize(): void {
-        this.visualField.setSize(this.getWidth(), this.getHeight());
+    /** Lays the field out in a box of this size (from its top-left corner). */
+    public resizeTo(width: number, height: number): void {
+        this.visualField.resizeTo(width, height);
     }
 };

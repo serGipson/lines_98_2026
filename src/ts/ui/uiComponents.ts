@@ -4,7 +4,6 @@ import { LayoutContainer } from "@pixi/layout/components";
 import { loader } from "../logic/loader";
 import { localization } from "../logic/localization";
 import { PI } from "../constants";
-import UiContainer from "../view/adaptive/UiContainer";
 import { toTextStyleOptions } from "./textStyle";
 import type { UiNodeData, UiProps } from "./uiData";
 import { UiButton } from "./widgets/UiButton";
@@ -34,46 +33,24 @@ export interface UiComponent {
     defaults?: Pick<UiNodeData, "layout" | "props">;
 }
 
-/** Views of the older adaptive system: they lay out their own content in setSize(). */
-export type AdaptiveView = UiContainer;
-
-const boundViews: WeakSet<Container> = new WeakSet();
-
-/** True for views whose position inside the layout box is set by bindToLayout (an anchor offset). */
-export function isBoundToLayout(view: Container): boolean {
-    return boundViews.has(view);
+/** A view that lays out its own content in the box it is given (the field, the next balls). */
+export interface ResizableView extends Container {
+    resizeTo(width: number, height: number): void;
 }
 
-export function isAdaptiveView(view: Container): view is AdaptiveView {
-    return view instanceof UiContainer;
-}
+const sizedViews: WeakSet<Container> = new WeakSet();
 
 /**
- * Lets an adaptive view (UiContainer) live inside a layout: the box layout
- * computes for it becomes its size (setSize), and its anchor point is placed inside
- * that box, so the view lays out its own content exactly as before.
+ * Gives the view the size of the box layout computes for it, every time it changes.
+ * Layout places a plain container by its top-left corner and never scales it,
+ * so the view draws its content from (0, 0) to (width, height).
  */
-export function bindToLayout<T extends AdaptiveView>(view: T): T {
-    if(boundViews.has(view))return view;
-    boundViews.add(view);
-
-    // The view sizes itself: layout only places it and never scales it (it would scale sprites).
-    view.computeLayoutData = (computed) => ({
-        x: computed.left,
-        y: computed.top,
-        offsetX: 0,
-        offsetY: 0,
-        scaleX: 1,
-        scaleY: 1
-    });
-
+export function sizeFromLayout<T extends ResizableView>(view: T): T {
+    if(sizedViews.has(view))return view;
+    sizedViews.add(view);
     view.on("layout", (layout: Layout) => {
-        const { width, height } = layout.computedLayout;
-        view.setSize(width, height);
-        // Inside a layout, position is an offset from the place layout computed.
-        view.position.set(width * view.anchor.x, height * view.anchor.y);
+        view.resizeTo(layout.computedLayout.width, layout.computedLayout.height);
     });
-
     return view;
 }
 

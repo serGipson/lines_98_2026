@@ -1,10 +1,8 @@
-import { Graphics, Texture } from "pixi.js";
+import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { PI } from "../constants";
-import { PIXI_GRAPHICS, PIXI_SPRITE } from "./pixiBuilder";
 import { cloneObject, getRnd, getRndInteger } from "../helpingFunctiouns";
 import { Point } from "../interfaces";
-import UiContainer from "./adaptive/UiContainer";
-import { pixiBuilder } from "./pixiBuilder";
+import { Pool } from "./pool";
 import { loader } from "../logic/loader";
 import { events } from "../logic/events";
 import { UPDATE_EVENT } from "./stage";
@@ -53,7 +51,35 @@ function fillPart(part: Graphics, data: { color?: any, lineStyle?: any }): void 
     if(data.lineStyle)part.stroke(data.lineStyle);
 }
 
-export class Particles extends UiContainer {
+/** Position and scale of an object on the stage. */
+export interface WorldTransform extends Point {
+    s: number;
+}
+
+type Part = Sprite | Graphics;
+
+/** Back to a fresh particle: off the stage, default transform. */
+function resetPart(part: Part): void {
+    part.removeFromParent();
+    part.position.set(0);
+    part.scale.set(1);
+    part.alpha = 1;
+    part.rotation = 0;
+    part.visible = true;
+    delete (part as any)["G_anim"];
+}
+
+const spritePool: Pool<Sprite> = new Pool(() => new Sprite(), (sprite: Sprite) => {
+    resetPart(sprite);
+    sprite.texture = Texture.EMPTY;
+    sprite.anchor.set(0);
+});
+const graphicsPool: Pool<Graphics> = new Pool(() => new Graphics(), (graphics: Graphics) => {
+    resetPart(graphics);
+    graphics.clear();
+});
+
+export class Particles extends Container {
     private pool: Array<any> = [];
 
     private defAnim: PartsAnimData = {
@@ -165,7 +191,7 @@ export class Particles extends UiContainer {
         }
     }
 
-    public getWorldTransform(obj: any): any {
+    public getWorldTransform(obj: any): WorldTransform {
         if(!obj)return {
             x: 0,
             y: 0,
@@ -205,24 +231,24 @@ export class Particles extends UiContainer {
 
         switch(data.type) {
             case PART_TYPE_IMAGE:
-                part = pixiBuilder.get(PIXI_SPRITE);
+                part = spritePool.get();
                 part.texture = loader.findTexture(data.texture || "", data.frame) || Texture.EMPTY;
                 const anchor: Point = data.anchor || {x: 0.5, y: 0.5};
                 part.anchor.set(anchor.x === undefined ? 0.5 : anchor.x, anchor.y === undefined ? 0.5 : anchor.y);
                 scale = Math.min(D / part.width, D2 / part.height);
                 break;
             case PART_TYPE_RECT:
-                part = pixiBuilder.get(PIXI_GRAPHICS);
+                part = graphicsPool.get();
                 part.rect(-R, -R2, D, D2);
                 fillPart(part, data);
                 break;
             case PART_TYPE_ROUNDED_RECT:
-                part = pixiBuilder.get(PIXI_GRAPHICS);
+                part = graphicsPool.get();
                 part.roundRect(-R, -R2, D, D2, data.round || 0);
                 fillPart(part, data);
                 break;
             case PART_TYPE_TRIANGLE:
-                part = pixiBuilder.get(PIXI_GRAPHICS);
+                part = graphicsPool.get();
                 part.moveTo(0, -R2);
                 part.lineTo(R, R2);
                 part.lineTo(-R, R2);
@@ -230,7 +256,7 @@ export class Particles extends UiContainer {
                 fillPart(part, data);
                 break;
             default:
-                part = pixiBuilder.get(PIXI_GRAPHICS);
+                part = graphicsPool.get();
                 if(Math.abs(R - R2) > Number.EPSILON) {
                     part.ellipse(0, 0, R, R2);
                 } else {
@@ -283,9 +309,10 @@ export class Particles extends UiContainer {
         this._remove(prt);
     }
 
-    private _remove(prt: Graphics): void {
+    private _remove(prt: Part): void {
         if(!prt)return;
-        pixiBuilder.put(prt);
+        if(prt instanceof Sprite)spritePool.put(prt);
+        else graphicsPool.put(prt);
     }
 
     public clear(): void {

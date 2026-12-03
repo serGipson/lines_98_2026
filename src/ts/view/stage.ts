@@ -189,7 +189,8 @@ class Stage {
             h: number = this.getHeight();
 
         this.setCanvasSize(w, h);
-        this.app.stage.children.slice().reverse().forEach((el: any) => el?.setSize(w, h));
+        // Layers that lay themselves out (the combinator) get the screen size.
+        this.app.stage.children.slice().reverse().forEach((child: any) => child?.resizeTo?.(w, h));
         events.emit(RESIZE_EVENT, w, h);
     }
 

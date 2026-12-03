@@ -91,15 +91,13 @@ export class MainField extends Field {
         this.infoPanel.setNextBallsTypes(this.logicalField.getNextBallsTypes());
     }
 
-    public resize(): void {
-        const fullWidth: number = this.getWidth(),
-            fullHeight: number = this.getHeight(),
-            infoPanelHeight: number = Math.min(fullHeight * .1, 100, fullWidth * .2),
-            fieldSize: number = Math.min(fullWidth, fullHeight);//
+    public resizeTo(fullWidth: number, fullHeight: number): void {
+        const infoPanelHeight: number = Math.min(fullHeight * .1, 100, fullWidth * .2),
+            fieldSize: number = Math.min(fullWidth, fullHeight);
 
-        this.visualField.setSize(fieldSize);
+        this.visualField.resizeTo(fieldSize, fieldSize);
         this.visualField.position.set(0, (fullHeight - fieldSize) * .5);
-        this.infoPanel.setSize(fullWidth, infoPanelHeight);
+        this.infoPanel.resizeTo(fullWidth, infoPanelHeight);
     }
 
     protected end(): void {

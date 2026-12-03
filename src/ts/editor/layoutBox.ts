@@ -1,7 +1,6 @@
 import type { Container } from "pixi.js";
 import { stage } from "../view/stage";
 import { getBuiltUiTrees } from "../ui/buildUi";
-import { isBoundToLayout } from "../ui/uiComponents";
 import type { EditorElement } from "./EditorState";
 
 /** Rectangle in stage coordinates: the logical pixels of the canvas, before any CSS zoom. */
@@ -19,10 +18,9 @@ export function getLayoutBox(view: Container): Box | null {
     if(!layout || !parent)return null;
 
     const { left, top, width, height } = layout.computedLayout,
-        // Inside a layout, position is an offset from the computed place; for views bound
-        // to the layout it is only their anchor point inside the box.
-        offsetX: number = isBoundToLayout(view) ? 0 : view.position.x,
-        offsetY: number = isBoundToLayout(view) ? 0 : view.position.y,
+        // Inside a layout, position is an offset from the computed place.
+        offsetX: number = view.position.x,
+        offsetY: number = view.position.y,
         start = parent.toGlobal({ x: left + offsetX, y: top + offsetY }),
         end = parent.toGlobal({ x: left + offsetX + width, y: top + offsetY + height });
 

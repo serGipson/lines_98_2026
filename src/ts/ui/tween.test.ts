@@ -142,4 +142,13 @@ describe("Tweens", () => {
         expect(Math.max(...[.05, .1, .15, .2].map(easeOutElastic))).toBeGreaterThan(1);
         expect(easeOutElastic(1)).toBe(1);
     });
+
+    test("the ease decides the end value too", () => {
+        const tweens: Tweens = new Tweens(),
+            target = { x: 1 };
+        // Goes to 2 and back: ends where it started.
+        tweens.to(target, { x: 2 }, { duration: 100, ease: (progress) => Math.sin(progress * Math.PI) });
+        tweens.update(100);
+        expect(target.x).toBeCloseTo(1);
+    });
 });
