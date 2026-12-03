@@ -4,10 +4,11 @@
  * Dev only: open the game with ?editor (http://localhost:8000/?editor).
  */
 import "./editor.css";
+import type { Container } from "pixi.js";
 import { stage } from "../view/stage";
 import { onUiTreesChange } from "../view/ui/layout/buildUi";
-import { EditorDocuments } from "./EditorDocuments";
-import { EditorMode, EditorState } from "./EditorState";
+import { AddedElement, EditorDocuments } from "./EditorDocuments";
+import { EditorElement, EditorMode, EditorState } from "./EditorState";
 import { InspectorPanel } from "./InspectorPanel";
 import { Overlay } from "./Overlay";
 import { SCREEN_PRESETS } from "./screenPresets";
@@ -23,21 +24,36 @@ interface EditorSettings {
     allBoxes?: boolean;
 }
 
+/** What the panels and the keyboard can do with the selection. */
+interface EditorActions {
+    add(type: string): void;
+    duplicate(): void;
+    remove(): void;
+    move(step: -1 | 1): void;
+    undo(): void;
+    redo(): void;
+    save(): void;
+    report(message: string, isError: boolean): void;
+}
+
 export async function startEditor(): Promise<void> {
     const state: EditorState = new EditorState(),
         documents: EditorDocuments = new EditorDocuments(),
         area: StageArea = new StageArea(),
-        treePanel: TreePanel = new TreePanel(state),
-        inspector: InspectorPanel = new InspectorPanel(state, documents),
-        save = () => {
-            // A value still being typed counts.
-            inspector.commitActiveField();
-            return documents.saveAll();
-        },
         root: HTMLDivElement = document.createElement("div");
 
+    let toolbar: Toolbar | null = null;
+    const actions: EditorActions = createActions(state, documents, () => toolbar);
+
+    const treePanel: TreePanel = new TreePanel(state, documents, actions),
+        inspector: InspectorPanel = new InspectorPanel(state, documents, actions);
+
     restoreSettings(state, area);
-    const toolbar: Toolbar = new Toolbar(state, area, documents, save);
+    toolbar = new Toolbar(state, area, documents, () => {
+        // A value still being typed counts.
+        inspector.commitActiveField();
+        return documents.saveAll();
+    });
 
     root.className = "ui-editor";
     root.append(toolbar.element, treePanel.element, area.element, inspector.element);
@@ -45,13 +61,22 @@ export async function startEditor(): Promise<void> {
     document.body.classList.add("ui-editor-active");
 
     onUiTreesChange(() => {
-        state.dropDestroyed();
+        state.dropUnreachable();
         treePanel.render();
     });
-    // Ids show in the list.
-    documents.onChange(() => treePanel.render());
-    state.onChange(() => storeSettings(state, area));
-    initShortcuts(state, () => void toolbar.save());
+    // Undo can take the selected element out of the tree.
+    documents.onChange(() => state.dropUnreachable());
+
+    let selectedView: Container | undefined;
+    state.onChange(() => {
+        storeSettings(state, area);
+        // Edits of another element never merge with the previous ones into one undo step.
+        if(state.getSelected()?.view !== selectedView) {
+            selectedView = state.getSelected()?.view;
+            documents.history.breakMerge();
+        }
+    });
+    initShortcuts(state, actions);
 
     // The game creates the renderer; the editor only waits for it.
     await stage.whenReady();
@@ -62,23 +87,93 @@ export async function startEditor(): Promise<void> {
     const frame = (): void => {
         overlay.update();
         inspector.update();
-        toolbar.update();
+        toolbar?.update();
         requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
 }
 
-function initShortcuts(state: EditorState, save: () => void): void {
+function createActions(
+    state: EditorState,
+    documents: EditorDocuments,
+    getToolbar: () => Toolbar | null
+): EditorActions {
+    const report = (message: string, isError: boolean): void => getToolbar()?.report(message, isError);
+
+    /** Runs an edit; a refused one (an id in use, the root...) shows its reason instead of failing. */
+    const attempt = (edit: () => void): void => {
+        try {
+            edit();
+        } catch(error) {
+            report((error as Error).message, true);
+        }
+    };
+
+    const select = (added: AddedElement | null): void => {
+        const view: Container | undefined = added ? added.tree.findView(added.data) : undefined;
+        if(added && view)state.setSelected({ tree: added.tree, view });
+    };
+
+    const withSelected = (edit: (selected: EditorElement) => void) => (): void => {
+        const selected: EditorElement | null = state.getSelected();
+        if(selected)attempt(() => edit(selected));
+    };
+
+    return {
+        add: (type) => attempt(() => select(documents.addElement(state.getSelected(), type))),
+        duplicate: withSelected((selected) => select(documents.duplicateElement(selected))),
+        remove: withSelected((selected) => {
+            documents.removeElement(selected);
+            state.setSelected(null);
+        }),
+        move: (step) => withSelected((selected) => documents.moveElementBy(selected, step))(),
+        undo: () => getToolbar()?.undo(),
+        redo: () => getToolbar()?.redo(),
+        save: () => void getToolbar()?.save(),
+        report
+    };
+}
+
+function initShortcuts(state: EditorState, actions: EditorActions): void {
     window.addEventListener("keydown", (event: KeyboardEvent) => {
-        if((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        const key: string = event.key.toLowerCase(),
+            command: boolean = event.ctrlKey || event.metaKey,
+            target: EventTarget | null = event.target,
+            typing: boolean = target instanceof HTMLInputElement || target instanceof HTMLSelectElement
+                || target instanceof HTMLTextAreaElement;
+
+        if(command && key === "s") {
             event.preventDefault();
-            save();
+            actions.save();
             return;
         }
-        const target: EventTarget | null = event.target;
-        if(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)return;
-        if(event.ctrlKey || event.metaKey || event.altKey)return;
-        switch(event.key.toLowerCase()) {
+        // Inside a field the keys keep their usual meaning (text undo, deleting characters...).
+        if(typing)return;
+
+        if(command && (key === "z" || key === "y")) {
+            event.preventDefault();
+            if(key === "y" || event.shiftKey)actions.redo();
+            else actions.undo();
+            return;
+        }
+        if(command && key === "d") {
+            event.preventDefault();
+            actions.duplicate();
+            return;
+        }
+        if(event.altKey && (key === "arrowup" || key === "arrowdown")) {
+            event.preventDefault();
+            actions.move(key === "arrowup" ? -1 : 1);
+            return;
+        }
+        if(command || event.altKey)return;
+
+        switch(key) {
+            case "delete":
+            case "backspace":
+                event.preventDefault();
+                actions.remove();
+                break;
             case "escape":
                 state.setSelected(null);
                 break;

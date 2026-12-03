@@ -10,6 +10,10 @@ export interface EditorElement {
     view: Container;
 }
 
+function isReachable(element: EditorElement): boolean {
+    return !element.tree.isDestroyed() && element.tree.contains(element.view);
+}
+
 export function isSameElement(first: EditorElement | null, second: EditorElement | null): boolean {
     return first?.view === second?.view;
 }
@@ -63,14 +67,14 @@ export class EditorState {
         this.notify();
     }
 
-    /** Forgets elements of trees that were destroyed. */
-    public dropDestroyed(): void {
+    /** Forgets elements that are gone: their tree was destroyed or they were taken out of it. */
+    public dropUnreachable(): void {
         let changed: boolean = false;
-        if(this.hovered?.tree.isDestroyed()) {
+        if(this.hovered && !isReachable(this.hovered)) {
             this.hovered = null;
             changed = true;
         }
-        if(this.selected?.tree.isDestroyed()) {
+        if(this.selected && !isReachable(this.selected)) {
             this.selected = null;
             changed = true;
         }

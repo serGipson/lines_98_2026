@@ -9,7 +9,7 @@ import UiSprite from "../adaptive/UiSprite";
 import UiText from "../adaptive/UiText";
 import { Button } from "../buttons/Button";
 import { IconButton } from "../buttons/IconButton";
-import type { UiProps } from "./uiData";
+import type { UiNodeData, UiProps } from "./uiData";
 
 /** Creates the PixiJS object for one element of the UI data. */
 export type UiComponentFactory = (props: UiProps) => Container;
@@ -31,6 +31,8 @@ export interface UiComponent {
     update?: (view: Container, props: UiProps) => void;
     /** Props the editor offers to edit. */
     props?: Array<UiPropDefinition>;
+    /** What the editor gives a new element of this type, so it shows up with a sensible size. */
+    defaults?: Pick<UiNodeData, "layout" | "props">;
 }
 
 /** Views of the older adaptive system: they lay out their own content in setSize(). */
@@ -143,7 +145,8 @@ function updateIconButton(view: Container, props: UiProps): void {
 const builtInComponents: Record<string, UiComponent> = {
     /** Box that groups and aligns its children. */
     container: {
-        create: () => new Container()
+        create: () => new Container(),
+        defaults: { layout: { width: "50%", height: 80, flexDirection: "row", alignItems: "center", gap: 8 } }
     },
 
     /** Image. Layout scales it into its box; "objectFit": "contain" in the layout keeps proportions. */
@@ -153,7 +156,8 @@ const builtInComponents: Record<string, UiComponent> = {
             (view as Sprite).texture = findTextureByPath(String(props.texture ?? ""));
             view.layout?.forceUpdate();
         },
-        props: [{ name: "texture", kind: "texture", hint: "\"ui/frame\" (spritesheet/frame) or \"image\"" }]
+        props: [{ name: "texture", kind: "texture", hint: "\"ui/frame\" (spritesheet/frame) or \"image\"" }],
+        defaults: { props: { texture: "ui/icon_btn_back" }, layout: { width: 64, height: 64, objectFit: "contain" } }
     },
 
     /** Solid rectangle, e.g. a panel background. */
@@ -167,7 +171,8 @@ const builtInComponents: Record<string, UiComponent> = {
         props: [
             { name: "color", kind: "color" },
             { name: "alpha", kind: "number", hint: "0 (transparent) .. 1 (solid)" }
-        ]
+        ],
+        defaults: { props: { color: "#ffffff", alpha: .3 }, layout: { width: 80, height: 40 } }
     },
 
     /** Text that shrinks to fit its box. */
@@ -182,7 +187,8 @@ const builtInComponents: Record<string, UiComponent> = {
             ...TEXT_PROPS,
             { name: "maxFontSize", kind: "number" },
             { name: "style", kind: "json", hint: "Text style, e.g. {\"fill\": \"#ffffff\", \"stroke\": 0, \"strokeThickness\": 4}" }
-        ]
+        ],
+        defaults: { props: { text: "Text" }, layout: { width: 120, height: 32 } }
     },
 
     /** Big button with a text. Its height is always width / 2.5, so give it "aspectRatio": 2.5. */
@@ -197,7 +203,8 @@ const builtInComponents: Record<string, UiComponent> = {
             ...TEXT_PROPS,
             { name: "texture", kind: "texture", hint: "Background, default \"ui/play_button\"" },
             { name: "icon", kind: "texture", hint: "Icon next to the text" }
-        ]
+        ],
+        defaults: { props: { text: "Play" }, layout: { width: 150, aspectRatio: 2.5 } }
     },
 
     /** Square button with an icon. */
@@ -212,7 +219,8 @@ const builtInComponents: Record<string, UiComponent> = {
             { name: "icon", kind: "texture", hint: "\"ui/arrow\"" },
             { name: "iconRotation", kind: "angle", hint: "Degrees" },
             { name: "background", kind: "texture", hint: "Default \"ui/icon_btn_back\"" }
-        ]
+        ],
+        defaults: { props: { icon: "ui/close" }, layout: { width: 48, height: 48 } }
     }
 };
 

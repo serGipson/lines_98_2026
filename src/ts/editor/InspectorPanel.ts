@@ -5,6 +5,13 @@ import { EditorElement, EditorState } from "./EditorState";
 import { createColorField, createJsonField, createSelectField, createTextField, parseLayoutValue } from "./fields";
 import { Box, getLayoutBox } from "./layoutBox";
 import { KNOWN_LAYOUT_KEYS, LAYOUT_GROUPS, LayoutFieldDefinition } from "./layoutFields";
+import { createTextureField } from "./TexturePicker";
+import { findPlace } from "./uiDataEdits";
+
+export interface InspectorActions {
+    duplicate(): void;
+    remove(): void;
+}
 
 const ID_PATTERN: RegExp = /^[A-Za-z][A-Za-z0-9_-]*$/;
 
@@ -13,14 +20,16 @@ export class InspectorPanel {
     readonly element: HTMLDivElement = document.createElement("div");
     private readonly state: EditorState;
     private readonly documents: EditorDocuments;
+    private readonly actions: InspectorActions;
     private readonly content: HTMLDivElement = document.createElement("div");
     private boxValues: { x: HTMLElement, y: HTMLElement, width: HTMLElement, height: HTMLElement } | null = null;
     private notice: HTMLDivElement | null = null;
     private shown: EditorElement | null = null;
 
-    constructor(state: EditorState, documents: EditorDocuments) {
+    constructor(state: EditorState, documents: EditorDocuments, actions: InspectorActions) {
         this.state = state;
         this.documents = documents;
+        this.actions = actions;
         this.element.className = "ui-editor-panel ui-editor-inspector";
 
         const title: HTMLDivElement = document.createElement("div");
@@ -30,6 +39,11 @@ export class InspectorPanel {
 
         state.onChange(() => {
             if(this.shown?.view !== this.state.getSelected()?.view)this.render();
+        });
+        // After undo / redo or a move the fields may show old values. Plain edits keep the
+        // fields as they are, so the one being typed in keeps its focus.
+        documents.onChange((change) => {
+            if(change === "history" || change === "structure")this.render();
         });
         this.render();
     }
@@ -95,7 +109,13 @@ export class InspectorPanel {
         });
         id.classList.add("ui-editor-id-input");
 
-        heading.append(id, textElement("span", "ui-editor-type", data.type));
+        const isRoot: boolean = findPlace(selected.tree.data, data) === null,
+            duplicate: HTMLButtonElement = iconButton("⧉", "Duplicate (Ctrl+D / Cmd+D)", () => this.actions.duplicate()),
+            remove: HTMLButtonElement = iconButton("✕", "Delete (Delete / Backspace)", () => this.actions.remove());
+        duplicate.disabled = remove.disabled = isRoot;
+        if(isRoot)duplicate.title = remove.title = "The root stays: it is the whole panel";
+
+        heading.append(id, textElement("span", "ui-editor-type", data.type), duplicate, remove);
         return heading;
     }
 
@@ -220,6 +240,8 @@ export class InspectorPanel {
 
 function createPropField(definition: UiPropDefinition, value: unknown, onCommit: (value: unknown) => void): HTMLElement {
     switch(definition.kind) {
+        case "texture":
+            return createTextureField({ value, hint: definition.hint, onCommit });
         case "color":
             return createColorField({ value, onCommit });
         case "json":
@@ -238,7 +260,7 @@ function createPropField(definition: UiPropDefinition, value: unknown, onCommit:
                 onCommit
             });
         default:
-            // Texts and texture paths stay strings, even "12".
+            // Texts stay strings, even "12".
             return createTextField({
                 value,
                 hint: definition.hint,
@@ -246,6 +268,15 @@ function createPropField(definition: UiPropDefinition, value: unknown, onCommit:
                 onCommit
             });
     }
+}
+
+function iconButton(text: string, title: string, onClick: () => void): HTMLButtonElement {
+    const button: HTMLButtonElement = document.createElement("button");
+    button.className = "ui-editor-icon-button";
+    button.textContent = text;
+    button.title = title;
+    button.addEventListener("click", onClick);
+    return button;
 }
 
 function fieldLabel(key: string, hint: string, isSet: boolean): HTMLElement {

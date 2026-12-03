@@ -1,10 +1,28 @@
 import type { Container } from "pixi.js";
 import { getBuiltUiTrees, UiTree } from "../view/ui/layout/buildUi";
+import { getUiComponent, UiComponent } from "../view/ui/layout/uiComponents";
 import type { UiNodeData } from "../view/ui/layout/uiData";
+import { EditCommand, EditHistory } from "./EditHistory";
 import type { EditorElement } from "./EditorState";
 import { formatLayoutJson } from "./formatLayoutJson";
+import {
+    cloneWithNewIds,
+    collectIds,
+    contains,
+    DataPlace,
+    findPlace,
+    insertChild,
+    removeChild,
+    uniqueId
+} from "./uiDataEdits";
 
 const SAVE_URL: string = "/__ui-editor/save";
+
+/**
+ * What changed: "value" (a style, prop or id: fields stay as they are), "structure"
+ * (elements added, removed or moved), "history" (undo / redo: anything may differ), "save".
+ */
+export type DocumentsChange = "value" | "structure" | "history" | "save";
 
 export interface SaveResult {
     name: string;
@@ -12,13 +30,23 @@ export interface SaveResult {
     message: string;
 }
 
+/** A new element and the tree it went to, so the editor can select it. */
+export interface AddedElement {
+    tree: UiTree;
+    data: UiNodeData;
+}
+
 /**
- * The UI descriptions being edited. A tree's data is changed in place, applied to every
- * tree built from it, and written back to src/ts/view/layouts/<name>.json on save.
+ * The UI descriptions being edited. Every change is a command in the undo history: it changes
+ * the data in place, shows the change in every tree built from that data, and marks the file
+ * unsaved; Save writes src/ts/view/layouts/<name>.json.
  */
 export class EditorDocuments {
+    readonly history: EditHistory = new EditHistory();
     private readonly unsaved: Set<string> = new Set();
-    private readonly listeners: Set<() => void> = new Set();
+    private readonly listeners: Set<(change: DocumentsChange) => void> = new Set();
+    private readonly nodeKeys: WeakMap<UiNodeData, number> = new WeakMap();
+    private nextNodeKey: number = 1;
 
     constructor() {
         window.addEventListener("beforeunload", (event: BeforeUnloadEvent) => {
@@ -31,26 +59,32 @@ export class EditorDocuments {
         return [...this.unsaved];
     }
 
-    public isUnsaved(name: string): boolean {
-        return this.unsaved.has(name);
-    }
-
-    public onChange(listener: () => void): void {
+    public onChange(listener: (change: DocumentsChange) => void): void {
         this.listeners.add(listener);
     }
 
+    // Values
+
     /** Sets (or with undefined removes) one layout style of an element and shows it at once. */
     public setLayoutValue(element: EditorElement, key: string, value: unknown): void {
-        const data: UiNodeData | undefined = element.tree.getData(element.view);
-        if(!data)return;
-        const layout: Record<string, unknown> = { ...(data.layout ?? {}) };
-        if(value === undefined)delete layout[key];
-        else layout[key] = value;
-        if(Object.keys(layout).length)data.layout = layout;
-        else delete data.layout;
-
-        forEachViewOf(data, (tree, view) => tree.applyLayout(view));
-        this.markUnsaved(element.tree.name);
+        const node: UiNodeData | undefined = element.tree.getData(element.view);
+        if(!node)return;
+        if(node.layout?.[key as keyof typeof node.layout] === value)return;
+        // Undo puts the whole object back, so a removed key returns to its place in the file.
+        const before: UiNodeData["layout"] = node.layout,
+            show = (): void => this.forEachView(element.tree, node, (tree, view) => tree.applyLayout(view));
+        this.run(element.tree, "value", {
+            label: `Change ${key}`,
+            mergeKey: `layout:${this.nodeKey(node)}:${key}`,
+            apply: () => {
+                setEntry(node, "layout", key, value);
+                show();
+            },
+            revert: () => {
+                restoreField(node, "layout", before);
+                show();
+            }
+        });
     }
 
     /**
@@ -58,35 +92,168 @@ export class EditorDocuments {
      * Returns false when its component can't update a view that exists: it shows after a reload.
      */
     public setPropValue(element: EditorElement, key: string, value: unknown): boolean {
-        const data: UiNodeData | undefined = element.tree.getData(element.view);
-        if(!data)return false;
-        const props: Record<string, unknown> = { ...(data.props ?? {}) };
-        if(value === undefined)delete props[key];
-        else props[key] = value;
-        if(Object.keys(props).length)data.props = props;
-        else delete data.props;
-
-        let live: boolean = true;
-        forEachViewOf(data, (tree, view) => {
-            live = tree.applyProps(view) && live;
-        });
-        this.markUnsaved(element.tree.name);
-        return live;
+        const node: UiNodeData | undefined = element.tree.getData(element.view);
+        if(!node)return false;
+        if(JSON.stringify(node.props?.[key]) !== JSON.stringify(value)) {
+            const before: UiNodeData["props"] = node.props,
+                show = (): void => this.forEachView(element.tree, node, (tree, view) => tree.applyProps(view));
+            this.run(element.tree, "value", {
+                label: `Change ${key}`,
+                mergeKey: `props:${this.nodeKey(node)}:${key}`,
+                apply: () => {
+                    setEntry(node, "props", key, value);
+                    show();
+                },
+                revert: () => {
+                    restoreField(node, "props", before);
+                    show();
+                }
+            });
+        }
+        return !!element.tree.getComponent(element.view)?.update;
     }
 
     /** Changes the id of an element. Throws when another element of the tree has it. */
     public renameElement(element: EditorElement, id: string): void {
-        const data: UiNodeData | undefined = element.tree.getData(element.view);
-        if(!data || (data.id ?? "") === id)return;
-        const trees: Array<[UiTree, Container]> = [];
-        forEachViewOf(data, (tree, view) => trees.push([tree, view]));
-        // Check every tree first, so a refused id changes nothing.
-        trees.forEach(([tree, view]) => {
-            if(id && tree.has(id) && tree.get(id) !== view)throw new Error(`id "${id}" is already used`);
-        });
-        trees.forEach(([tree, view]) => tree.renameElement(view, id));
-        this.markUnsaved(element.tree.name);
+        const node: UiNodeData | undefined = element.tree.getData(element.view);
+        if(!node || (node.id ?? "") === id)return;
+        const taken: Set<string> = collectIds(element.tree.data);
+        if(node.id)taken.delete(node.id);
+        if(id && taken.has(id))throw new Error(`id "${id}" is already used`);
+
+        const before: string | undefined = node.id;
+        const write = (newId: string | undefined) => (): void => {
+            if(newId)node.id = newId;
+            else delete node.id;
+            this.syncTrees(element.tree);
+        };
+        this.run(element.tree, "value", { label: "Rename", apply: write(id || undefined), revert: write(before) });
     }
+
+    // Structure
+
+    /**
+     * Adds an element of a type: into the selected element when it is a container,
+     * otherwise right after it; into the root of the first tree when nothing is selected.
+     */
+    public addElement(selected: EditorElement | null, type: string): AddedElement | null {
+        const tree: UiTree | undefined = selected?.tree ?? getBuiltUiTrees()[0];
+        if(!tree)return null;
+        const component: UiComponent | undefined = tree.getComponentType(type) ?? getUiComponent(type),
+            node: UiNodeData = {
+                id: uniqueId(type, collectIds(tree.data)),
+                type,
+                ...JSON.parse(JSON.stringify(component?.defaults ?? {}))
+            };
+
+        const target: UiNodeData = (selected && tree.getData(selected.view)) || tree.data,
+            place: DataPlace | null = findPlace(tree.data, target),
+            intoTarget: boolean = target.type === "container" || !!target.children?.length || !place;
+        const parent: UiNodeData = intoTarget ? target : place!.parent,
+            index: number = intoTarget ? (target.children?.length ?? 0) : place!.index + 1;
+
+        this.insert(tree, parent, index, node, `Add ${type}`);
+        return { tree, data: node };
+    }
+
+    /** Puts a copy of the element (with new ids) right after it. */
+    public duplicateElement(element: EditorElement): AddedElement | null {
+        const node: UiNodeData | undefined = element.tree.getData(element.view),
+            place: DataPlace | null = node ? findPlace(element.tree.data, node) : null;
+        if(!node || !place)return null;
+        const copy: UiNodeData = cloneWithNewIds(node, collectIds(element.tree.data));
+        this.insert(element.tree, place.parent, place.index + 1, copy, `Duplicate ${node.id ?? node.type}`);
+        return { tree: element.tree, data: copy };
+    }
+
+    public removeElement(element: EditorElement): void {
+        const node: UiNodeData | undefined = element.tree.getData(element.view),
+            place: DataPlace | null = node ? findPlace(element.tree.data, node) : null;
+        if(!node)return;
+        if(!place)throw new Error("The root can't be removed");
+        this.run(element.tree, "structure", {
+            label: `Remove ${node.id ?? node.type}`,
+            apply: () => {
+                removeChild(place.parent, place.index);
+                this.syncTrees(element.tree);
+            },
+            revert: () => {
+                insertChild(place.parent, place.index, node);
+                this.syncTrees(element.tree);
+            }
+        });
+    }
+
+    /**
+     * Moves an element to another place of the same tree.
+     * @param index - Position among the parent's children as they are now (it goes before that child).
+     */
+    public moveElement(element: EditorElement, parent: UiNodeData, index: number): void {
+        const node: UiNodeData | undefined = element.tree.getData(element.view),
+            from: DataPlace | null = node ? findPlace(element.tree.data, node) : null;
+        if(!node || !from)return;
+        if(contains(node, parent))throw new Error("An element can't go inside itself");
+
+        // Taking the element out first shifts the later children of its parent.
+        const to: number = from.parent === parent && from.index < index ? index - 1 : index;
+        if(from.parent === parent && from.index === to)return;
+
+        this.run(element.tree, "structure", {
+            label: `Move ${node.id ?? node.type}`,
+            apply: () => {
+                removeChild(from.parent, from.index);
+                insertChild(parent, to, node);
+                this.syncTrees(element.tree);
+            },
+            revert: () => {
+                removeChild(parent, to);
+                insertChild(from.parent, from.index, node);
+                this.syncTrees(element.tree);
+            }
+        });
+    }
+
+    /** Moves an element one place up (-1) or down (1) among its siblings. */
+    public moveElementBy(element: EditorElement, step: -1 | 1): void {
+        const node: UiNodeData | undefined = element.tree.getData(element.view),
+            place: DataPlace | null = node ? findPlace(element.tree.data, node) : null;
+        if(!place)return;
+        const index: number = place.index + (step < 0 ? -1 : 2);
+        if(index < 0 || index > (place.parent.children?.length ?? 0))return;
+        this.moveElement(element, place.parent, index);
+    }
+
+    private insert(tree: UiTree, parent: UiNodeData, index: number, node: UiNodeData, label: string): void {
+        this.run(tree, "structure", {
+            label,
+            apply: () => {
+                insertChild(parent, index, node);
+                this.syncTrees(tree);
+            },
+            revert: () => {
+                removeChild(parent, index);
+                this.syncTrees(tree);
+            }
+        });
+    }
+
+    // History
+
+    public undo(): string | null {
+        return this.step(() => this.history.undo());
+    }
+
+    public redo(): string | null {
+        return this.step(() => this.history.redo());
+    }
+
+    private step(move: () => EditCommand | null): string | null {
+        const command: EditCommand | null = move();
+        if(command)this.notify("history");
+        return command?.label ?? null;
+    }
+
+    // Saving
 
     /** Writes every changed description to its file. */
     public async saveAll(): Promise<Array<SaveResult>> {
@@ -110,28 +277,68 @@ export class EditorDocuments {
             const answer: { ok: boolean, file?: string, error?: string } = await response.json();
             if(!answer.ok)return { name, ok: false, message: `${name}: ${answer.error}` };
             this.unsaved.delete(name);
-            this.notify();
+            this.notify("save");
             return { name, ok: true, message: `Saved ${answer.file}` };
         } catch(error) {
             return { name, ok: false, message: `${name}: ${(error as Error).message}` };
         }
     }
 
-    private markUnsaved(name: string): void {
-        this.unsaved.add(name);
-        this.notify();
+    // Helpers
+
+    /** Runs a command through the history; applying or reverting it marks the file unsaved. */
+    private run(tree: UiTree, change: DocumentsChange, command: EditCommand): void {
+        const touch = (action: () => void) => (): void => {
+            action();
+            this.unsaved.add(tree.name);
+        };
+        this.history.run({ ...command, apply: touch(command.apply), revert: touch(command.revert) });
+        this.notify(change);
     }
 
-    private notify(): void {
-        this.listeners.forEach((listener) => listener());
+    /** Trees built from the same data as this one (one file can be used twice). */
+    private treesOf(tree: UiTree): Array<UiTree> {
+        return getBuiltUiTrees().filter((item) => item.data === tree.data && !item.isDestroyed());
+    }
+
+    private syncTrees(tree: UiTree): void {
+        this.treesOf(tree).forEach((item) => item.sync());
+    }
+
+    private forEachView(tree: UiTree, node: UiNodeData, callback: (tree: UiTree, view: Container) => void): void {
+        this.treesOf(tree).forEach((item) => {
+            const view: Container | undefined = item.findView(node);
+            if(view)callback(item, view);
+        });
+    }
+
+    private nodeKey(node: UiNodeData): number {
+        let key: number | undefined = this.nodeKeys.get(node);
+        if(key === undefined) {
+            key = this.nextNodeKey++;
+            this.nodeKeys.set(node, key);
+        }
+        return key;
+    }
+
+    private notify(change: DocumentsChange): void {
+        this.listeners.forEach((listener) => listener(change));
     }
 }
 
-/** Every view built from this piece of data, in every tree (one file can be used twice). */
-function forEachViewOf(data: UiNodeData, callback: (tree: UiTree, view: Container) => void): void {
-    getBuiltUiTrees().forEach((tree) => {
-        tree.views.forEach((view) => {
-            if(tree.getData(view) === data)callback(tree, view);
-        });
-    });
+/**
+ * Sets or removes one entry of node.layout / node.props; an empty object is dropped.
+ * Always a new object: the old one stays as it was, for undo.
+ */
+function setEntry(node: UiNodeData, field: "layout" | "props", key: string, value: unknown): void {
+    const entries: Record<string, unknown> = { ...(node[field] ?? {}) };
+    if(value === undefined)delete entries[key];
+    else entries[key] = value;
+    restoreField(node, field, Object.keys(entries).length ? entries : undefined);
+}
+
+function restoreField(node: UiNodeData, field: "layout" | "props", value: object | undefined): void {
+    if(!value)delete node[field];
+    else if(field === "layout")node.layout = value as UiNodeData["layout"];
+    else node.props = value as UiNodeData["props"];
 }

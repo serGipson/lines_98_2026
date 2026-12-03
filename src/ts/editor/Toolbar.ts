@@ -13,6 +13,8 @@ export class Toolbar {
     private readonly info: HTMLSpanElement = document.createElement("span");
     private readonly status: HTMLSpanElement = document.createElement("span");
     private readonly saveButton: HTMLButtonElement = document.createElement("button");
+    private readonly undoButton: HTMLButtonElement = document.createElement("button");
+    private readonly redoButton: HTMLButtonElement = document.createElement("button");
     private readonly documents: EditorDocuments;
     private readonly onSave: () => Promise<Array<SaveResult>>;
     private statusTimer: number = 0;
@@ -33,6 +35,13 @@ export class Toolbar {
         this.saveButton.className = "ui-editor-save";
         this.saveButton.title = "Write the changes to the layout files (Ctrl+S / Cmd+S)";
         this.saveButton.addEventListener("click", () => void this.save());
+        this.undoButton.textContent = "Undo";
+        this.redoButton.textContent = "Redo";
+        this.undoButton.addEventListener("click", () => this.undo());
+        this.redoButton.addEventListener("click", () => this.redo());
+        const historyButtons: HTMLDivElement = document.createElement("div");
+        historyButtons.className = "ui-editor-switch";
+        historyButtons.append(this.undoButton, this.redoButton);
 
         this.element.append(
             title,
@@ -41,13 +50,37 @@ export class Toolbar {
             this.createBoxesToggle(),
             this.info,
             this.status,
+            historyButtons,
             this.saveButton
         );
 
         state.onChange(() => this.updateModeButtons());
-        documents.onChange(() => this.updateSaveButton());
+        documents.onChange(() => {
+            this.updateSaveButton();
+            this.updateHistoryButtons();
+        });
         this.updateModeButtons();
         this.updateSaveButton();
+        this.updateHistoryButtons();
+    }
+
+    public undo(): void {
+        const label: string | null = this.documents.undo();
+        this.report(label ? `Undone: ${label}` : "Nothing to undo", false);
+    }
+
+    public redo(): void {
+        const label: string | null = this.documents.redo();
+        this.report(label ? `Redone: ${label}` : "Nothing to redo", false);
+    }
+
+    private updateHistoryButtons(): void {
+        const undo: string | null = this.documents.history.getUndoLabel(),
+            redo: string | null = this.documents.history.getRedoLabel();
+        this.undoButton.disabled = !undo;
+        this.redoButton.disabled = !redo;
+        this.undoButton.title = undo ? `Undo: ${undo} (Ctrl+Z / Cmd+Z)` : "Nothing to undo";
+        this.redoButton.title = redo ? `Redo: ${redo} (Ctrl+Shift+Z / Cmd+Shift+Z)` : "Nothing to redo";
     }
 
     public async save(): Promise<void> {
@@ -61,6 +94,11 @@ export class Toolbar {
             failed.length ? failed.map((result) => result.message).join("; ") : results.map((result) => result.message).join("; "),
             failed.length > 0
         );
+    }
+
+    /** A short message next to the Save button; errors stay until the next message. */
+    public report(text: string, isError: boolean): void {
+        this.showStatus(text, isError);
     }
 
     private showStatus(text: string, isError: boolean): void {

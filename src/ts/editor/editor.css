@@ -392,3 +392,143 @@ select.ui-editor-input {
     font-weight: normal;
     cursor: default;
 }
+
+/* Structure: palette, drag and drop, delete / duplicate */
+
+.ui-editor-tree-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+}
+
+.ui-editor .ui-editor-add {
+    padding: 2px 6px;
+    font-size: 11px;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--editor-text);
+}
+
+.ui-editor-row[draggable="true"] {
+    cursor: grab;
+}
+
+.ui-editor-row.drop-before {
+    box-shadow: inset 0 2px 0 var(--editor-hover);
+}
+
+.ui-editor-row.drop-after {
+    box-shadow: inset 0 -2px 0 var(--editor-hover);
+}
+
+.ui-editor-row.drop-inside {
+    background: rgba(78, 161, 255, .25);
+    outline: 1px dashed var(--editor-hover);
+    outline-offset: -1px;
+}
+
+.ui-editor .ui-editor-icon-button {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1;
+}
+
+.ui-editor .ui-editor-icon-button:hover:not(:disabled) {
+    border-color: var(--editor-hover);
+}
+
+.ui-editor button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+/* Texture field and picker */
+
+.ui-editor-texture {
+    display: flex;
+    gap: 4px;
+}
+
+.ui-editor .ui-editor-picker-button {
+    flex: none;
+    width: 26px;
+    padding: 0;
+}
+
+.ui-editor-input.is-warning {
+    border-color: #e0a030;
+    background: rgba(224, 160, 48, .12);
+}
+
+.ui-editor-picker {
+    --editor-panel: #24262d;
+    --editor-line: #353844;
+    --editor-text: #d9dce3;
+    --editor-hover: #4ea1ff;
+    --editor-selected: #ffb020;
+
+    position: fixed;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 340px;
+    max-height: 340px;
+    padding: 8px;
+    font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--editor-text);
+    background: #1c1d22;
+    border: 1px solid var(--editor-line);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+}
+
+.ui-editor-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    overflow: auto;
+    color: #8a90a0;
+}
+
+.ui-editor-picker-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 4px;
+    font: inherit;
+    font-size: 10px;
+    color: var(--editor-text);
+    background: var(--editor-panel);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.ui-editor-picker-item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ui-editor-picker-item canvas {
+    background: repeating-conic-gradient(#2e3038 0 25%, #26282f 0 50%) 0 0 / 12px 12px;
+    border-radius: 3px;
+}
+
+.ui-editor-picker-item:hover {
+    border-color: var(--editor-hover);
+}
+
+.ui-editor-picker-item.is-current {
+    border-color: var(--editor-selected);
+}

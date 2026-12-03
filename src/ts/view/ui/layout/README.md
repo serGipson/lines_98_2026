@@ -73,6 +73,18 @@ Add a component for every tree with `registerUiComponent(type, factory)`
 - Save (Ctrl+S / Cmd+S) writes `src/ts/view/layouts/<name>.json` in the same hand-written
   format, so git diffs show only what changed; the page isn't reloaded. Closing the page
   with unsaved changes asks first.
+- "+ Add" in the element list adds a component: into the selected container, otherwise right
+  after the selected element. New elements get a free id (`iconButton1`) and the component's
+  `defaults` (size, props).
+- Drag rows in the list: upper / lower part of a row puts the element before / after it,
+  the middle of a container puts it inside. Alt+↑/↓ moves the selected element among its siblings.
+- Cmd+D duplicates (with new ids), Delete / Backspace removes. Undo / Redo: Cmd+Z, Cmd+Shift+Z
+  (or the toolbar buttons); arrow-key steps on one field are one undo step.
+- Texture props have a picker (▦) with every loaded texture; a path that isn't among them
+  (a typo, or a frame missing from the atlas) is marked.
+- Removing an element only takes it out of the tree: undo brings back the same object, with
+  the callbacks the code had set. Elements added in the editor get their callbacks from the
+  code after Save and a reload (the code finds them by id).
 - Play mode (P): clicks go to the game. All boxes (B) outlines every element. Esc deselects.
 - Only trees built with `buildUi()` show up; pass `name` so the editor knows their file.
 - A component shows its props in the inspector when it declares them (`props` in

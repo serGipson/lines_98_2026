@@ -23,30 +23,24 @@ export class UiTree {
     readonly name: string;
     readonly data: UiNodeData;
     readonly root: Container;
-    /** Every element, parents before their children (the order of the data). */
-    readonly views: ReadonlyArray<Container>;
+    private readonly components: Record<string, UiComponent>;
     private readonly elementsById: Map<string, Container> = new Map();
-    private readonly dataByView: Map<Container, UiNodeData>;
-    private readonly componentByView: Map<Container, UiComponent>;
+    private readonly dataByView: Map<Container, UiNodeData> = new Map();
+    /**
+     * Every view ever built for a piece of data. A view whose data was taken out of the tree
+     * (by the editor) is kept, not destroyed: putting the data back brings the same view back,
+     * with whatever the code had set on it.
+     */
+    private readonly viewByData: Map<UiNodeData, Container> = new Map();
+    private readonly componentByView: Map<Container, UiComponent> = new Map();
     private size: Size | null = null;
     private destroyed: boolean = false;
 
-    constructor(
-        name: string,
-        data: UiNodeData,
-        root: Container,
-        dataByView: Map<Container, UiNodeData>,
-        componentByView: Map<Container, UiComponent>
-    ) {
+    constructor(name: string, data: UiNodeData, components: Record<string, UiComponent>) {
         this.name = name;
         this.data = data;
-        this.root = root;
-        this.dataByView = dataByView;
-        this.componentByView = componentByView;
-        this.views = [...dataByView.keys()];
-        dataByView.forEach((elementData, view) => {
-            if(elementData.id)this.elementsById.set(elementData.id, view);
-        });
+        this.components = components;
+        this.root = this.sync();
     }
 
     /** Element by its id from the UI data. Throws when there is none, so a typo shows up at once. */
@@ -60,13 +54,46 @@ export class UiTree {
         return this.elementsById.has(id);
     }
 
+    /** Every element in the tree now, parents before their children. */
+    public get views(): Array<Container> {
+        const result: Array<Container> = [];
+        const walk = (data: UiNodeData): void => {
+            const view: Container | undefined = this.viewByData.get(data);
+            if(view)result.push(view);
+            data.children?.forEach(walk);
+        };
+        walk(this.data);
+        return result;
+    }
+
+    /** True when the element is part of the tree now (not taken out by the editor). */
+    public contains(view: Container): boolean {
+        return this.views.includes(view);
+    }
+
     /** The piece of UI data an element was built from. */
     public getData(view: Container): UiNodeData | undefined {
         return this.dataByView.get(view);
     }
 
+    /** The element built from a piece of data, if it is in the tree now. */
+    public findView(data: UiNodeData): Container | undefined {
+        const view: Container | undefined = this.viewByData.get(data);
+        return view && this.contains(view) ? view : undefined;
+    }
+
     public getComponent(view: Container): UiComponent | undefined {
         return this.componentByView.get(view);
+    }
+
+    /** A component given to this tree only (BuildUiOptions.components). */
+    public getComponentType(type: string): UiComponent | undefined {
+        return this.components[type];
+    }
+
+    /** Types given to this tree only; they may wrap one object of the screen, so the editor doesn't add them. */
+    public getOwnComponentTypes(): Array<string> {
+        return Object.keys(this.components);
     }
 
     /** Size of the whole tree in pixels; percentages inside the data are counted from it. */
@@ -76,6 +103,67 @@ export class UiTree {
     }
 
     // Live editing (the UI editor changes the data, then asks the tree to show it).
+
+    /**
+     * Makes the PixiJS objects match the data: builds elements that are new, puts children
+     * in the order of the data, takes out the ones the data no longer has, refreshes ids.
+     * Returns the root.
+     */
+    public sync(): Container {
+        this.elementsById.clear();
+        const root: Container = this.syncElement(this.data, this.name);
+        this.viewByData.forEach((view, data) => {
+            if(view !== root && !this.isInData(data))view.removeFromParent();
+        });
+        return root;
+    }
+
+    private syncElement(data: UiNodeData, path: string): Container {
+        const view: Container = this.viewByData.get(data) ?? this.buildElement(data, path);
+
+        if(data.id) {
+            if(this.elementsById.has(data.id))throw new Error(`UI: id "${data.id}" is used twice (${path})`);
+            this.elementsById.set(data.id, view);
+        }
+        view.label = data.id ?? "";
+
+        const children: Array<Container> = (data.children ?? []).map((child: UiNodeData, index: number) =>
+            this.syncElement(child, `${path} > ${child?.id ?? index}`)
+        );
+        // Children of the data go after the view's own children (a button's background and icon).
+        const ownCount: number = view.children.filter((child) => !this.dataByView.has(child)).length;
+        children.forEach((child: Container, index: number) => {
+            const target: number = ownCount + index;
+            if(child.parent === view && view.getChildIndex(child) === target)return;
+            // Removed and added (not just reordered): layout takes the order from "added".
+            child.removeFromParent();
+            view.addChildAt(child, Math.min(target, view.children.length));
+        });
+
+        return view;
+    }
+
+    private buildElement(data: UiNodeData, path: string): Container {
+        if(!data || typeof data.type !== "string") {
+            throw new Error(`UI: element ${path} has no "type"`);
+        }
+        const component: UiComponent | undefined = this.components[data.type] ?? getUiComponent(data.type);
+        if(!component)throw new Error(`UI: unknown component type "${data.type}" (${path})`);
+
+        const view: Container = component.create(data.props ?? {});
+        if(isAdaptiveView(view))bindToLayout(view);
+        view.layout = data.layout ?? {};
+
+        this.dataByView.set(view, data);
+        this.viewByData.set(data, view);
+        this.componentByView.set(view, component);
+        return view;
+    }
+
+    private isInData(target: UiNodeData): boolean {
+        const search = (data: UiNodeData): boolean => data === target || !!data.children?.some(search);
+        return search(this.data);
+    }
 
     /** Applies the element's data.layout again, keys that were removed included. */
     public applyLayout(view: Container): void {
@@ -97,26 +185,6 @@ export class UiTree {
         return true;
     }
 
-    /** Changes the id of an element (in its data too). Throws when another element has that id. */
-    public renameElement(view: Container, id: string): void {
-        const data: UiNodeData | undefined = this.dataByView.get(view);
-        if(!data)return;
-        const other: Container | undefined = id ? this.elementsById.get(id) : undefined;
-        if(other && other !== view)throw new Error(`id "${id}" is already used in ${this.name}`);
-
-        // Found by the view: when several trees share the data, an earlier one has changed data.id already.
-        this.elementsById.forEach((element, oldId) => {
-            if(element === view)this.elementsById.delete(oldId);
-        });
-        if(id) {
-            data.id = id;
-            this.elementsById.set(id, view);
-        } else {
-            delete data.id;
-        }
-        view.label = id;
-    }
-
     public isDestroyed(): boolean {
         return this.destroyed;
     }
@@ -125,6 +193,9 @@ export class UiTree {
         if(this.destroyed)return;
         this.destroyed = true;
         builtTrees.delete(this);
+        this.viewByData.forEach((view) => {
+            if(!view.destroyed && view !== this.root && !view.parent)view.destroy({ children: true });
+        });
         this.root.destroy({ children: true });
         notify();
     }
@@ -136,47 +207,12 @@ export class UiTree {
  * @param data - The tree of elements, see UiNodeData.
  */
 export function buildUi(data: UiNodeData, options: BuildUiOptions = {}): UiTree {
-    const name: string = options.name ?? "ui",
-        components: Record<string, UiComponent> = {},
-        dataByView: Map<Container, UiNodeData> = new Map(),
-        componentByView: Map<Container, UiComponent> = new Map(),
-        ids: Set<string> = new Set();
-
+    const components: Record<string, UiComponent> = {};
     Object.entries(options.components ?? {}).forEach(([type, component]) => {
         components[type] = toUiComponent(component);
     });
 
-    const build = (elementData: UiNodeData, path: string): Container => {
-        if(!elementData || typeof elementData.type !== "string") {
-            throw new Error(`UI: element ${path} has no "type"`);
-        }
-
-        const component: UiComponent | undefined = components[elementData.type] ?? getUiComponent(elementData.type);
-        if(!component)throw new Error(`UI: unknown component type "${elementData.type}" (${path})`);
-
-        const view: Container = component.create(elementData.props ?? {});
-        if(isAdaptiveView(view))bindToLayout(view);
-
-        if(elementData.id) {
-            if(ids.has(elementData.id))throw new Error(`UI: id "${elementData.id}" is used twice (${path})`);
-            ids.add(elementData.id);
-            view.label = elementData.id;
-        }
-        dataByView.set(view, elementData);
-        componentByView.set(view, component);
-
-        view.layout = elementData.layout ?? {};
-
-        (elementData.children ?? []).forEach((child: UiNodeData, index: number) => {
-            view.addChild(build(child, `${path} > ${child?.id ?? index}`));
-        });
-
-        return view;
-    };
-
-    const root: Container = build(data, name),
-        tree: UiTree = new UiTree(name, data, root, dataByView, componentByView);
-
+    const tree: UiTree = new UiTree(options.name ?? "ui", data, components);
     builtTrees.add(tree);
     notify();
     return tree;
