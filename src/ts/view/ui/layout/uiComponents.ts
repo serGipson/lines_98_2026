@@ -14,6 +14,25 @@ import type { UiProps } from "./uiData";
 /** Creates the PixiJS object for one element of the UI data. */
 export type UiComponentFactory = (props: UiProps) => Container;
 
+/** How the editor shows a prop: a texture path, a text, a number, an angle in degrees, a color or any JSON. */
+export type UiPropKind = "texture" | "text" | "number" | "angle" | "color" | "json";
+
+export interface UiPropDefinition {
+    name: string;
+    kind: UiPropKind;
+    /** One line for the editor's tooltip. */
+    hint?: string;
+}
+
+export interface UiComponent {
+    /** Creates the view from its props. */
+    create: UiComponentFactory;
+    /** Applies changed props to a view that exists (the editor changes props live). */
+    update?: (view: Container, props: UiProps) => void;
+    /** Props the editor offers to edit. */
+    props?: Array<UiPropDefinition>;
+}
+
 /** Views of the older adaptive system: they lay out their own content in setSize(). */
 export type AdaptiveView = UiContainer | UiSprite;
 
@@ -59,10 +78,8 @@ export function bindToLayout<T extends AdaptiveView>(view: T): T {
 
 /** "ui/arrow" is the frame "arrow" of the spritesheet "ui"; "dark_gradient" is a single image. */
 export function findTextureByPath(path: string): Texture {
-    const slash: number = path.indexOf("/");
-    return slash < 0
-        ? loader.findTexture(path)
-        : loader.findTexture(path.slice(0, slash), path.slice(slash + 1));
+    const { texture, frame } = splitTexturePath(path);
+    return loader.findTexture(texture, frame);
 }
 
 function splitTexturePath(path: string): { texture: string, frame?: string } {
@@ -72,7 +89,7 @@ function splitTexturePath(path: string): { texture: string, frame?: string } {
 
 /** Text of an element: "textKey" is a localization key, "text" is shown as is. */
 function readText(props: UiProps): string {
-    if(typeof props.textKey === "string")return localization.get(props.textKey);
+    if(typeof props.textKey === "string" && props.textKey)return localization.get(props.textKey);
     return props.text === undefined ? "" : String(props.text);
 }
 
@@ -80,77 +97,138 @@ function readNumber(value: unknown, fallback: number): number {
     return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
-const builtInComponents: Record<string, UiComponentFactory> = {
+function readColor(value: unknown, fallback: number): number {
+    try {
+        return new Color((value ?? fallback) as ColorSource).toNumber();
+    } catch(e) {
+        return fallback;
+    }
+}
+
+const TEXT_PROPS: Array<UiPropDefinition> = [
+    { name: "text", kind: "text", hint: "Shown as is" },
+    { name: "textKey", kind: "text", hint: "Localization key; wins over text" }
+];
+
+function updateText(view: Container, props: UiProps): void {
+    const text: UiText = view as UiText;
+    if(props.style)text.setStyle(props.style);
+    text.setMaxFontSize(readNumber(props.maxFontSize, 64));
+    text.setText(readText(props));
+}
+
+function updateButton(view: Container, props: UiProps): void {
+    const button: Button = view as Button;
+    if(typeof props.texture === "string" && props.texture) {
+        const { texture, frame } = splitTexturePath(props.texture);
+        button.setTexture(texture, frame);
+    }
+    if(typeof props.icon === "string" && props.icon)button.setIcon(splitTexturePath(props.icon));
+    button.setText(readText(props));
+}
+
+function updateIconButton(view: Container, props: UiProps): void {
+    const button: IconButton = view as IconButton;
+    button.setBackgroundTexture(findTextureByPath(
+        typeof props.background === "string" && props.background ? props.background : "ui/icon_btn_back"
+    ));
+    if(typeof props.icon === "string" && props.icon) {
+        button.setIcon({
+            ...splitTexturePath(props.icon),
+            rotation: readNumber(props.iconRotation, 0) * PI / 180
+        });
+    }
+}
+
+const builtInComponents: Record<string, UiComponent> = {
     /** Box that groups and aligns its children. */
-    container: () => new Container(),
-
-    /**
-     * Image. Layout scales it into its box; "objectFit": "contain" in the layout keeps proportions.
-     * props: texture ("ui/frame" or "image")
-     */
-    sprite: (props) => new Sprite(findTextureByPath(String(props.texture ?? ""))),
-
-    /**
-     * Solid rectangle, e.g. a panel background.
-     * props: color ("#000000" or 0x000000), alpha (0..1)
-     */
-    rect: (props) => new UiGraphics(
-        new Color((props.color ?? 0x000000) as ColorSource).toNumber(),
-        readNumber(props.alpha, 1)
-    ),
-
-    /**
-     * Text that shrinks to fit its box.
-     * props: text or textKey, style (text style), maxFontSize
-     */
-    text: (props) => {
-        const text: UiText = new UiText();
-        if(props.style)text.setStyle(props.style);
-        if(props.maxFontSize !== undefined)text.setMaxFontSize(readNumber(props.maxFontSize, 64));
-        text.setText(readText(props));
-        return text;
+    container: {
+        create: () => new Container()
     },
 
-    /**
-     * Big button with a text. Its height is always width / 2.5, so give it "aspectRatio": 2.5.
-     * props: text or textKey, texture ("ui/play_button"), icon ("ui/coin")
-     */
-    button: (props) => {
-        const button: Button = new Button();
-        if(typeof props.texture === "string") {
-            const { texture, frame } = splitTexturePath(props.texture);
-            button.setTexture(texture, frame);
-        }
-        if(typeof props.icon === "string")button.setIcon(splitTexturePath(props.icon));
-        button.setText(readText(props));
-        return button;
+    /** Image. Layout scales it into its box; "objectFit": "contain" in the layout keeps proportions. */
+    sprite: {
+        create: (props) => new Sprite(findTextureByPath(String(props.texture ?? ""))),
+        update: (view, props) => {
+            (view as Sprite).texture = findTextureByPath(String(props.texture ?? ""));
+            view.layout?.forceUpdate();
+        },
+        props: [{ name: "texture", kind: "texture", hint: "\"ui/frame\" (spritesheet/frame) or \"image\"" }]
     },
 
-    /**
-     * Square button with an icon.
-     * props: icon ("ui/arrow"), iconRotation (degrees), background ("ui/icon_btn_back")
-     */
-    iconButton: (props) => {
-        const button: IconButton = new IconButton();
-        if(typeof props.background === "string")button.setBackgroundTexture(findTextureByPath(props.background));
-        if(typeof props.icon === "string") {
-            button.setIcon({
-                ...splitTexturePath(props.icon),
-                rotation: readNumber(props.iconRotation, 0) * PI / 180
-            });
-        }
-        return button;
+    /** Solid rectangle, e.g. a panel background. */
+    rect: {
+        create: (props) => new UiGraphics(readColor(props.color, 0x000000), readNumber(props.alpha, 1)),
+        update: (view, props) => {
+            const rect: UiGraphics = view as UiGraphics;
+            rect.setColor(readColor(props.color, 0x000000));
+            rect.setAlpha(readNumber(props.alpha, 1));
+        },
+        props: [
+            { name: "color", kind: "color" },
+            { name: "alpha", kind: "number", hint: "0 (transparent) .. 1 (solid)" }
+        ]
+    },
+
+    /** Text that shrinks to fit its box. */
+    text: {
+        create: (props) => {
+            const text: UiText = new UiText();
+            updateText(text, props);
+            return text;
+        },
+        update: updateText,
+        props: [
+            ...TEXT_PROPS,
+            { name: "maxFontSize", kind: "number" },
+            { name: "style", kind: "json", hint: "Text style, e.g. {\"fill\": \"#ffffff\", \"stroke\": 0, \"strokeThickness\": 4}" }
+        ]
+    },
+
+    /** Big button with a text. Its height is always width / 2.5, so give it "aspectRatio": 2.5. */
+    button: {
+        create: (props) => {
+            const button: Button = new Button();
+            updateButton(button, props);
+            return button;
+        },
+        update: updateButton,
+        props: [
+            ...TEXT_PROPS,
+            { name: "texture", kind: "texture", hint: "Background, default \"ui/play_button\"" },
+            { name: "icon", kind: "texture", hint: "Icon next to the text" }
+        ]
+    },
+
+    /** Square button with an icon. */
+    iconButton: {
+        create: (props) => {
+            const button: IconButton = new IconButton();
+            updateIconButton(button, props);
+            return button;
+        },
+        update: updateIconButton,
+        props: [
+            { name: "icon", kind: "texture", hint: "\"ui/arrow\"" },
+            { name: "iconRotation", kind: "angle", hint: "Degrees" },
+            { name: "background", kind: "texture", hint: "Default \"ui/icon_btn_back\"" }
+        ]
     }
 };
 
-const registry: Map<string, UiComponentFactory> = new Map(Object.entries(builtInComponents));
+const registry: Map<string, UiComponent> = new Map(Object.entries(builtInComponents));
 
-/** Makes a component available to every UI description by its type name. */
-export function registerUiComponent(type: string, factory: UiComponentFactory): void {
-    registry.set(type, factory);
+/** A factory function is a component that can only be created (no live props, no editor fields). */
+export function toUiComponent(component: UiComponent | UiComponentFactory): UiComponent {
+    return typeof component === "function" ? { create: component } : component;
 }
 
-export function getUiComponent(type: string): UiComponentFactory | undefined {
+/** Makes a component available to every UI description by its type name. */
+export function registerUiComponent(type: string, component: UiComponent | UiComponentFactory): void {
+    registry.set(type, toUiComponent(component));
+}
+
+export function getUiComponent(type: string): UiComponent | undefined {
     return registry.get(type);
 }
 

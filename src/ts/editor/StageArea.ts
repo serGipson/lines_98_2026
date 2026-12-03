@@ -14,6 +14,8 @@ export class StageArea {
     readonly element: HTMLDivElement = document.createElement("div");
     private preset: ScreenPreset = SCREEN_PRESETS[0];
     private zoom: number = 1;
+    private attached: boolean = false;
+    private readonly presetListeners: Set<() => void> = new Set();
 
     constructor() {
         this.element.className = "ui-editor-stage";
@@ -21,6 +23,7 @@ export class StageArea {
 
     /** Moves the game into the area and makes it adapt to the area instead of the window. */
     public attach(): void {
+        this.attached = true;
         const gameDiv: HTMLElement | null = document.getElementById("gameDiv");
         if(gameDiv) {
             gameDiv.classList.add("ui-editor-game");
@@ -38,6 +41,11 @@ export class StageArea {
     public setPreset(preset: ScreenPreset): void {
         this.preset = preset;
         this.update();
+        this.presetListeners.forEach((listener) => listener());
+    }
+
+    public onPresetChange(listener: () => void): void {
+        this.presetListeners.add(listener);
     }
 
     public getZoom(): number {
@@ -53,6 +61,7 @@ export class StageArea {
     }
 
     public update(): void {
+        if(!this.attached)return;
         stage.checkDisplaySize();
 
         const availableWidth: number = this.element.clientWidth - AREA_PADDING * 2,

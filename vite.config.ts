@@ -8,6 +8,7 @@ import legacy from "@vitejs/plugin-legacy";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 import { GAME_TITLE, PLATFORM_HTML } from "./build.config.ts";
 import { assetpackPlugin } from "./scripts/assetpack/vitePlugin.js";
+import { uiEditorPlugin } from "./scripts/uiEditor/vitePlugin.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(ROOT, "src");
@@ -193,6 +194,8 @@ export default defineConfig(({ command, mode }) => {
             // First: builds src/res before the static copy picks it up.
             assetpackPlugin(),
             platformHtml(platform, buildInfo),
+            // Dev server only: lets the UI editor (?editor) save src/ts/view/layouts/*.json.
+            uiEditorPlugin({ layoutsDir: path.resolve(SRC, "ts/view/layouts") }),
             viteStaticCopy({
                 targets: STATIC_DIRS.map(([from, to]) => ({
                     src: `${from}/**/*`,

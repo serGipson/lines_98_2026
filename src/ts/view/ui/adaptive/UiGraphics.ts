@@ -23,6 +23,11 @@ export default class UiGraphics extends UiContainer {
         this.redraw();
     }
 
+    /** Opacity of the fill only (children keep theirs). */
+    public setAlpha(alpha: number): void {
+        this.graphics.alpha = alpha;
+    }
+
     public redraw(): void {
         if(!this.graphics)return;
 

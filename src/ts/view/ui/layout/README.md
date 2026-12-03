@@ -67,10 +67,16 @@ Add a component for every tree with `registerUiComponent(type, factory)`
 `npm run dev`, then open http://localhost:8000/?editor (dev builds only, not in production).
 
 - Screen presets in the toolbar: the game adapts to that window size; big screens are zoomed out.
-- Select mode (S): hover and click elements on the canvas or in the list; the inspector shows
-  the box layout computed for the element and the data it was built from.
+- Select mode (S): hover and click elements on the canvas or in the list.
+- Inspector: id, layout styles (grouped, with hints on the names) and props change live.
+  Empty field = not set. In number fields ↑/↓ step by 1 (Shift 10, Alt 0.1) and keep `%`.
+- Save (Ctrl+S / Cmd+S) writes `src/ts/view/layouts/<name>.json` in the same hand-written
+  format, so git diffs show only what changed; the page isn't reloaded. Closing the page
+  with unsaved changes asks first.
 - Play mode (P): clicks go to the game. All boxes (B) outlines every element. Esc deselects.
 - Only trees built with `buildUi()` show up; pass `name` so the editor knows their file.
+- A component shows its props in the inspector when it declares them (`props` in
+  `UiComponent`) and changes live when it has `update()`; others apply after a reload.
 
 ## Rules
 

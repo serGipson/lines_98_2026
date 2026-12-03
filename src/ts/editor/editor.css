@@ -266,3 +266,129 @@
     border-radius: 3px;
     white-space: nowrap;
 }
+
+/* Editing */
+
+.ui-editor-fields {
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    gap: 4px 8px;
+    align-items: center;
+}
+
+.ui-editor-fields .ui-editor-key {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: help;
+}
+
+.ui-editor-key.is-set {
+    color: var(--editor-text);
+    font-weight: 600;
+}
+
+.ui-editor-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 3px 6px;
+    font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--editor-text);
+    background: var(--editor-panel);
+    border: 1px solid var(--editor-line);
+    border-radius: 4px;
+    outline: none;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.ui-editor-input:focus {
+    border-color: var(--editor-hover);
+}
+
+.ui-editor-input::placeholder {
+    color: #5c6170;
+}
+
+.ui-editor-input.is-invalid {
+    border-color: #ff5c5c;
+    background: rgba(255, 92, 92, .1);
+}
+
+select.ui-editor-input {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.ui-editor-json {
+    resize: vertical;
+}
+
+.ui-editor-new-key {
+    font-family: inherit;
+}
+
+.ui-editor-color {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.ui-editor-color input[type="color"] {
+    flex: none;
+    width: 26px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--editor-line);
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+}
+
+.ui-editor-heading .ui-editor-id-input {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+}
+
+.ui-editor-notice,
+.ui-editor-note {
+    margin: 0 12px 8px;
+    padding: 6px 8px;
+    color: #ffd27a;
+    background: rgba(255, 176, 32, .1);
+    border-radius: 4px;
+}
+
+.ui-editor-note {
+    margin: 0 0 8px;
+}
+
+.ui-editor-status {
+    max-width: 40%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #7ad48a;
+}
+
+.ui-editor-status.is-error {
+    color: #ff7a7a;
+}
+
+.ui-editor .ui-editor-save {
+    background: var(--editor-selected);
+    border-color: var(--editor-selected);
+    color: #1c1d22;
+    font-weight: 600;
+}
+
+.ui-editor .ui-editor-save:disabled {
+    background: var(--editor-panel);
+    border-color: var(--editor-line);
+    color: var(--editor-muted);
+    font-weight: normal;
+    cursor: default;
+}
