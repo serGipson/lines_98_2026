@@ -19,7 +19,6 @@ const LANGUAGES = ["en", "ru"];
 const LOCALE_FILES = [
     "res/images/logo_${locale}-",
     "res/json/texts_${locale}-",
-    "../origins/static/json/localizations/${locale}/",
 ];
 
 // Static folders served in dev and copied to dist as-is: [from (relative to src), to (in dist)].
