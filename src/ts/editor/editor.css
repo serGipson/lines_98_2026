@@ -1,0 +1,268 @@
+/* UI editor (dev only, ?editor). Everything is prefixed so the game's styles stay untouched. */
+
+.ui-editor {
+    --editor-background: #1c1d22;
+    --editor-panel: #24262d;
+    --editor-line: #353844;
+    --editor-text: #d9dce3;
+    --editor-muted: #8a90a0;
+    --editor-hover: #4ea1ff;
+    --editor-selected: #ffb020;
+
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 260px 1fr 300px;
+    grid-template-rows: 40px 1fr;
+    grid-template-areas:
+        "toolbar toolbar toolbar"
+        "tree stage inspector";
+    font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--editor-text);
+    pointer-events: none;
+}
+
+.ui-editor > * {
+    pointer-events: auto;
+}
+
+.ui-editor button,
+.ui-editor select {
+    font: inherit;
+    color: var(--editor-text);
+    background: var(--editor-panel);
+    border: 1px solid var(--editor-line);
+    border-radius: 4px;
+    padding: 3px 8px;
+    cursor: pointer;
+}
+
+/* Toolbar */
+
+.ui-editor-toolbar {
+    grid-area: toolbar;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--editor-background);
+    border-bottom: 1px solid var(--editor-line);
+}
+
+.ui-editor-title {
+    font-weight: 600;
+}
+
+.ui-editor-switch {
+    display: flex;
+}
+
+.ui-editor-switch button {
+    border-radius: 0;
+}
+
+.ui-editor-switch button:first-child {
+    border-radius: 4px 0 0 4px;
+}
+
+.ui-editor-switch button:last-child {
+    border-radius: 0 4px 4px 0;
+    border-left: none;
+}
+
+.ui-editor-switch button.is-active {
+    background: var(--editor-hover);
+    border-color: var(--editor-hover);
+    color: #fff;
+}
+
+.ui-editor-toolbar label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.ui-editor-info {
+    margin-left: auto;
+    color: var(--editor-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Panels */
+
+.ui-editor-panel {
+    overflow: auto;
+    background: var(--editor-background);
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.ui-editor-tree {
+    grid-area: tree;
+    border-right: 1px solid var(--editor-line);
+}
+
+.ui-editor-inspector {
+    grid-area: inspector;
+    border-left: 1px solid var(--editor-line);
+}
+
+.ui-editor-panel-title {
+    position: sticky;
+    top: 0;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--editor-muted);
+    background: var(--editor-background);
+    border-bottom: 1px solid var(--editor-line);
+}
+
+.ui-editor-empty {
+    padding: 12px;
+    color: var(--editor-muted);
+}
+
+.ui-editor-tree-name {
+    padding: 8px 12px 4px;
+    color: var(--editor-muted);
+    font-weight: 600;
+}
+
+.ui-editor-row {
+    display: flex;
+    gap: 6px;
+    padding: 3px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    border-left: 2px solid transparent;
+}
+
+.ui-editor-row.is-hovered {
+    background: rgba(78, 161, 255, .12);
+}
+
+.ui-editor-row.is-selected {
+    background: rgba(255, 176, 32, .16);
+    border-left-color: var(--editor-selected);
+}
+
+.ui-editor-row.is-hidden {
+    opacity: .45;
+}
+
+.ui-editor-id {
+    font-weight: 600;
+}
+
+.ui-editor-type {
+    color: var(--editor-muted);
+}
+
+.ui-editor-heading {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 12px;
+    font-size: 14px;
+}
+
+.ui-editor-section {
+    padding: 4px 12px 12px;
+}
+
+.ui-editor-section-title {
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--editor-muted);
+}
+
+.ui-editor-values {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 12px;
+}
+
+.ui-editor-key {
+    color: var(--editor-muted);
+}
+
+.ui-editor-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    word-break: break-all;
+}
+
+/* Stage area: the game canvas, centered and zoomed out when it does not fit */
+
+.ui-editor-stage {
+    grid-area: stage;
+    position: relative;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.ui-editor-game {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    /* Absolutely placed at 50% it would only get half of the area and squeeze the canvas. */
+    width: max-content;
+    transform-origin: center;
+    pointer-events: auto;
+}
+
+/* reset.css limits canvases to their parent; the editor zooms the canvas itself. */
+.ui-editor-game canvas {
+    max-width: none;
+}
+
+/* Boxes over the canvas */
+
+.ui-editor-catcher {
+    position: fixed;
+    z-index: 11;
+    cursor: crosshair;
+}
+
+.ui-editor-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+}
+
+.ui-editor-box {
+    position: fixed;
+    box-sizing: border-box;
+}
+
+.ui-editor-box.is-outline {
+    border: 1px dotted rgba(255, 255, 255, .45);
+}
+
+.ui-editor-box.is-hovered {
+    border: 1px dashed var(--editor-hover, #4ea1ff);
+    background: rgba(78, 161, 255, .1);
+}
+
+.ui-editor-box.is-selected {
+    border: 2px solid var(--editor-selected, #ffb020);
+}
+
+.ui-editor-box-label {
+    position: fixed;
+    padding: 1px 6px;
+    font: 11px/16px system-ui, -apple-system, sans-serif;
+    color: #1c1d22;
+    background: #ffb020;
+    border-radius: 3px;
+    white-space: nowrap;
+}

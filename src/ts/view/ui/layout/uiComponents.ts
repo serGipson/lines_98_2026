@@ -19,6 +19,11 @@ export type AdaptiveView = UiContainer | UiSprite;
 
 const boundViews: WeakSet<Container> = new WeakSet();
 
+/** True for views whose position inside the layout box is set by bindToLayout (an anchor offset). */
+export function isBoundToLayout(view: Container): boolean {
+    return boundViews.has(view);
+}
+
 export function isAdaptiveView(view: Container): view is AdaptiveView {
     return view instanceof UiContainer || view instanceof UiSprite;
 }

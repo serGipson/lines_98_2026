@@ -36,6 +36,10 @@ class Stage {
     private app: Application = new Application();
     private initPromise: Promise<void> | null = null;
     private ready: boolean = false;
+    private readyCallbacks: Array<() => void> = [];
+
+    /** Where the size of the screen comes from; the UI editor replaces it to preview other devices. */
+    private viewportSource: () => Size = getDocumentViewport;
 
     constructor() {
         this.disableContextMenu();
@@ -58,9 +62,27 @@ class Stage {
             }).then(() => {
                 this.ready = true;
                 this.initApp();
+                this.readyCallbacks.splice(0).forEach((callback) => callback());
             });
         }
         return this.initPromise;
+    }
+
+    /** Resolves once the renderer exists, without starting it (init() stays the game's job). */
+    public whenReady(): Promise<void> {
+        if(this.ready)return Promise.resolve();
+        return new Promise((resolve) => this.readyCallbacks.push(resolve));
+    }
+
+    /** The canvas, or null before init. */
+    public getCanvas(): HTMLCanvasElement | null {
+        return this.ready ? this.app.canvas : null;
+    }
+
+    /** Replaces the screen size the game adapts to (null: the browser window again). */
+    public setViewportSource(source: (() => Size) | null): void {
+        this.viewportSource = source || getDocumentViewport;
+        this.checkDisplaySize();
     }
 
     public pause(): void {
@@ -130,8 +152,9 @@ class Stage {
     }
 
     public checkDisplaySize(): void {
-        const h: number = Math.max(document.documentElement.clientHeight, 2),
-            fullWidth: number = Math.max(document.documentElement.clientWidth, 2),
+        const viewport: Size = this.viewportSource(),
+            h: number = Math.max(viewport.height, 2),
+            fullWidth: number = Math.max(viewport.width, 2),
             w: number = Math.min(fullWidth, Math.floor(h * .65));//fullWidth
         if(Math.abs(w - this.getWidth()) < Number.EPSILON && Math.abs(h  - this.getHeight()) < Number.EPSILON)return;
         this.setSize(w, h);
@@ -181,6 +204,13 @@ class Stage {
         this.app.renderer.resize(w, h);
     }
 };
+
+function getDocumentViewport(): Size {
+    return {
+        width: document.documentElement.clientWidth,
+        height: document.documentElement.clientHeight
+    };
+}
 
 export const stage = new Stage();
 

@@ -16,7 +16,10 @@ export class InfoPanel extends UiContainer {
     /** Builds the panel; needs the renderer to be ready (layout loads Yoga during its init). */
     public init(data: InfoPanelInitData): void {
         this.ui = buildUi(infoPanelUi as UiNodeData, {
-            nextBalls: () => this.ballsInfo
+            name: "infoPanel",
+            components: {
+                nextBalls: () => this.ballsInfo
+            }
         });
         this.ui.get<IconButton>("cancelButton").setCallback(data.cancelCallback);
         this.ui.get<IconButton>("backStepButton").setCallback(data.backStepCallback);

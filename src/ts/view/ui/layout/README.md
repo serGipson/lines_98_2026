@@ -8,8 +8,9 @@ so there is no `resize()` math: sizes in `%`, `gap`, `min`/`max`, alignment.
 import panelUi from "../layouts/myPanel.json";
 
 const ui = buildUi(panelUi as UiNodeData, {
+    name: "myPanel", // the file name in src/ts/view/layouts
     // Views used only by this panel (any UiContainer works).
-    nextBalls: () => this.ballsInfo
+    components: { nextBalls: () => this.ballsInfo }
 });
 ui.get<IconButton>("settingsButton").setCallback(() => menus.open(SETTINGS_MENU_NAME));
 this.addChild(ui.root);
@@ -42,7 +43,7 @@ Example: `src/ts/view/layouts/infoPanel.json` (used by `field/InfoPanel.ts`).
 | `iconButton` | `icon`, `iconRotation` (degrees), `background`                 |
 
 Add a component for every tree with `registerUiComponent(type, factory)`
-(uiComponents.ts) or for one tree with the second argument of `buildUi()`.
+(uiComponents.ts) or for one tree with `components` in the options of `buildUi()`.
 
 ## Layout cheat sheet
 
@@ -60,6 +61,16 @@ Add a component for every tree with `registerUiComponent(type, factory)`
     "position": "absolute", "left": 0, "bottom": 0
 }
 ```
+
+## Editor
+
+`npm run dev`, then open http://localhost:8000/?editor (dev builds only, not in production).
+
+- Screen presets in the toolbar: the game adapts to that window size; big screens are zoomed out.
+- Select mode (S): hover and click elements on the canvas or in the list; the inspector shows
+  the box layout computed for the element and the data it was built from.
+- Play mode (P): clicks go to the game. All boxes (B) outlines every element. Esc deselects.
+- Only trees built with `buildUi()` show up; pass `name` so the editor knows their file.
 
 ## Rules
 
