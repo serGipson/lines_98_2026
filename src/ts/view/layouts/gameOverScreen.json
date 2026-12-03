@@ -1,0 +1,84 @@
+{
+    "type": "container",
+    "layout": { "flexDirection": "column", "alignItems": "center", "justifyContent": "center", "padding": "5%" },
+    "children": [
+        {
+            "id": "backdrop",
+            "type": "rect",
+            "props": { "color": "#000000", "alpha": 0.85 },
+            "layout": { "position": "absolute", "left": 0, "top": 0, "width": "100%", "height": "100%" }
+        },
+        {
+            "id": "panel",
+            "type": "rect",
+            "props": { "color": "#2c2d32", "radius": 24, "borderColor": "#f05546", "borderWidth": 4 },
+            "layout": {
+                "flexDirection": "column",
+                "alignItems": "center",
+                "gap": 12,
+                "padding": 24,
+                "width": "100%",
+                "maxWidth": 420,
+                "transformOrigin": "center"
+            },
+            "children": [
+                {
+                    "id": "title",
+                    "type": "label",
+                    "props": {
+                        "textKey": "game_over",
+                        "style": {
+                            "fontSize": 52,
+                            "fill": ["#ffc2c4", "#f05546", "#f05546"],
+                            "stroke": "#2c2d32",
+                            "strokeThickness": 4
+                        }
+                    },
+                    "layout": { "width": "100%", "height": 64, "objectPosition": "center", "transformOrigin": "center" }
+                },
+                {
+                    "id": "scoreCaption",
+                    "type": "label",
+                    "props": {
+                        "textKey": "score",
+                        "style": { "fontSize": 28, "fill": "#cccccc" }
+                    },
+                    "layout": { "width": "100%", "height": 32, "objectPosition": "center" }
+                },
+                {
+                    "id": "score",
+                    "type": "label",
+                    "props": {
+                        "text": "0",
+                        "style": { "fontSize": 96, "stroke": 0, "strokeThickness": 6 }
+                    },
+                    "layout": { "width": "100%", "height": 104, "objectPosition": "center", "transformOrigin": "center" }
+                },
+                {
+                    "id": "newRecord",
+                    "type": "label",
+                    "props": {
+                        "textKey": "new_record",
+                        "style": { "fontSize": 36, "fill": "#ffd700", "stroke": 0, "strokeThickness": 4 }
+                    },
+                    "layout": { "width": "100%", "height": 44, "objectPosition": "center", "transformOrigin": "center" }
+                },
+                {
+                    "id": "best",
+                    "type": "label",
+                    "props": {
+                        "textKey": "best_score_$",
+                        "style": { "fontSize": 28, "fill": "#ffd700" }
+                    },
+                    "layout": { "width": "100%", "height": 36, "objectPosition": "center" }
+                },
+                {
+                    "id": "playButton",
+                    "type": "button",
+                    "props": { "textKey": "play_again", "icon": "ui/refresh", "color": "#2a92e7" },
+                    "layout": { "width": "100%", "height": 64, "marginTop": 12, "transformOrigin": "center" }
+                }
+            ]
+        }
+    ]
+}

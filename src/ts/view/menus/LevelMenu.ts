@@ -13,10 +13,10 @@ export class LevelMenu extends Menu {
 
         mainField.show();
 
-        // start() resolves only when the game is over. The menu must not wait for it:
+        // run() never ends (game after game). The menu must not wait for it:
         // MenusContainer keeps its input-blocking cover until open() resolves,
         // and game.ts waits for the menu before calling adapter.gameReady().
-        mainField.start();
+        mainField.run();
 
         return super.open();
     }

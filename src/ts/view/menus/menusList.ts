@@ -2,7 +2,6 @@ import AchivesWindow from "./AchivesWindow";
 import AuthWindow from "./AuthWindow";
 import LeaderBoardWindow from "./leaderboard/LeaderboardWindow";
 import { LevelMenu } from "./LevelMenu";
-import { LoseWindow } from "./LoseWindow";
 import { MainMenu } from "./MainMenu";
 
 export const MAIN_MENUS_CONTAINER_NAME: string = "main_menus_container";
@@ -12,7 +11,6 @@ export const TOP_MENUS_CONTAINER_NAME: string = "top_menus_container";
 export const MAIN_MENU_NAME: string = "main_menu";
 export const LEVEL_MENU_NAME: string = "level_menu";
 
-export const LOSE_WINDOW_NAME: string = "lose_window";
 export const LEADERBOARD_WINDOW_NAME: string = "leaderboard_window";
 export const ACHIVES_WINDOW_NAME: string = "achives_window";
 
@@ -32,7 +30,6 @@ export const MENUS_CONTAINERS_MASK: {
         [LEVEL_MENU_NAME]: LevelMenu
     },
     [MIDDLE_MENUS_CONTAINER_NAME]: {
-        [LOSE_WINDOW_NAME]: LoseWindow,
         [LEADERBOARD_WINDOW_NAME]: LeaderBoardWindow,
         [ACHIVES_WINDOW_NAME]: AchivesWindow
     },
