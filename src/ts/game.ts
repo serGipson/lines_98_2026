@@ -5,7 +5,7 @@ import { preloader } from "./view/preloader";
 import { lazyAdsShowPreroll, lazyLoadStartResources } from "./lazyLoaders";
 import { combinator } from "./view/combinator";
 import { menus } from "./view/menus/menus";
-import { LEVEL_MENU_NAME, SETTINGS_MENU_NAME } from "./view/menus/menusList";
+import { LEVEL_MENU_NAME } from "./view/menus/menusList";
 import { daysCounter } from "./logic/daysCounter";
 import { lazyCheckScore } from "./logic/checkScore";
 import { ads } from "./logic/ads";

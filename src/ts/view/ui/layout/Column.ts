@@ -34,4 +34,4 @@ export class Column extends List {
             child.x = (this.columnWidth - child.width) * .5 - offsetX;
         });
     }
-}
+};
