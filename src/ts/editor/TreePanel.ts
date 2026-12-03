@@ -5,7 +5,7 @@ import type { UiNodeData } from "../ui/uiData";
 import { EditorDocuments } from "./EditorDocuments";
 import { EditorElement, EditorState } from "./EditorState";
 import { isShown } from "./layoutBox";
-import { contains, DataPlace, findPlace } from "./uiDataEdits";
+import { canHoldChildren, contains, DataPlace, findPlace } from "./uiDataEdits";
 
 const INDENT: number = 14;
 
@@ -167,13 +167,13 @@ export class TreePanel {
 
         const rect: DOMRect = row.getBoundingClientRect(),
             ratio: number = (event.clientY - rect.top) / rect.height,
-            canHoldChildren: boolean = target.type === "container" || !!target.children?.length,
+            holdsChildren: boolean = canHoldChildren(target),
             isRoot: boolean = findPlace(tree.data, target) === null;
 
         if(isRoot)return "inside";
         if(ratio < .25)return "before";
         if(ratio > .75)return "after";
-        if(canHoldChildren)return "inside";
+        if(holdsChildren)return "inside";
         return ratio < .5 ? "before" : "after";
     }
 

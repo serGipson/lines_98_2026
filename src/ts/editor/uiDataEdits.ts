@@ -1,5 +1,13 @@
 import type { UiNodeData } from "../ui/uiData";
 
+/** Component types meant to hold children (the editor drops and adds elements into them). */
+const CONTAINER_TYPES: ReadonlyArray<string> = ["container", "rect", "scroll"];
+
+/** True when elements may be put inside this one: a container type, or anything that already has children. */
+export function canHoldChildren(data: UiNodeData): boolean {
+    return CONTAINER_TYPES.includes(data.type) || !!data.children?.length;
+}
+
 /** Where an element sits: its parent's data and its index among the parent's children. */
 export interface DataPlace {
     parent: UiNodeData;

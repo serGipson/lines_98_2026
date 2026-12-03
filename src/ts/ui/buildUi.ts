@@ -1,5 +1,6 @@
 import { Container } from "pixi.js";
 import type { LayoutStyles } from "@pixi/layout";
+import { LayoutContainer } from "@pixi/layout/components";
 import { Size } from "../interfaces";
 import {
     bindToLayout,
@@ -131,13 +132,14 @@ export class UiTree {
             this.syncElement(child, `${path} > ${child?.id ?? index}`)
         );
         // Children of the data go after the view's own children (a button's background and icon).
-        const ownCount: number = view.children.filter((child) => !this.dataByView.has(child)).length;
+        const parent: Container = contentParentOf(view),
+            ownCount: number = parent.children.filter((child) => !this.dataByView.has(child)).length;
         children.forEach((child: Container, index: number) => {
             const target: number = ownCount + index;
-            if(child.parent === view && view.getChildIndex(child) === target)return;
+            if(child.parent === parent && parent.getChildIndex(child) === target)return;
             // Removed and added (not just reordered): layout takes the order from "added".
             child.removeFromParent();
-            view.addChildAt(child, Math.min(target, view.children.length));
+            parent.addChildAt(child, Math.min(target, parent.children.length));
         });
 
         return view;
@@ -199,6 +201,11 @@ export class UiTree {
         this.root.destroy({ children: true });
         notify();
     }
+}
+
+/** Where the children of a view live: a LayoutContainer (scroll) keeps them in its overflowContainer. */
+export function contentParentOf(view: Container): Container {
+    return view instanceof LayoutContainer ? view.overflowContainer : view;
 }
 
 /**

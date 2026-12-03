@@ -1,5 +1,6 @@
 import { Color, ColorSource, Container, Sprite, Text, Texture } from "pixi.js";
 import type { Layout } from "@pixi/layout";
+import { LayoutContainer } from "@pixi/layout/components";
 import { loader } from "../logic/loader";
 import { localization } from "../logic/localization";
 import { PI } from "../constants";
@@ -185,13 +186,22 @@ const builtInComponents: Record<string, UiComponent> = {
 
     /** Image. Layout scales it into its box; "objectFit": "contain" in the layout keeps proportions. */
     sprite: {
-        create: (props) => new Sprite(findTextureByPath(String(props.texture ?? ""))),
+        create: (props) => new Sprite(readTexture(props.texture) ?? Texture.EMPTY),
         update: (view, props) => {
-            (view as Sprite).texture = findTextureByPath(String(props.texture ?? ""));
+            (view as Sprite).texture = readTexture(props.texture) ?? Texture.EMPTY;
             view.layout?.forceUpdate();
         },
-        props: [{ name: "texture", kind: "texture", hint: "\"ui/frame\" (spritesheet/frame) or \"image\"" }],
+        props: [{ name: "texture", kind: "texture", hint: "\"ui/frame\" (spritesheet/frame) or \"image\"; empty = set by code" }],
         defaults: { props: { texture: "ui/icon_btn_back" }, layout: { width: 64, height: 64, objectFit: "contain" } }
+    },
+
+    /**
+     * Box that scrolls its children (drag or mouse wheel) when they don't fit.
+     * Needs "overflow": "scroll" and a size; "backgroundColor" and "borderRadius" work too.
+     */
+    scroll: {
+        create: () => new LayoutContainer(),
+        defaults: { layout: { width: 200, height: 200, overflow: "scroll", flexDirection: "column", gap: 8 } }
     },
 
     /** Filled (rounded) rectangle; it can hold children, so it also works as a panel. */

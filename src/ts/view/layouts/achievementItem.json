@@ -1,0 +1,116 @@
+{
+    "type": "rect",
+    "props": { "color": "#666666", "radius": 20 },
+    "layout": {
+        "flexDirection": "row",
+        "alignItems": "center",
+        "gap": 12,
+        "padding": 12,
+        "width": "100%",
+        "height": 128,
+        "flexShrink": 0
+    },
+    "children": [
+        {
+            "id": "icon",
+            "type": "sprite",
+            "props": { "texture": "" },
+            "layout": { "width": 56, "height": 56, "objectFit": "contain", "flexShrink": 0 }
+        },
+        {
+            "id": "texts",
+            "type": "container",
+            "layout": {
+                "flexDirection": "column",
+                "justifyContent": "center",
+                "gap": 4,
+                "flexGrow": 1,
+                "flexBasis": 0,
+                "height": "100%"
+            },
+            "children": [
+                {
+                    "id": "title",
+                    "type": "label",
+                    "props": {
+                        "text": "Title",
+                        "style": { "fontSize": 26, "stroke": 0, "strokeThickness": 3 },
+                        "align": "left"
+                    },
+                    "layout": { "width": "100%", "height": "28%", "objectPosition": "left" }
+                },
+                {
+                    "id": "description",
+                    "type": "label",
+                    "props": {
+                        "text": "Description",
+                        "wrap": true,
+                        "align": "left",
+                        "style": { "fontSize": 18, "fill": "#eeeeee" }
+                    },
+                    "layout": { "width": "100%", "height": "44%", "objectPosition": "left" }
+                },
+                {
+                    "id": "progress",
+                    "type": "label",
+                    "props": {
+                        "text": "0 / 1",
+                        "align": "left",
+                        "style": { "fontSize": 18, "fill": "#ffd700" }
+                    },
+                    "layout": { "width": "100%", "height": "18%", "objectPosition": "left" }
+                }
+            ]
+        },
+        {
+            "id": "side",
+            "type": "container",
+            "layout": {
+                "flexDirection": "column",
+                "alignItems": "center",
+                "justifyContent": "center",
+                "gap": 8,
+                "width": 100,
+                "height": "100%",
+                "flexShrink": 0
+            },
+            "children": [
+                {
+                    "id": "prize",
+                    "type": "container",
+                    "layout": {
+                        "flexDirection": "row",
+                        "alignItems": "center",
+                        "justifyContent": "center",
+                        "gap": 4,
+                        "width": "100%",
+                        "height": 36
+                    },
+                    "children": [
+                        {
+                            "id": "prizeIcon",
+                            "type": "sprite",
+                            "props": { "texture": "ui/coin" },
+                            "layout": { "width": 32, "height": 32, "objectFit": "contain" }
+                        },
+                        {
+                            "id": "prizeCount",
+                            "type": "label",
+                            "props": {
+                                "text": "10",
+                                "style": { "fontSize": 24, "stroke": 0, "strokeThickness": 3 }
+                            },
+                            "layout": { "width": 56, "height": "80%", "objectPosition": "left" }
+                        }
+                    ]
+                },
+                {
+                    "id": "getButton",
+                    "type": "button",
+                    "props": { "textKey": "get", "color": "#ff9f1c" },
+                    "layout": { "width": "100%", "height": 44 }
+                }
+            ]
+        }
+    ]
+}

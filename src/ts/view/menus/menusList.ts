@@ -1,22 +1,10 @@
-import AchivesWindow from "./AchivesWindow";
-import AuthWindow from "./AuthWindow";
-import LeaderBoardWindow from "./leaderboard/LeaderboardWindow";
 import { LevelMenu } from "./LevelMenu";
-import { MainMenu } from "./MainMenu";
 
 export const MAIN_MENUS_CONTAINER_NAME: string = "main_menus_container";
 export const MIDDLE_MENUS_CONTAINER_NAME: string = "middle_menus_container";
 export const TOP_MENUS_CONTAINER_NAME: string = "top_menus_container";
 
-export const MAIN_MENU_NAME: string = "main_menu";
 export const LEVEL_MENU_NAME: string = "level_menu";
-
-export const LEADERBOARD_WINDOW_NAME: string = "leaderboard_window";
-export const ACHIVES_WINDOW_NAME: string = "achives_window";
-
-export const COLLECT_MASTERY_WINDOW_NAME: string = "collect_mastery_window";
-export const AUTH_WINDOW_NAME: string = "auth_window";
-export const ADS_PAUSE_WINDOW_NAME: string = "ads_pause_window";
 
 export const MENUS_CONTAINERS_STACK: Array<string> = [MAIN_MENUS_CONTAINER_NAME, MIDDLE_MENUS_CONTAINER_NAME, TOP_MENUS_CONTAINER_NAME];
 
@@ -26,14 +14,8 @@ export const MENUS_CONTAINERS_MASK: {
     };
 } = {
     [MAIN_MENUS_CONTAINER_NAME]: {
-        [MAIN_MENU_NAME]: MainMenu,
         [LEVEL_MENU_NAME]: LevelMenu
     },
-    [MIDDLE_MENUS_CONTAINER_NAME]: {
-        [LEADERBOARD_WINDOW_NAME]: LeaderBoardWindow,
-        [ACHIVES_WINDOW_NAME]: AchivesWindow
-    },
-    [TOP_MENUS_CONTAINER_NAME]: {
-        [AUTH_WINDOW_NAME]: AuthWindow,
-    },
+    [MIDDLE_MENUS_CONTAINER_NAME]: {},
+    [TOP_MENUS_CONTAINER_NAME]: {}
 };

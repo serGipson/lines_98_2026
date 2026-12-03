@@ -6,6 +6,7 @@ import { EditCommand, EditHistory } from "./EditHistory";
 import type { EditorElement } from "./EditorState";
 import { formatLayoutJson } from "./formatLayoutJson";
 import {
+    canHoldChildren,
     cloneWithNewIds,
     collectIds,
     contains,
@@ -148,7 +149,7 @@ export class EditorDocuments {
 
         const target: UiNodeData = (selected && tree.getData(selected.view)) || tree.data,
             place: DataPlace | null = findPlace(tree.data, target),
-            intoTarget: boolean = target.type === "container" || !!target.children?.length || !place;
+            intoTarget: boolean = canHoldChildren(target) || !place;
         const parent: UiNodeData = intoTarget ? target : place!.parent,
             index: number = intoTarget ? (target.children?.length ?? 0) : place!.index + 1;
 
