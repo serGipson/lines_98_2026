@@ -128,9 +128,33 @@
 }
 
 .ui-editor-tree-name {
-    padding: 8px 12px 4px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 12px 4px 4px;
     color: var(--editor-muted);
     font-weight: 600;
+}
+
+/* Fold arrow of a tree or of an element with children. */
+.ui-editor-toggle {
+    flex: 0 0 16px;
+    width: 16px;
+    text-align: center;
+    color: var(--editor-muted);
+    cursor: pointer;
+    user-select: none;
+    border-radius: 3px;
+}
+
+.ui-editor-toggle:hover {
+    color: inherit;
+    background: rgba(255, 255, 255, .1);
+}
+
+.ui-editor-toggle.is-empty {
+    cursor: inherit;
+    background: none;
 }
 
 .ui-editor-row {

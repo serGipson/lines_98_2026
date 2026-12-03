@@ -20,7 +20,8 @@ export interface TreePanelActions {
 
 /**
  * Left panel: every built UI tree with its elements. Hover and click pick elements,
- * "+ Add" puts a new one in, rows can be dragged to another place.
+ * "+ Add" puts a new one in, rows can be dragged to another place. The arrows fold
+ * an element's children (or a whole tree) away; Alt + click folds or unfolds all levels.
  */
 export class TreePanel {
     readonly element: HTMLDivElement = document.createElement("div");
@@ -30,6 +31,13 @@ export class TreePanel {
     private readonly list: HTMLDivElement = document.createElement("div");
     private rows: Map<Container, HTMLDivElement> = new Map();
     private dragged: EditorElement | null = null;
+    /**
+     * Unfolded elements and trees; everything starts folded. Kept by their data,
+     * so they stay open when the list is built again.
+     */
+    private readonly expanded: WeakSet<UiNodeData | UiTree> = new WeakSet();
+    /** The selection the list was last unfolded for; folding its parents afterwards is the user's choice. */
+    private revealedFor: Container | null = null;
 
     constructor(state: EditorState, documents: EditorDocuments, actions: TreePanelActions) {
         this.state = state;
@@ -79,11 +87,15 @@ export class TreePanel {
         }
 
         trees.forEach((tree) => {
-            const header: HTMLDivElement = document.createElement("div");
+            const header: HTMLDivElement = document.createElement("div"),
+                folded: boolean = !this.expanded.has(tree);
             header.className = "ui-editor-tree-name";
-            header.textContent = `${tree.name}.json`;
+            header.append(
+                this.createToggle(folded, (all) => this.toggle(tree, all ? [tree, ...allNodes(tree.data)] : [tree])),
+                `${tree.name}.json`
+            );
             this.list.append(header);
-            this.renderElement(tree, tree.data, 0);
+            if(!folded)this.renderElement(tree, tree.data, 0);
         });
         this.updateHighlight();
     }
@@ -92,9 +104,14 @@ export class TreePanel {
         const view: Container | undefined = tree.findView(data);
         if(!view)return;
 
-        const row: HTMLDivElement = document.createElement("div");
+        const row: HTMLDivElement = document.createElement("div"),
+            hasChildren: boolean = !!data.children?.length,
+            folded: boolean = hasChildren && !this.expanded.has(data);
         row.className = "ui-editor-row";
-        row.style.paddingLeft = `${8 + depth * INDENT}px`;
+        row.style.paddingLeft = `${4 + depth * INDENT}px`;
+        row.append(hasChildren
+            ? this.createToggle(folded, (all) => this.toggle(data, all ? allNodes(data) : [data]))
+            : this.createToggleSpace());
 
         if(data.id) {
             const id: HTMLSpanElement = document.createElement("span");
@@ -114,7 +131,54 @@ export class TreePanel {
         this.list.append(row);
         this.rows.set(view, row);
 
-        data.children?.forEach((child) => this.renderElement(tree, child, depth + 1));
+        if(!folded)data.children?.forEach((child) => this.renderElement(tree, child, depth + 1));
+    }
+
+    /** The arrow: ▸ folded, ▾ open. The click doesn't select the row. */
+    private createToggle(folded: boolean, onToggle: (all: boolean) => void): HTMLSpanElement {
+        const toggle: HTMLSpanElement = document.createElement("span");
+        toggle.className = "ui-editor-toggle";
+        toggle.textContent = folded ? "▸" : "▾";
+        toggle.title = folded ? "Show the children (Alt: all levels)" : "Hide the children (Alt: all levels)";
+        toggle.addEventListener("click", (event: MouseEvent) => {
+            event.stopPropagation();
+            onToggle(event.altKey);
+        });
+        return toggle;
+    }
+
+    /** Takes the arrow's place in rows without children, so the names stay in line. */
+    private createToggleSpace(): HTMLSpanElement {
+        const space: HTMLSpanElement = document.createElement("span");
+        space.className = "ui-editor-toggle is-empty";
+        return space;
+    }
+
+    /** Opens or folds the first target and makes the rest match it (the rest: deeper levels for Alt + click). */
+    private toggle(target: UiNodeData | UiTree, targets: Array<UiNodeData | UiTree>): void {
+        const open: boolean = !this.expanded.has(target);
+        targets.forEach((item) => open ? this.expanded.add(item) : this.expanded.delete(item));
+        this.render();
+    }
+
+    /** Unfolds one element or tree; true when it was folded. */
+    private open(target: UiNodeData | UiTree): boolean {
+        if(this.expanded.has(target))return false;
+        this.expanded.add(target);
+        return true;
+    }
+
+    /** Unfolds the tree and every parent of the element, so its row is in the list. */
+    private reveal(element: EditorElement): boolean {
+        const data: UiNodeData | undefined = element.tree.getData(element.view);
+        if(!data)return false;
+        let changed: boolean = this.open(element.tree),
+            place: DataPlace | null = findPlace(element.tree.data, data);
+        while(place) {
+            changed = this.open(place.parent) || changed;
+            place = findPlace(element.tree.data, place.parent);
+        }
+        return changed;
     }
 
     private initDrag(row: HTMLDivElement, tree: UiTree, view: Container, data: UiNodeData): void {
@@ -182,8 +246,19 @@ export class TreePanel {
     }
 
     private updateHighlight(): void {
+        const selectedElement: EditorElement | null = this.state.getSelected();
+        // A new selection inside a folded element (picked on the stage): open the way to it once.
+        if(selectedElement?.view !== this.revealedFor) {
+            this.revealedFor = selectedElement?.view ?? null;
+            if(selectedElement && !this.rows.has(selectedElement.view) && this.reveal(selectedElement)) {
+                // render() comes back here with the row in the list.
+                this.render();
+                return;
+            }
+        }
+
         const hovered: Container | undefined = this.state.getHovered()?.view,
-            selected: Container | undefined = this.state.getSelected()?.view;
+            selected: Container | undefined = selectedElement?.view;
         this.rows.forEach((row, view) => {
             row.classList.toggle("is-hovered", view === hovered);
             row.classList.toggle("is-selected", view === selected);
@@ -191,4 +266,11 @@ export class TreePanel {
         });
         if(selected)this.rows.get(selected)?.scrollIntoView({ block: "nearest" });
     }
+}
+
+/** The node and everything inside it that has children. */
+function allNodes(data: UiNodeData): Array<UiNodeData> {
+    const result: Array<UiNodeData> = data.children?.length ? [data] : [];
+    data.children?.forEach((child) => result.push(...allNodes(child)));
+    return result;
 }
