@@ -19,7 +19,10 @@
         {
             "id": "count",
             "type": "text",
-            "props": { "text": "100", "style": { "fill": "#ffffff", "stroke": 0, "strokeThickness": 5 } },
+            "props": {
+                "text": "100",
+                "style": { "fill": "#ffffff", "stroke": 0, "strokeThickness": 5 }
+            },
             "layout": { "height": "70%", "flexGrow": 1 }
         }
     ]

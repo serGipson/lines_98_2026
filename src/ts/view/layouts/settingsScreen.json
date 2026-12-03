@@ -1,0 +1,97 @@
+{
+    "type": "container",
+    "layout": { "flexDirection": "column", "alignItems": "center", "justifyContent": "center", "padding": "5%" },
+    "children": [
+        {
+            "id": "backdrop",
+            "type": "rect",
+            "props": { "color": "#111111", "alpha": 0.85 },
+            "layout": { "position": "absolute", "left": 0, "top": 0, "width": "100%", "height": "100%" }
+        },
+        {
+            "id": "panel",
+            "type": "rect",
+            "props": { "color": "#0d5436", "radius": 24, "borderColor": "#3de58b", "borderWidth": 4 },
+            "layout": {
+                "flexDirection": "column",
+                "alignItems": "center",
+                "gap": 24,
+                "padding": 24,
+                "width": "100%",
+                "maxWidth": 420,
+                "transformOrigin": "center"
+            },
+            "children": [
+                {
+                    "id": "header",
+                    "type": "container",
+                    "layout": {
+                        "flexDirection": "row",
+                        "justifyContent": "center",
+                        "alignItems": "center",
+                        "width": "100%",
+                        "height": 56
+                    },
+                    "children": [
+                        {
+                            "id": "title",
+                            "type": "label",
+                            "props": {
+                                "textKey": "settings",
+                                "style": { "fontSize": 44, "stroke": 0, "strokeThickness": 4 }
+                            },
+                            "layout": { "width": "70%", "height": "100%", "objectPosition": "center" }
+                        },
+                        {
+                            "id": "closeButton",
+                            "type": "button",
+                            "props": { "icon": "ui/close", "color": "#c0392b", "radius": 0.5 },
+                            "layout": {
+                                "position": "absolute",
+                                "right": 0,
+                                "top": 0,
+                                "width": 56,
+                                "height": 56,
+                                "transformOrigin": "center"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "toggles",
+                    "type": "container",
+                    "layout": { "flexDirection": "row", "justifyContent": "center", "gap": 24, "width": "100%", "height": 120 },
+                    "children": [
+                        {
+                            "id": "soundButton",
+                            "type": "button",
+                            "props": { "icon": "ui/sound_on", "radius": 0.25 },
+                            "layout": { "width": 120, "height": "100%" }
+                        },
+                        {
+                            "id": "musicButton",
+                            "type": "button",
+                            "props": { "icon": "ui/music_on", "radius": 0.25 },
+                            "layout": { "width": 120, "height": "100%" }
+                        }
+                    ]
+                },
+                {
+                    "id": "restartButton",
+                    "type": "button",
+                    "props": { "textKey": "restart", "icon": "ui/refresh", "color": "#ff9f1c" },
+                    "layout": { "width": "100%", "height": 64 }
+                },
+                {
+                    "id": "sign",
+                    "type": "label",
+                    "props": {
+                        "text": "(C) DRAGAMES, 2026",
+                        "style": { "fontSize": 20, "fill": "#cccccc" }
+                    },
+                    "layout": { "width": "100%", "height": 24, "objectPosition": "center" }
+                }
+            ]
+        }
+    ]
+}

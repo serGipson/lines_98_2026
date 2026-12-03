@@ -8,7 +8,7 @@ import { Ball } from "./Ball";
 import { InfoPanelInitData } from "./interfaces";
 import { BALL_BUILDER_KEY } from "./VisualField";
 
-/** Panel above the field: cancel button, the next balls, step back button (see layouts/infoPanel.json). */
+/** Panel above the field: settings and cancel buttons, the next balls, step back button (see layouts/infoPanel.json). */
 export class InfoPanel extends UiContainer {
     private ballsInfo: BallsInfo = new BallsInfo();
     private ui: UiTree | null = null;
@@ -23,6 +23,7 @@ export class InfoPanel extends UiContainer {
         });
         this.ui.get<IconButton>("cancelButton").setCallback(data.cancelCallback);
         this.ui.get<IconButton>("backStepButton").setCallback(data.backStepCallback);
+        this.ui.get<IconButton>("settingsButton").setCallback(data.settingsCallback);
         this.addChild(this.ui.root);
         this.resize();
     }

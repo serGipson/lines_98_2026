@@ -7,6 +7,9 @@ import { Field } from "./Field";
 import { InfoPanel } from "./InfoPanel";
 import { FieldData } from "../../logic/field/interfaces";
 import { lazyLoadStartResources } from "../../lazyLoaders";
+import { screens } from "../../ui/screens";
+import { ConfirmScreen } from "../screens/ConfirmScreen";
+import { SettingsResult, SettingsScreen } from "../screens/SettingsScreen";
 
 export class MainField extends Field {
     private infoPanel: InfoPanel = new InfoPanel();
@@ -32,6 +35,9 @@ export class MainField extends Field {
                     },
                     cancelCallback: () => {
                         this.instantEnd();
+                    },
+                    settingsCallback: () => {
+                        this.openSettings();
                     }
                 });
             });
@@ -79,6 +85,26 @@ export class MainField extends Field {
 
     private instantEnd(): void {
         super.end();
+    }
+
+    private async openSettings(): Promise<void> {
+        const result: SettingsResult = await screens.open(SettingsScreen);
+        if(result !== "restart")return;
+        const confirmed: boolean = await screens.open(ConfirmScreen, {
+            messageKey: "restart_confirm_message",
+            confirmKey: "restart",
+            confirmIcon: "ui/refresh"
+        });
+        if(confirmed)this.restart();
+    }
+
+    /** Drops the current game (and its save) and starts a new one. */
+    public restart(): void {
+        storage.set(LEVEL_PROGRESS_STORAGE_KEY, {});
+        storage.localSave();
+        // Ends the running game now; the delayed end() would finish the new one instead.
+        super.end();
+        this.start();
     }
 };
 

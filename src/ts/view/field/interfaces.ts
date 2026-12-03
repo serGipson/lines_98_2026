@@ -10,4 +10,5 @@ export interface AnimCollectData {
 export interface InfoPanelInitData {
     backStepCallback: () => void;
     cancelCallback: () => void;
+    settingsCallback: () => void;
 };

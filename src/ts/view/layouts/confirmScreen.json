@@ -1,0 +1,66 @@
+{
+    "type": "container",
+    "layout": { "flexDirection": "column", "alignItems": "center", "justifyContent": "center", "padding": "5%" },
+    "children": [
+        {
+            "id": "backdrop",
+            "type": "rect",
+            "props": { "color": "#111111", "alpha": 0.85 },
+            "layout": { "position": "absolute", "left": 0, "top": 0, "width": "100%", "height": "100%" }
+        },
+        {
+            "id": "panel",
+            "type": "rect",
+            "props": { "color": "#0d5436", "radius": 24, "borderColor": "#3de58b", "borderWidth": 4 },
+            "layout": {
+                "flexDirection": "column",
+                "alignItems": "center",
+                "gap": 20,
+                "padding": 24,
+                "width": "100%",
+                "maxWidth": 420,
+                "transformOrigin": "center"
+            },
+            "children": [
+                {
+                    "id": "title",
+                    "type": "label",
+                    "props": {
+                        "textKey": "are_you_sure",
+                        "style": { "fontSize": 44, "stroke": 0, "strokeThickness": 4 }
+                    },
+                    "layout": { "width": "100%", "height": 56, "objectPosition": "center" }
+                },
+                {
+                    "id": "message",
+                    "type": "label",
+                    "props": {
+                        "text": "Message",
+                        "wrap": true,
+                        "style": { "fontSize": 28, "fill": "#dddddd" }
+                    },
+                    "layout": { "width": "100%", "height": 80, "objectPosition": "center" }
+                },
+                {
+                    "id": "buttons",
+                    "type": "container",
+                    "layout": { "flexDirection": "row", "gap": 16, "width": "100%", "height": 64 },
+                    "children": [
+                        {
+                            "id": "cancelButton",
+                            "type": "button",
+                            "props": { "textKey": "cancel", "color": "#7f8c8d" },
+                            "layout": { "flexGrow": 1, "flexBasis": 0, "height": "100%" }
+                        },
+                        {
+                            "id": "confirmButton",
+                            "type": "button",
+                            "props": { "textKey": "ok" },
+                            "layout": { "flexGrow": 1, "flexBasis": 0, "height": "100%" }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

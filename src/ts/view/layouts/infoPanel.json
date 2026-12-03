@@ -15,21 +15,47 @@
             "layout": { "position": "absolute", "left": 0, "top": 0, "width": "100%", "height": "100%" }
         },
         {
-            "id": "cancelButton",
-            "type": "iconButton",
-            "props": { "icon": "ui/plus", "iconRotation": 45 },
-            "layout": { "width": "15%", "height": "80%" }
+            "id": "leftButtons",
+            "type": "container",
+            "layout": { "flexDirection": "row", "alignItems": "center", "gap": "6%", "width": "30%", "height": "80%" },
+            "children": [
+                {
+                    "id": "settingsButton",
+                    "type": "iconButton",
+                    "props": { "icon": "ui/setting_icon" },
+                    "layout": { "width": "47%", "height": "100%" }
+                },
+                {
+                    "id": "cancelButton",
+                    "type": "iconButton",
+                    "props": { "icon": "ui/plus", "iconRotation": 45 },
+                    "layout": { "width": "47%", "height": "100%" }
+                }
+            ]
         },
         {
             "id": "nextBalls",
             "type": "nextBalls",
-            "layout": { "width": "50%", "height": "90%" }
+            "layout": { "width": "36%", "height": "90%" }
         },
         {
-            "id": "backStepButton",
-            "type": "iconButton",
-            "props": { "icon": "ui/arrow" },
-            "layout": { "width": "15%", "height": "80%" }
+            "id": "rightButtons",
+            "type": "container",
+            "layout": {
+                "flexDirection": "row",
+                "alignItems": "center",
+                "justifyContent": "flex-end",
+                "width": "30%",
+                "height": "80%"
+            },
+            "children": [
+                {
+                    "id": "backStepButton",
+                    "type": "iconButton",
+                    "props": { "icon": "ui/arrow" },
+                    "layout": { "width": "47%", "height": "100%" }
+                }
+            ]
         }
     ]
 }

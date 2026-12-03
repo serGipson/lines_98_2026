@@ -61,6 +61,7 @@
     "let_it_go": "Give up",
     "moves": "Moves",
     "are_you_sure": "Are you sure?",
+    "restart_confirm_message": "Your current game will be lost.",
     "you_will_lose_1_life": "You will lose 1 life",
     "no_lifes": "No lives left",
     "not_enough_place": "Not enough place",

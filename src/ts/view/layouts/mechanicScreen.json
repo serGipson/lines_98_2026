@@ -16,7 +16,10 @@
         {
             "id": "title",
             "type": "label",
-            "props": { "textKey": "you_opened_new_bonus", "style": { "fontSize": 44 } },
+            "props": {
+                "textKey": "you_opened_new_bonus",
+                "style": { "fontSize": 44 }
+            },
             "layout": { "width": "90%", "height": "10%", "objectPosition": "center", "transformOrigin": "center" }
         },
         {
@@ -42,13 +45,20 @@
                 {
                     "id": "name",
                     "type": "label",
-                    "props": { "text": "Bonus", "style": { "fontSize": 48, "stroke": "#0d5436", "strokeThickness": 8 } },
+                    "props": {
+                        "text": "Bonus",
+                        "style": { "fontSize": 48, "stroke": "#0d5436", "strokeThickness": 8 }
+                    },
                     "layout": { "width": "90%", "height": 64, "objectPosition": "center" }
                 },
                 {
                     "id": "description",
                     "type": "label",
-                    "props": { "text": "Description", "wrap": true, "style": { "fontSize": 30, "fill": "#cccccc" } },
+                    "props": {
+                        "text": "Description",
+                        "wrap": true,
+                        "style": { "fontSize": 30, "fill": "#cccccc" }
+                    },
                     "layout": { "width": "90%", "height": 120, "objectPosition": "center" }
                 }
             ]

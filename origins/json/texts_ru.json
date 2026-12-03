@@ -61,6 +61,7 @@
     "let_it_go": "Сдаться",
     "moves": "Ходов",
     "are_you_sure": "Вы уверены?",
+    "restart_confirm_message": "Текущая игра будет потеряна.",
     "you_will_lose_1_life": "Вы потеряете 1 жизнь",
     "no_lifes": "Жизни закончились",
     "not_enough_place": "Недостаточно места",

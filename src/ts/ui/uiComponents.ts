@@ -4,13 +4,13 @@ import { loader } from "../logic/loader";
 import { localization } from "../logic/localization";
 import { PI } from "../constants";
 import UiContainer from "../view/adaptive/UiContainer";
-import UiGraphics from "../view/adaptive/UiGraphics";
 import UiSprite from "../view/adaptive/UiSprite";
 import UiText from "../view/adaptive/UiText";
 import { toTextStyleOptions } from "../view/adaptive/textStyle";
 import { IconButton } from "../view/ui/buttons/IconButton";
 import type { UiNodeData, UiProps } from "./uiData";
 import { UiButton } from "./widgets/UiButton";
+import { UiRect } from "./widgets/UiRect";
 
 /** Creates the PixiJS object for one element of the UI data. */
 export type UiComponentFactory = (props: UiProps) => Container;
@@ -136,6 +136,16 @@ function updateLabel(view: Container, props: UiProps): void {
     text.layout?.forceUpdate();
 }
 
+function updateRect(view: Container, props: UiProps): void {
+    (view as UiRect).setStyle({
+        color: readColor(props.color, 0x000000),
+        alpha: readNumber(props.alpha, 1),
+        radius: readNumber(props.radius, 0),
+        borderColor: readColor(props.borderColor, 0xffffff),
+        borderWidth: readNumber(props.borderWidth, 0)
+    });
+}
+
 function readTexture(value: unknown): Texture | null {
     return typeof value === "string" && value ? findTextureByPath(value) : null;
 }
@@ -184,17 +194,20 @@ const builtInComponents: Record<string, UiComponent> = {
         defaults: { props: { texture: "ui/icon_btn_back" }, layout: { width: 64, height: 64, objectFit: "contain" } }
     },
 
-    /** Solid rectangle, e.g. a panel background. */
+    /** Filled (rounded) rectangle; it can hold children, so it also works as a panel. */
     rect: {
-        create: (props) => new UiGraphics(readColor(props.color, 0x000000), readNumber(props.alpha, 1)),
-        update: (view, props) => {
-            const rect: UiGraphics = view as UiGraphics;
-            rect.setColor(readColor(props.color, 0x000000));
-            rect.setAlpha(readNumber(props.alpha, 1));
+        create: (props) => {
+            const rect: UiRect = new UiRect();
+            updateRect(rect, props);
+            return rect;
         },
+        update: updateRect,
         props: [
             { name: "color", kind: "color" },
-            { name: "alpha", kind: "number", hint: "0 (transparent) .. 1 (solid)" }
+            { name: "alpha", kind: "number", hint: "0 (transparent) .. 1 (solid); children keep theirs" },
+            { name: "radius", kind: "number", hint: "Corner radius in px" },
+            { name: "borderColor", kind: "color" },
+            { name: "borderWidth", kind: "number", hint: "px, drawn inside the box; 0 = none" }
         ],
         defaults: { props: { color: "#ffffff", alpha: .3 }, layout: { width: 80, height: 40 } }
     },
