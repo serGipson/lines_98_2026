@@ -40,11 +40,16 @@ export interface AddedElement {
 /**
  * The UI descriptions being edited. Every change is a command in the undo history: it changes
  * the data in place, shows the change in every tree built from that data, and marks the file
- * unsaved; Save writes src/ts/view/layouts/<name>.json.
+ * unsaved; Save writes src/ts/view/layouts/<name>.json. New files are made with createFile()
+ * and written only where no file of that name is (the dev server refuses to overwrite).
  */
 export class EditorDocuments {
     readonly history: EditHistory = new EditHistory();
     private readonly unsaved: Set<string> = new Set();
+    /** The data of every file edited or made here, by name: saving doesn't need its tree on the stage. */
+    private readonly files: Map<string, UiNodeData> = new Map();
+    /** Files made here and not written yet. */
+    private readonly newFiles: Set<string> = new Set();
     private readonly listeners: Set<(change: DocumentsChange) => void> = new Set();
     private readonly nodeKeys: WeakMap<UiNodeData, number> = new WeakMap();
     private nextNodeKey: number = 1;
@@ -58,6 +63,19 @@ export class EditorDocuments {
 
     public getUnsavedNames(): Array<string> {
         return [...this.unsaved];
+    }
+
+    /** Names of files made here and not saved yet (they are taken too). */
+    public getNewFileNames(): Array<string> {
+        return [...this.newFiles];
+    }
+
+    /** Starts a new file; Save creates it. The name must be free (see checkNewLayoutName). */
+    public createFile(name: string, data: UiNodeData): void {
+        this.files.set(name, data);
+        this.newFiles.add(name);
+        this.unsaved.add(name);
+        this.notify("structure");
     }
 
     public onChange(listener: (change: DocumentsChange) => void): void {
@@ -266,20 +284,23 @@ export class EditorDocuments {
     }
 
     private async save(name: string): Promise<SaveResult> {
-        const tree: UiTree | undefined = getBuiltUiTrees().find((item) => item.name === name);
-        if(!tree)return { name, ok: false, message: `${name}: no tree to save` };
+        const data: UiNodeData | undefined = this.files.get(name)
+            ?? getBuiltUiTrees().find((item) => item.name === name)?.data;
+        if(!data)return { name, ok: false, message: `${name}: nothing to save` };
+        const create: boolean = this.newFiles.has(name);
 
         try {
             const response: Response = await fetch(SAVE_URL, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "X-UI-Editor": "1" },
-                body: JSON.stringify({ name, text: formatLayoutJson(tree.data) })
+                body: JSON.stringify({ name, text: formatLayoutJson(data), create })
             });
             const answer: { ok: boolean, file?: string, error?: string } = await response.json();
             if(!answer.ok)return { name, ok: false, message: `${name}: ${answer.error}` };
             this.unsaved.delete(name);
+            this.newFiles.delete(name);
             this.notify("save");
-            return { name, ok: true, message: `Saved ${answer.file}` };
+            return { name, ok: true, message: `${create ? "Created" : "Saved"} ${answer.file}` };
         } catch(error) {
             return { name, ok: false, message: `${name}: ${(error as Error).message}` };
         }
@@ -291,6 +312,7 @@ export class EditorDocuments {
     private run(tree: UiTree, change: DocumentsChange, command: EditCommand): void {
         const touch = (action: () => void) => (): void => {
             action();
+            this.files.set(tree.name, tree.data);
             this.unsaved.add(tree.name);
         };
         this.history.run({ ...command, apply: touch(command.apply), revert: touch(command.revert) });

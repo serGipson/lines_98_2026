@@ -1,4 +1,4 @@
-import { getBuiltUiTrees } from "../ui/buildUi";
+import { getBuiltUiTrees, UiTree } from "../ui/buildUi";
 import { EditorElement, EditorState } from "./EditorState";
 import { Box, getLayoutBox, isShown, pickElement } from "./layoutBox";
 import { StageArea } from "./StageArea";
@@ -19,9 +19,13 @@ export class Overlay {
     private readonly selectedLabel: HTMLDivElement = document.createElement("div");
     private readonly allBoxes: Array<HTMLDivElement> = [];
 
-    constructor(state: EditorState, area: StageArea) {
+    /** Trees clicks can pick from (only the preview while one is open: it covers the game). */
+    private readonly getPickableTrees: () => Array<UiTree>;
+
+    constructor(state: EditorState, area: StageArea, getPickableTrees: () => Array<UiTree> = getBuiltUiTrees) {
         this.state = state;
         this.area = area;
+        this.getPickableTrees = getPickableTrees;
 
         this.catcher.className = "ui-editor-catcher";
         this.layer.className = "ui-editor-layer";
@@ -47,7 +51,7 @@ export class Overlay {
 
     private pick(event: PointerEvent): EditorElement | null {
         const point = this.area.pageToStage(event.clientX, event.clientY);
-        return point ? pickElement(point.x, point.y) : null;
+        return point ? pickElement(point.x, point.y, this.getPickableTrees()) : null;
     }
 
     /** Called every frame: elements move with layout, animations and the zoom. */

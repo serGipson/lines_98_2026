@@ -556,3 +556,62 @@ select.ui-editor-input {
 .ui-editor-picker-item.is-current {
     border-color: var(--editor-selected);
 }
+
+/* "+ File" and "Open" under the panel title. */
+.ui-editor-file-bar {
+    display: flex;
+    gap: 6px;
+    padding: 0 12px 6px;
+}
+
+.ui-editor .ui-editor-file-button {
+    padding: 2px 8px;
+    font-size: 11px;
+}
+
+.ui-editor-file-bar .ui-editor-add {
+    flex: 1;
+    min-width: 0;
+}
+
+.ui-editor-new-file {
+    padding: 0 12px 8px;
+}
+
+.ui-editor-new-file-row {
+    display: flex;
+    gap: 4px;
+}
+
+.ui-editor-new-file-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+.ui-editor-new-file-row button {
+    font-size: 11px;
+}
+
+.ui-editor-new-file-message {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--editor-muted);
+    word-break: break-all;
+}
+
+.ui-editor-new-file-message.is-error {
+    color: #ff7a7a;
+}
+
+/* Close button of the file shown over the game. */
+.ui-editor-close-preview {
+    margin-left: auto;
+    padding: 0 4px;
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+.ui-editor-close-preview:hover {
+    color: inherit;
+    background: rgba(255, 255, 255, .1);
+}

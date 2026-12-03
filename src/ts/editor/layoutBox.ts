@@ -1,6 +1,6 @@
 import type { Container } from "pixi.js";
 import { stage } from "../view/stage";
-import { getBuiltUiTrees } from "../ui/buildUi";
+import { getBuiltUiTrees, UiTree } from "../ui/buildUi";
 import type { EditorElement } from "./EditorState";
 
 /** Rectangle in stage coordinates: the logical pixels of the canvas, before any CSS zoom. */
@@ -52,11 +52,11 @@ function contains(box: Box, x: number, y: number): boolean {
  * The element under a point of the stage. When boxes overlap the smallest one wins,
  * so a button is picked rather than the panel background behind it.
  */
-export function pickElement(x: number, y: number): EditorElement | null {
+export function pickElement(x: number, y: number, trees: Array<UiTree> = getBuiltUiTrees()): EditorElement | null {
     let best: EditorElement | null = null,
         bestArea: number = Infinity;
 
-    getBuiltUiTrees().forEach((tree) => {
+    trees.forEach((tree) => {
         tree.views.forEach((view) => {
             if(!isShown(view))return;
             const box: Box | null = getLayoutBox(view);

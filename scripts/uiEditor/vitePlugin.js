@@ -2,20 +2,22 @@ import { access, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const SAVE_URL = "/__ui-editor/save";
-/** Layout names are file names without folders: infoPanel -> infoPanel.json. */
-const NAME_PATTERN = /^[A-Za-z0-9_-]+$/;
+/** Layout names are file names without folders: infoPanel -> infoPanel.json. Starts with a letter. */
+const NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_-]*$/;
 const MAX_BODY_SIZE = 1024 * 1024;
 
 /**
  * Dev server endpoint of the UI editor (src/ts/editor): writes layout JSON files.
  *
  *   POST /__ui-editor/save   { "name": "infoPanel", "text": "{ ... }\n" }
- *   -> <layoutsDir>/infoPanel.json (only files that exist; new layouts are created by hand)
+ *   -> <layoutsDir>/infoPanel.json, only a file that exists.
+ *   POST /__ui-editor/save   { "name": "myScreen", "text": "...", "create": true }
+ *   -> <layoutsDir>/myScreen.json, only a file that doesn't exist yet (never overwrites: 409).
  *
  * Only the dev server has it. The custom X-UI-Editor header can't be sent cross-site without
  * a CORS preflight, so other web pages can't write files through it.
- * A file the editor has just saved doesn't reload the page (the editor already shows that
- * state); edits made in an IDE reload it as usual.
+ * A file the editor has just saved or created doesn't reload the page (the editor already shows
+ * that state); edits made in an IDE reload it as usual.
  */
 export function uiEditorPlugin({ layoutsDir }) {
     const root = path.resolve(layoutsDir);
@@ -25,6 +27,9 @@ export function uiEditorPlugin({ layoutsDir }) {
     return {
         name: "lines98-ui-editor",
         apply: "serve",
+        // After Vite's own plugins: a new file also makes vite:import-glob ask to reload the
+        // editor's file list (src/ts/editor/layoutFiles.ts), and only a later plugin can drop that.
+        enforce: "post",
 
         configureServer(server) {
             server.middlewares.use(SAVE_URL, (request, response) => {
@@ -51,7 +56,7 @@ async function handleSave(request, root, savedTexts) {
     if (request.headers["x-ui-editor"] !== "1") throw httpError(403, "Missing X-UI-Editor header");
 
     const body = JSON.parse(await readBody(request));
-    const { name, text } = body ?? {};
+    const { name, text, create } = body ?? {};
     if (typeof name !== "string" || !NAME_PATTERN.test(name)) throw httpError(400, `Bad layout name: ${name}`);
     if (typeof text !== "string") throw httpError(400, "No text");
 
@@ -60,6 +65,20 @@ async function handleSave(request, root, savedTexts) {
 
     const file = path.join(root, `${name}.json`);
     if (path.dirname(file) !== root) throw httpError(400, `Bad layout name: ${name}`);
+
+    if (create === true) {
+        savedTexts.set(file, text);
+        try {
+            // "wx": fails when the file exists, so a new layout never replaces another one.
+            await writeFile(file, text, { encoding: "utf-8", flag: "wx" });
+        } catch (error) {
+            savedTexts.delete(file);
+            if (error.code === "EEXIST") throw httpError(409, `${name}.json already exists`);
+            throw error;
+        }
+        return file;
+    }
+
     try {
         await access(file);
     } catch {

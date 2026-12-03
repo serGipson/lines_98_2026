@@ -5,6 +5,8 @@ import type { UiNodeData } from "../ui/uiData";
 import { EditorDocuments } from "./EditorDocuments";
 import { EditorElement, EditorState } from "./EditorState";
 import { isShown } from "./layoutBox";
+import { getLayoutNames } from "./layoutFiles";
+import { checkNewLayoutName } from "./layoutNames";
 import { canHoldChildren, contains, DataPlace, findPlace } from "./uiDataEdits";
 
 const INDENT: number = 14;
@@ -16,12 +18,20 @@ export interface TreePanelActions {
     add(type: string): void;
     /** Shows a message in the toolbar. */
     report(message: string, isError: boolean): void;
+    /** Starts a new layout file and shows it over the game. The name is already checked. */
+    createFile(name: string): void;
+    /** Shows a layout file the game isn't showing over the game. */
+    openFile(name: string): void;
+    /** The file shown over the game, if any. */
+    getPreviewTree(): UiTree | null;
+    closePreview(): void;
 }
 
 /**
  * Left panel: every built UI tree with its elements. Hover and click pick elements,
  * "+ Add" puts a new one in, rows can be dragged to another place. The arrows fold
  * an element's children (or a whole tree) away; Alt + click folds or unfolds all levels.
+ * "+ File" makes a new layout file, "Open" shows a file the game isn't showing.
  */
 export class TreePanel {
     readonly element: HTMLDivElement = document.createElement("div");
@@ -29,6 +39,8 @@ export class TreePanel {
     private readonly documents: EditorDocuments;
     private readonly actions: TreePanelActions;
     private readonly list: HTMLDivElement = document.createElement("div");
+    private readonly openSelect: HTMLSelectElement = document.createElement("select");
+    private readonly newFileForm: HTMLFormElement = document.createElement("form");
     private rows: Map<Container, HTMLDivElement> = new Map();
     private dragged: EditorElement | null = null;
     /**
@@ -44,7 +56,8 @@ export class TreePanel {
         this.documents = documents;
         this.actions = actions;
         this.element.className = "ui-editor-panel ui-editor-tree";
-        this.element.append(this.createTitle(), this.list);
+        this.element.append(this.createTitle(), this.createFileBar(), this.newFileForm, this.list);
+        this.initNewFileForm();
 
         this.list.addEventListener("pointerleave", () => this.state.setHovered(null));
         state.onChange(() => this.updateHighlight());
@@ -72,10 +85,105 @@ export class TreePanel {
         return title;
     }
 
+    /** "+ File" and "Open": the files, not the elements. */
+    private createFileBar(): HTMLElement {
+        const bar: HTMLDivElement = document.createElement("div"),
+            create: HTMLButtonElement = document.createElement("button");
+        bar.className = "ui-editor-file-bar";
+
+        create.type = "button";
+        create.className = "ui-editor-file-button";
+        create.textContent = "+ File";
+        create.title = "Make a new layout file in src/ts/view/layouts";
+        create.addEventListener("click", () => this.showNewFileForm());
+
+        this.openSelect.className = "ui-editor-add";
+        this.openSelect.title = "Show a layout file the game isn't showing now";
+        this.openSelect.addEventListener("change", () => {
+            if(this.openSelect.value)this.actions.openFile(this.openSelect.value);
+            this.openSelect.value = "";
+        });
+
+        bar.append(create, this.openSelect);
+        return bar;
+    }
+
+    /** Files that can be opened: all layout files but those the game shows now. */
+    private updateOpenSelect(): void {
+        const shown: Set<string> = new Set(getBuiltUiTrees().map((tree) => tree.name)),
+            names: Array<string> = getLayoutNames().filter((name) => !shown.has(name));
+        this.openSelect.replaceChildren(new Option(names.length ? "Open file…" : "All files are shown", ""));
+        names.forEach((name) => this.openSelect.add(new Option(`${name}.json`, name)));
+        this.openSelect.disabled = !names.length;
+    }
+
+    private initNewFileForm(): void {
+        const input: HTMLInputElement = document.createElement("input"),
+            create: HTMLButtonElement = document.createElement("button"),
+            cancel: HTMLButtonElement = document.createElement("button"),
+            message: HTMLDivElement = document.createElement("div"),
+            form: HTMLFormElement = this.newFileForm;
+
+        form.className = "ui-editor-new-file";
+        form.hidden = true;
+        input.type = "text";
+        input.placeholder = "myScreen";
+        input.spellcheck = false;
+        input.autocomplete = "off";
+        create.type = "submit";
+        create.textContent = "Create";
+        cancel.type = "button";
+        cancel.textContent = "Cancel";
+        message.className = "ui-editor-new-file-message";
+
+        const check = (): string | null => {
+            const name: string = input.value.trim(),
+                problem: string | null = checkNewLayoutName(name, this.getTakenNames());
+            message.textContent = problem ?? `Creates src/ts/view/layouts/${name}.json on Save`;
+            message.classList.toggle("is-error", !!problem && !!name);
+            create.disabled = !!problem;
+            return problem;
+        };
+        const hide = (): void => {
+            form.hidden = true;
+            input.value = "";
+        };
+
+        input.addEventListener("input", check);
+        input.addEventListener("keydown", (event: KeyboardEvent) => {
+            if(event.key === "Escape")hide();
+        });
+        cancel.addEventListener("click", hide);
+        form.addEventListener("submit", (event: SubmitEvent) => {
+            event.preventDefault();
+            if(check())return;
+            this.actions.createFile(input.value.trim());
+            hide();
+        });
+
+        const row: HTMLDivElement = document.createElement("div");
+        row.className = "ui-editor-new-file-row";
+        row.append(input, create, cancel);
+        form.append(row, message);
+        this.showNewFileForm = () => {
+            form.hidden = false;
+            check();
+            input.focus();
+        };
+    }
+
+    private showNewFileForm: () => void = () => undefined;
+
+    /** Every file name in use: the files in the folder and the new ones not saved yet. */
+    private getTakenNames(): Array<string> {
+        return [...getLayoutNames(), ...this.documents.getNewFileNames()];
+    }
+
     /** Builds the list again; called when trees or their elements change. */
     public render(): void {
         this.list.replaceChildren();
         this.rows = new Map();
+        this.updateOpenSelect();
 
         const trees: Array<UiTree> = getBuiltUiTrees();
         if(!trees.length) {
@@ -94,6 +202,7 @@ export class TreePanel {
                 this.createToggle(folded, (all) => this.toggle(tree, all ? [tree, ...allNodes(tree.data)] : [tree])),
                 `${tree.name}.json`
             );
+            if(tree === this.actions.getPreviewTree())header.append(this.createCloseButton());
             this.list.append(header);
             if(!folded)this.renderElement(tree, tree.data, 0);
         });
@@ -145,6 +254,19 @@ export class TreePanel {
             onToggle(event.altKey);
         });
         return toggle;
+    }
+
+    /** Takes the opened file off the screen (its unsaved changes stay until Save). */
+    private createCloseButton(): HTMLSpanElement {
+        const close: HTMLSpanElement = document.createElement("span");
+        close.className = "ui-editor-close-preview";
+        close.textContent = "✕";
+        close.title = "Close this file (unsaved changes are kept until Save)";
+        close.addEventListener("click", (event: MouseEvent) => {
+            event.stopPropagation();
+            this.actions.closePreview();
+        });
+        return close;
     }
 
     /** Takes the arrow's place in rows without children, so the names stay in line. */

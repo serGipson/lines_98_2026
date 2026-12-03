@@ -1,16 +1,19 @@
 /**
  * UI editor: look at and change the UI built from data (buildUi) on different screens,
- * then save it back to src/ts/view/layouts/*.json.
+ * then save it back to src/ts/view/layouts/*.json; make new layout files there too.
  * Dev only: open the game with ?editor (http://localhost:8000/?editor).
  */
 import "./editor.css";
 import type { Container } from "pixi.js";
 import { stage } from "../view/stage";
-import { onUiTreesChange } from "../ui/buildUi";
+import { getBuiltUiTrees, onUiTreesChange, UiTree } from "../ui/buildUi";
 import { AddedElement, EditorDocuments } from "./EditorDocuments";
 import { EditorElement, EditorMode, EditorState } from "./EditorState";
 import { InspectorPanel } from "./InspectorPanel";
+import { createEmptyLayout, loadLayout, rememberLayout } from "./layoutFiles";
 import { Overlay } from "./Overlay";
+import { PreviewLayer } from "./PreviewLayer";
+import type { UiNodeData } from "../ui/uiData";
 import { SCREEN_PRESETS } from "./screenPresets";
 import { StageArea } from "./StageArea";
 import { Toolbar } from "./Toolbar";
@@ -34,16 +37,21 @@ interface EditorActions {
     redo(): void;
     save(): void;
     report(message: string, isError: boolean): void;
+    createFile(name: string): void;
+    openFile(name: string): void;
+    getPreviewTree(): UiTree | null;
+    closePreview(): void;
 }
 
 export async function startEditor(): Promise<void> {
     const state: EditorState = new EditorState(),
         documents: EditorDocuments = new EditorDocuments(),
         area: StageArea = new StageArea(),
-        root: HTMLDivElement = document.createElement("div");
+        root: HTMLDivElement = document.createElement("div"),
+        preview: PreviewLayer = new PreviewLayer();
 
     let toolbar: Toolbar | null = null;
-    const actions: EditorActions = createActions(state, documents, () => toolbar);
+    const actions: EditorActions = createActions(state, documents, preview, () => toolbar);
 
     const treePanel: TreePanel = new TreePanel(state, documents, actions),
         inspector: InspectorPanel = new InspectorPanel(state, documents, actions);
@@ -82,7 +90,11 @@ export async function startEditor(): Promise<void> {
     await stage.whenReady();
     area.attach();
     area.onPresetChange(() => storeSettings(state, area));
-    const overlay: Overlay = new Overlay(state, area);
+    // While a file is shown over the game, clicks pick from it only.
+    const overlay: Overlay = new Overlay(state, area, () => {
+        const tree: UiTree | null = preview.getTree();
+        return tree ? [tree] : getBuiltUiTrees();
+    });
 
     const frame = (): void => {
         overlay.update();
@@ -96,6 +108,7 @@ export async function startEditor(): Promise<void> {
 function createActions(
     state: EditorState,
     documents: EditorDocuments,
+    preview: PreviewLayer,
     getToolbar: () => Toolbar | null
 ): EditorActions {
     const report = (message: string, isError: boolean): void => getToolbar()?.report(message, isError);
@@ -119,7 +132,27 @@ function createActions(
         if(selected)attempt(() => edit(selected));
     };
 
+    /** Shows a file over the game and selects its root, so "+ Add" puts elements into it. */
+    const show = (name: string, data: UiNodeData): void => {
+        const tree: UiTree = preview.open(name, data);
+        state.setSelected({ tree, view: tree.root });
+    };
+
     return {
+        createFile: (name) => attempt(() => {
+            const data: UiNodeData = createEmptyLayout();
+            rememberLayout(name, data);
+            documents.createFile(name, data);
+            show(name, data);
+            report(`New ${name}.json: add elements, then Save creates the file`, false);
+        }),
+        openFile: (name) => {
+            loadLayout(name)
+                .then((data) => attempt(() => show(name, data)))
+                .catch((error: Error) => report(error.message, true));
+        },
+        getPreviewTree: () => preview.getTree(),
+        closePreview: () => preview.close(),
         add: (type) => attempt(() => select(documents.addElement(state.getSelected(), type))),
         duplicate: withSelected((selected) => select(documents.duplicateElement(selected))),
         remove: withSelected((selected) => {
