@@ -49,7 +49,6 @@ vi.mock("../storages/storage", () => ({
         save: () => state.remoteSave(),
     }
 }));
-vi.mock("../../view/coinsPanel", () => ({ coinsPanel: { update: () => {} } }));
 vi.mock("../../view/loaderContainer", () => ({
     loaderContainer: {
         show: () => { state.loaderVisible = true; },

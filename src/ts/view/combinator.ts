@@ -3,15 +3,14 @@ import { stage, UPDATE_EVENT } from "./stage";
 import { events } from "../logic/events";
 import { screens } from "../ui/screens";
 import { tweens } from "../ui/tween";
+import { UiButton } from "../ui/widgets/UiButton";
+import { sound } from "./audio/sound";
 import { background } from "./background";
 import { particles } from "./particles";
-import { dragContainer } from "../input/dragContainer";
 import { preloader } from "./preloader";
 import { coverContainer } from "./coverContainer";
-import { completedLevelAnimation } from "./completedLevelAnimation";
 import { loaderContainer } from "./loaderContainer";
 import { notifications } from "./notifications";
-import { handInfo } from "./handInfo";
 import { pauseScreen } from "./pause";
 
 export class Combinator extends UiContainer {
@@ -19,13 +18,10 @@ export class Combinator extends UiContainer {
         this.addChild(
             background,
             screens.view,
-            particles, 
-            dragContainer, 
-            completedLevelAnimation, 
-            loaderContainer, 
-            preloader, 
+            particles,
+            loaderContainer,
+            preloader,
             notifications,
-            handInfo,
             coverContainer,
             pauseScreen
         );
@@ -33,6 +29,7 @@ export class Combinator extends UiContainer {
         stage.addChild(this);
         // Animations of the new UI run on the game's update, so they stop while the game is paused.
         events.on(UPDATE_EVENT, (deltaMs: number) => tweens.update(deltaMs));
+        UiButton.onAnyPress = () => sound.play({ key: "click", volume: .7 });
     }
 
     public resize(): void {
@@ -43,13 +40,10 @@ export class Combinator extends UiContainer {
             bottomPanelHeight: number = topPanelHeight * 1.16;
 
         [
-            dragContainer,
             preloader,
             particles,
-            completedLevelAnimation,
             loaderContainer,
             coverContainer,
-            handInfo,
             pauseScreen
         ].forEach((element: any) => element.setSize(fullWidth, fullHeight));
 

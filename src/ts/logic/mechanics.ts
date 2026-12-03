@@ -1,21 +1,11 @@
 import adapter from "../../adapter";
 import { getNewPromiseObject } from "../helpingFunctiouns";
-import { Point, PromiseObject } from "../interfaces";
-import { handInfo } from "../view/handInfo";
-import { localization } from "./localization";
+import { PromiseObject } from "../interfaces";
 import { emitMechanicUnlocked } from "./gameEvents";
-
-interface InfoData {
-    getPoint: () => Point;
-    angle?: number;
-    duration?: number;
-    stats?: any;
-};
 
 interface MechanicData {
     level: number;
     isAvailable?: () => boolean;
-    info?: InfoData;
     callback?: () => void;
 };
 
@@ -50,48 +40,6 @@ const MECHANICS_LIST: Record<string, MechanicData> = {
 };
 
 export class Mechanics {
-    public tryShowInfo(levelNumber: number, stats?: any): void {
-        this.showInfo(this.findMechanicKeyForInfo(levelNumber, stats));
-    }
-
-    private findMechanicKeyForInfo(levelNumber: number, stats?: any): string | undefined {
-        for(const mechanicKey in MECHANICS_LIST) {
-            const mechanicData: MechanicData | undefined = MECHANICS_LIST[mechanicKey];
-            if(!mechanicData || !mechanicData.info || mechanicData.level !== levelNumber)continue;
-            if(mechanicData.info.stats) {
-                if(!Object.keys(mechanicData.info.stats).every((statKey: string) => stats?.[statKey] === mechanicData?.info?.stats?.[statKey]))continue;
-            }
-            return mechanicKey;
-        }
-        return undefined;
-    }
-
-    public showInfo(mechanicKey?: string): void {
-        if(!mechanicKey)return;
-        const mechanicData: MechanicData | undefined = MECHANICS_LIST[mechanicKey];
-        if(!mechanicData)return;
-        const infoData: InfoData | undefined = mechanicData.info;
-        if(!infoData)return;
-
-        this.hideInfo();
-
-        handInfo.show({
-            point: infoData.getPoint(),
-            angle: infoData.angle,
-            duration: infoData.duration,
-            notification: {
-                title: localization.get("mechanic_info_" + mechanicKey),
-                duration: infoData.duration
-            }
-        });
-
-        mechanicData.info = undefined;
-    }
-
-    public hideInfo(): void {
-        handInfo.hide();
-    }
-
     public isAvailable(mechanicKey: string): boolean {
         const mechanicData: MechanicData | undefined = MECHANICS_LIST[mechanicKey];
         if(!mechanicData)return false;

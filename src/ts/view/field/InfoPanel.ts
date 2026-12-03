@@ -1,6 +1,6 @@
 import { pixiBuilder } from "../pixiBuilder";
 import UiContainer from "../adaptive/UiContainer";
-import { IconButton } from "../ui/buttons/IconButton";
+import { UiButton } from "../../ui/widgets/UiButton";
 import { buildUi, UiTree } from "../../ui/buildUi";
 import type { UiNodeData } from "../../ui/uiData";
 import infoPanelUi from "../layouts/infoPanel.json";
@@ -21,9 +21,9 @@ export class InfoPanel extends UiContainer {
                 nextBalls: () => this.ballsInfo
             }
         });
-        this.ui.get<IconButton>("cancelButton").setCallback(data.cancelCallback);
-        this.ui.get<IconButton>("backStepButton").setCallback(data.backStepCallback);
-        this.ui.get<IconButton>("settingsButton").setCallback(data.settingsCallback);
+        this.ui.get<UiButton>("cancelButton").setCallback(data.cancelCallback);
+        this.ui.get<UiButton>("backStepButton").setCallback(data.backStepCallback);
+        this.ui.get<UiButton>("settingsButton").setCallback(data.settingsCallback);
         this.addChild(this.ui.root);
         this.resize();
     }

@@ -30,6 +30,9 @@ const ICON_GAP: number = .15;
  * the background, text and icon are fitted into it.
  */
 export class UiButton extends Container {
+    /** Called on every press of every button before its callback (the game plays the click sound). */
+    public static onAnyPress: (() => void) | null = null;
+
     /** Scaled when pressed, around the button's center. */
     private readonly content: Container = new Container();
     private readonly background: Graphics = new Graphics();
@@ -85,6 +88,11 @@ export class UiButton extends Container {
         this.redraw();
     }
 
+    /** Turn of the icon in radians. */
+    public setIconRotation(rotation: number): void {
+        this.icon.rotation = rotation;
+    }
+
     /** Stretched background image instead of the drawn one; null goes back to the drawn one. */
     public setBackgroundTexture(texture: Texture | null): void {
         const hasTexture: boolean = !!texture && texture !== Texture.EMPTY;
@@ -127,6 +135,7 @@ export class UiButton extends Container {
     private onUp(): void {
         if(!this.pressed)return;
         this.release();
+        UiButton.onAnyPress?.();
         this.callback?.();
     }
 

@@ -4,7 +4,6 @@ import { CountedType, Empty } from "../../interfaces";
 import { COINS_CURRENCY_TYPE, MONEY_CURRENCY_TYPE, REWARD_CURRENCY_TYPE } from "../currencies";
 import { ads } from "../ads";
 import { coins } from "../coins";
-import { coinsPanel } from "../../view/coinsPanel";
 import { localization } from "../localization";
 import { notifications } from "../../view/notifications";
 import { sound } from "../../view/audio/sound";
@@ -79,7 +78,6 @@ function takeStats(data: CountedType): Promise<any> {
 
     storage.add(type, -count);
     storage.localSave();
-    if(type === COINS_CURRENCY_TYPE)coinsPanel.update();
     return Promise.resolve();
 };
 

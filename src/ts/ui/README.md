@@ -39,7 +39,6 @@ Example: `src/ts/view/layouts/infoPanel.json` (used by `field/InfoPanel.ts`).
 | `sprite`     | `texture` (`"ui/frame"` or `"image"`); use `"objectFit": "contain"` |
 | `rect`       | `color`, `alpha`, `radius`, `borderColor`, `borderWidth`; can hold children, so it is also a panel |
 | `scroll`     | — ; children scroll (drag, wheel) when they don't fit; needs `"overflow": "scroll"` and a size (in a column give it `"flexGrow": 1, "flexBasis": 0`) |
-| `text`       | `text` or `textKey` (localization), `style`, `maxFontSize`     |
 | `label`      | `text`/`textKey`, `style`, `wrap` (break lines at the box width), `align`; plain PixiJS text, shrinks to fit; `"objectPosition": "center"` centers it |
 | `button`     | `text`/`textKey`, `icon`, `color`, `textColor`, `radius`, `maxFontSize`, `texture`; fills its box (`widgets/UiButton.ts`) |
 | `iconButton` | `icon`, `iconRotation` (degrees), `background`                 |

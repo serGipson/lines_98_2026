@@ -1,4 +1,4 @@
-import { Container, Sprite } from "pixi.js";
+import { Container, Sprite, Text } from "pixi.js";
 import adapter from "../../../adapter";
 import type { SoundName } from "../../../res/resources";
 import { SECOND } from "../../constants";
@@ -13,7 +13,6 @@ import { easeBackIn, easeBackOut, tween, wait } from "../../ui/tween";
 import { findTextureByPath } from "../../ui/uiComponents";
 import type { UiNodeData } from "../../ui/uiData";
 import { UiButton } from "../../ui/widgets/UiButton";
-import UiText from "../adaptive/UiText";
 import { sound } from "../audio/sound";
 import goodsItemUi from "../layouts/goodsItem.json";
 import receiveScreenUi from "../layouts/receiveScreen.json";
@@ -148,7 +147,7 @@ export class ReceiveScreen extends Screen<GoodsReceivedEvent> {
         icon.layout = { display: iconPath ? "flex" : "none" };
         if(iconPath)icon.texture = findTextureByPath(iconPath);
         // A rewarded ad is shown by its icon alone.
-        tree.get<UiText>("count").setText(good.type === REWARD_CURRENCY_TYPE ? "" : String(good.count));
+        tree.get<Text>("count").text = good.type === REWARD_CURRENCY_TYPE ? "" : String(good.count);
     }
 
     private clearItems(): void {

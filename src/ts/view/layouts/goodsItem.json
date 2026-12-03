@@ -18,12 +18,12 @@
         },
         {
             "id": "count",
-            "type": "text",
+            "type": "label",
             "props": {
                 "text": "100",
-                "style": { "fill": "#ffffff", "stroke": 0, "strokeThickness": 5 }
+                "style": { "fontSize": 48, "fill": "#ffffff", "stroke": 0, "strokeThickness": 5 }
             },
-            "layout": { "height": "70%", "flexGrow": 1 }
+            "layout": { "height": "70%", "flexGrow": 1, "flexBasis": 0, "objectPosition": "left" }
         }
     ]
 }

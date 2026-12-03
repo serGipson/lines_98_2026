@@ -6,9 +6,7 @@ import { localization } from "../logic/localization";
 import { PI } from "../constants";
 import UiContainer from "../view/adaptive/UiContainer";
 import UiSprite from "../view/adaptive/UiSprite";
-import UiText from "../view/adaptive/UiText";
 import { toTextStyleOptions } from "../view/adaptive/textStyle";
-import { IconButton } from "../view/ui/buttons/IconButton";
 import type { UiNodeData, UiProps } from "./uiData";
 import { UiButton } from "./widgets/UiButton";
 import { UiRect } from "./widgets/UiRect";
@@ -114,13 +112,6 @@ const TEXT_PROPS: Array<UiPropDefinition> = [
     { name: "textKey", kind: "text", hint: "Localization key; wins over text" }
 ];
 
-function updateText(view: Container, props: UiProps): void {
-    const text: UiText = view as UiText;
-    if(props.style)text.setStyle(props.style);
-    text.setMaxFontSize(readNumber(props.maxFontSize, 64));
-    text.setText(readText(props));
-}
-
 const LABEL_BASE_STYLE = { fontFamily: "main", fill: 0xffffff, fontSize: 32 };
 
 function updateLabel(view: Container, props: UiProps): void {
@@ -165,16 +156,10 @@ function updateButton(view: Container, props: UiProps): void {
 }
 
 function updateIconButton(view: Container, props: UiProps): void {
-    const button: IconButton = view as IconButton;
-    button.setBackgroundTexture(findTextureByPath(
-        typeof props.background === "string" && props.background ? props.background : "ui/icon_btn_back"
-    ));
-    if(typeof props.icon === "string" && props.icon) {
-        button.setIcon({
-            ...splitTexturePath(props.icon),
-            rotation: readNumber(props.iconRotation, 0) * PI / 180
-        });
-    }
+    const button: UiButton = view as UiButton;
+    button.setBackgroundTexture(readTexture(props.background) ?? findTextureByPath("ui/icon_btn_back"));
+    button.setIcon(readTexture(props.icon));
+    button.setIconRotation(readNumber(props.iconRotation, 0) * PI / 180);
 }
 
 const builtInComponents: Record<string, UiComponent> = {
@@ -222,22 +207,6 @@ const builtInComponents: Record<string, UiComponent> = {
         defaults: { props: { color: "#ffffff", alpha: .3 }, layout: { width: 80, height: 40 } }
     },
 
-    /** Text that shrinks to fit its box. */
-    text: {
-        create: (props) => {
-            const text: UiText = new UiText();
-            updateText(text, props);
-            return text;
-        },
-        update: updateText,
-        props: [
-            ...TEXT_PROPS,
-            { name: "maxFontSize", kind: "number" },
-            { name: "style", kind: "json", hint: "Text style, e.g. {\"fill\": \"#ffffff\", \"stroke\": 0, \"strokeThickness\": 4}" }
-        ],
-        defaults: { props: { text: "Text" }, layout: { width: 120, height: 32 } }
-    },
-
     /**
      * Plain PixiJS text measured by layout: with "wrap" it breaks lines at the box width,
      * and it shrinks when it doesn't fit ("objectFit": "scale-down" is the default).
@@ -279,10 +248,10 @@ const builtInComponents: Record<string, UiComponent> = {
         defaults: { props: { text: "Play" }, layout: { width: 160, height: 56 } }
     },
 
-    /** Square button with an icon. */
+    /** Button with only an icon on a background image (a UiButton). */
     iconButton: {
         create: (props) => {
-            const button: IconButton = new IconButton();
+            const button: UiButton = new UiButton();
             updateIconButton(button, props);
             return button;
         },
