@@ -7,9 +7,9 @@ import UiContainer from "../view/adaptive/UiContainer";
 import UiGraphics from "../view/adaptive/UiGraphics";
 import UiSprite from "../view/adaptive/UiSprite";
 import UiText from "../view/adaptive/UiText";
-import { Button } from "../view/ui/buttons/Button";
 import { IconButton } from "../view/ui/buttons/IconButton";
 import type { UiNodeData, UiProps } from "./uiData";
+import { UiButton } from "./widgets/UiButton";
 
 /** Creates the PixiJS object for one element of the UI data. */
 export type UiComponentFactory = (props: UiProps) => Container;
@@ -119,13 +119,20 @@ function updateText(view: Container, props: UiProps): void {
     text.setText(readText(props));
 }
 
+function readTexture(value: unknown): Texture | null {
+    return typeof value === "string" && value ? findTextureByPath(value) : null;
+}
+
 function updateButton(view: Container, props: UiProps): void {
-    const button: Button = view as Button;
-    if(typeof props.texture === "string" && props.texture) {
-        const { texture, frame } = splitTexturePath(props.texture);
-        button.setTexture(texture, frame);
-    }
-    if(typeof props.icon === "string" && props.icon)button.setIcon(splitTexturePath(props.icon));
+    const button: UiButton = view as UiButton;
+    button.setStyle({
+        color: readColor(props.color, 0x2A92E7),
+        textColor: readColor(props.textColor, 0xffffff),
+        radius: readNumber(props.radius, .3),
+        maxFontSize: readNumber(props.maxFontSize, 48)
+    });
+    button.setBackgroundTexture(readTexture(props.texture));
+    button.setIcon(readTexture(props.icon));
     button.setText(readText(props));
 }
 
@@ -191,20 +198,24 @@ const builtInComponents: Record<string, UiComponent> = {
         defaults: { props: { text: "Text" }, layout: { width: 120, height: 32 } }
     },
 
-    /** Big button with a text. Its height is always width / 2.5, so give it "aspectRatio": 2.5. */
+    /** Button with a text and/or an icon; fills the box the layout gives it. */
     button: {
         create: (props) => {
-            const button: Button = new Button();
+            const button: UiButton = new UiButton();
             updateButton(button, props);
             return button;
         },
         update: updateButton,
         props: [
             ...TEXT_PROPS,
-            { name: "texture", kind: "texture", hint: "Background, default \"ui/play_button\"" },
-            { name: "icon", kind: "texture", hint: "Icon next to the text" }
+            { name: "icon", kind: "texture", hint: "Icon before the text (alone when there is no text)" },
+            { name: "color", kind: "color", hint: "Background, default #2A92E7" },
+            { name: "textColor", kind: "color", hint: "Default #ffffff" },
+            { name: "radius", kind: "number", hint: "Corners: 0 square .. .5 round ends; default .3" },
+            { name: "maxFontSize", kind: "number", hint: "Default 48" },
+            { name: "texture", kind: "texture", hint: "Stretched background image instead of the drawn one" }
         ],
-        defaults: { props: { text: "Play" }, layout: { width: 150, aspectRatio: 2.5 } }
+        defaults: { props: { text: "Play" }, layout: { width: 160, height: 56 } }
     },
 
     /** Square button with an icon. */

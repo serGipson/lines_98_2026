@@ -12,7 +12,7 @@ const ui = buildUi(panelUi as UiNodeData, {
     // Views used only by this panel (any UiContainer works).
     components: { nextBalls: () => this.ballsInfo }
 });
-ui.get<IconButton>("settingsButton").setCallback(() => menus.open(SETTINGS_MENU_NAME));
+ui.get<UiButton>("settingsButton").setCallback(() => screens.open(SettingsScreen));
 this.addChild(ui.root);
 
 // In the owner's resize(): the size the percentages are counted from.
@@ -39,11 +39,44 @@ Example: `src/ts/view/layouts/infoPanel.json` (used by `field/InfoPanel.ts`).
 | `sprite`     | `texture` (`"ui/frame"` or `"image"`); use `"objectFit": "contain"` |
 | `rect`       | `color` (`"#000000"`), `alpha`                                 |
 | `text`       | `text` or `textKey` (localization), `style`, `maxFontSize`     |
-| `button`     | `text`/`textKey`, `texture`, `icon`; height is width / 2.5     |
+| `button`     | `text`/`textKey`, `icon`, `color`, `textColor`, `radius`, `maxFontSize`, `texture`; fills its box (`widgets/UiButton.ts`) |
 | `iconButton` | `icon`, `iconRotation` (degrees), `background`                 |
 
 Add a component for every tree with `registerUiComponent(type, factory)`
 (uiComponents.ts) or for one tree with `components` in the options of `buildUi()`.
+
+## Screens and windows
+
+A screen is a class plus a layout file (`screens.ts`). `screens.open()` resolves when the
+screen closes, with what it passed to `close()`; opening a screen that is already open waits
+for it to close, so requests queue up. Example: `view/screens/ReceiveScreen.ts`.
+
+```ts
+export class ConfirmScreen extends Screen<{ question: string }, boolean> {
+    public static readonly layer = POPUPS_LAYER;   // GAME_LAYER < WINDOWS_LAYER < POPUPS_LAYER
+    protected readonly name = "confirmScreen";     // view/layouts/confirmScreen.json
+    protected readonly data = confirmScreenUi as UiNodeData;
+
+    protected onCreate(): void {                   // once, after the tree is built
+        this.ui.get<UiButton>("yesButton").setCallback(() => this.close(true));
+        this.ui.get<UiButton>("noButton").setCallback(() => this.close(false));
+    }
+
+    protected onOpen(props: { question: string }): void {
+        this.ui.get<UiText>("question").setText(props.question);
+    }
+}
+
+if(await screens.open(ConfirmScreen, { question: "Restart?" }))restart();
+```
+
+- Elements with ids `backdrop` and `panel` get the standard animation (backdrop fades,
+  panel pops). For your own, override `animateIn()` / `animateOut()`.
+- The screen takes every click in its area; only the topmost open screen reacts.
+- Animations: `tween(target, values, { duration, delay, ease })` and `wait(ms)` from
+  `tween.ts`. They stop while the game is paused. Scale around the middle with
+  `"transformOrigin": "center"` in the element's layout; `position` and `scale` you set
+  are added on top of what layout computes.
 
 ## Layout cheat sheet
 

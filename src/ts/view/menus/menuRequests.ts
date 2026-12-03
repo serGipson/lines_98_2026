@@ -1,7 +1,9 @@
 import { events } from "../../logic/events";
 import { GOODS_RECEIVED_EVENT, GoodsReceivedEvent, MECHANIC_UNLOCKED_EVENT, MechanicUnlockedEvent } from "../../logic/gameEvents";
+import { screens } from "../../ui/screens";
+import { ReceiveScreen } from "../screens/ReceiveScreen";
 import { menus } from "./menus";
-import { OPEN_NEW_MECHANIC_WINDOW_NAME, RECEIVE_WINDOW_NAME } from "./menusList";
+import { OPEN_NEW_MECHANIC_WINDOW_NAME } from "./menusList";
 
 let listening: boolean = false;
 
@@ -11,7 +13,7 @@ export function listenForMenuRequests(): void {
     listening = true;
 
     events.on(GOODS_RECEIVED_EVENT, (data: GoodsReceivedEvent) => {
-        menus.open(RECEIVE_WINDOW_NAME, data);
+        screens.open(ReceiveScreen, data);
     });
 
     events.on(MECHANIC_UNLOCKED_EVENT, (data: MechanicUnlockedEvent) => {

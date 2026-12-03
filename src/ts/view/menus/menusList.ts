@@ -5,7 +5,6 @@ import { LevelMenu } from "./LevelMenu";
 import { LoseWindow } from "./LoseWindow";
 import { MainMenu } from "./MainMenu";
 import { OpenNewMechanicWindow } from "./OpenNewMechanicWindow";
-import { ReceiveWindow } from "./ReceiveWindow";
 import { RestartWindow } from "./RestartWindow";
 import { SettingsWindow } from "./SettingsWindow";
 
@@ -22,7 +21,6 @@ export const ACHIVES_WINDOW_NAME: string = "achives_window";
 export const RESTART_WINDOW_NAME: string = "restart_window";
 
 export const SETTINGS_MENU_NAME: string = "settings_menu";
-export const RECEIVE_WINDOW_NAME: string = "receive_window";
 export const COLLECT_MASTERY_WINDOW_NAME: string = "collect_mastery_window";
 export const AUTH_WINDOW_NAME: string = "auth_window";
 export const OPEN_NEW_MECHANIC_WINDOW_NAME: string = "open_new_mechanic_window";
@@ -47,7 +45,6 @@ export const MENUS_CONTAINERS_MASK: {
     },
     [TOP_MENUS_CONTAINER_NAME]: {
         [SETTINGS_MENU_NAME]: SettingsWindow,
-        [RECEIVE_WINDOW_NAME]: ReceiveWindow,
         [AUTH_WINDOW_NAME]: AuthWindow,
         [OPEN_NEW_MECHANIC_WINDOW_NAME]: OpenNewMechanicWindow,
     },

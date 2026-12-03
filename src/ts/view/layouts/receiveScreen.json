@@ -1,0 +1,51 @@
+{
+    "type": "container",
+    "layout": {
+        "flexDirection": "column",
+        "alignItems": "center",
+        "justifyContent": "center",
+        "gap": "8%",
+        "padding": "5%"
+    },
+    "children": [
+        {
+            "id": "backdrop",
+            "type": "rect",
+            "props": { "color": "#004e2c", "alpha": 0.95 },
+            "layout": { "position": "absolute", "left": 0, "top": 0, "width": "100%", "height": "100%" }
+        },
+        {
+            "id": "goods",
+            "type": "container",
+            "layout": {
+                "flexDirection": "row",
+                "flexWrap": "wrap",
+                "justifyContent": "center",
+                "alignItems": "center",
+                "alignContent": "center",
+                "gap": 16,
+                "width": "100%",
+                "maxHeight": "60%"
+            }
+        },
+        {
+            "id": "buttons",
+            "type": "container",
+            "layout": { "flexDirection": "row", "justifyContent": "center", "gap": "5%", "width": "100%", "height": 64 },
+            "children": [
+                {
+                    "id": "takeButton",
+                    "type": "button",
+                    "props": { "textKey": "get", "color": "#2a92e7" },
+                    "layout": { "width": "42%", "maxWidth": 220, "height": "100%", "transformOrigin": "center" }
+                },
+                {
+                    "id": "doubleButton",
+                    "type": "button",
+                    "props": { "text": "x2", "icon": "ui/rewarded", "color": "#ff9f1c" },
+                    "layout": { "width": "42%", "maxWidth": 220, "height": "100%", "transformOrigin": "center" }
+                }
+            ]
+        }
+    ]
+}

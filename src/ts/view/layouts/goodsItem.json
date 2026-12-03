@@ -1,0 +1,26 @@
+{
+    "type": "container",
+    "layout": {
+        "flexDirection": "row",
+        "alignItems": "center",
+        "justifyContent": "center",
+        "gap": "6%",
+        "width": 200,
+        "height": 72,
+        "transformOrigin": "center"
+    },
+    "children": [
+        {
+            "id": "icon",
+            "type": "sprite",
+            "props": { "texture": "ui/coin" },
+            "layout": { "width": 64, "height": 64, "flexShrink": 0, "objectFit": "contain" }
+        },
+        {
+            "id": "count",
+            "type": "text",
+            "props": { "text": "100", "style": { "fill": "#ffffff", "stroke": 0, "strokeThickness": 5 } },
+            "layout": { "height": "70%", "flexGrow": 1 }
+        }
+    ]
+}

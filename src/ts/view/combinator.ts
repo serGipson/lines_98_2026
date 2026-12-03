@@ -1,5 +1,8 @@
 import UiContainer from "./adaptive/UiContainer";
-import { stage } from "./stage";
+import { stage, UPDATE_EVENT } from "./stage";
+import { events } from "../logic/events";
+import { screens } from "../ui/screens";
+import { tweens } from "../ui/tween";
 import { background } from "./background";
 import { menus } from "./menus/menus";
 import { MAIN_MENUS_CONTAINER_NAME, TOP_MENUS_CONTAINER_NAME, MIDDLE_MENUS_CONTAINER_NAME } from "./menus/menusList";
@@ -21,6 +24,7 @@ export class Combinator extends UiContainer {
             menus.getContainer(MAIN_MENUS_CONTAINER_NAME),
             menus.getContainer(MIDDLE_MENUS_CONTAINER_NAME), 
             menus.getContainer(TOP_MENUS_CONTAINER_NAME),
+            screens.view,
             particles, 
             dragContainer, 
             completedLevelAnimation, 
@@ -33,6 +37,8 @@ export class Combinator extends UiContainer {
         );
 
         stage.addChild(this);
+        // Animations of the new UI run on the game's update, so they stop while the game is paused.
+        events.on(UPDATE_EVENT, (deltaMs: number) => tweens.update(deltaMs));
     }
 
     public resize(): void {
@@ -65,6 +71,8 @@ export class Combinator extends UiContainer {
             handInfo,
             pauseScreen
         ].forEach((element: any) => element.setSize(fullWidth, fullHeight));
+
+        screens.setSize(fullWidth, fullHeight);
 
         background.setSize(fullWidth, fullHeight - bottomPanelHeight);
         background.position.set(0, fullHeight - bottomPanelHeight);

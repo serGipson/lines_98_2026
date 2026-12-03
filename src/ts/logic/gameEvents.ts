@@ -13,6 +13,8 @@ export interface GoodsReceivedEvent {
     goods: Array<CountedType>;
     /** Sound to play instead of the default one. */
     sound?: { key: string; volume: number };
+    /** Offer to double the goods for a rewarded ad. */
+    canDouble?: boolean;
 };
 
 /** A new game mechanic became available. `onClose` must be called once the player has seen it. */
