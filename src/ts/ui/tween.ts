@@ -4,11 +4,23 @@
  *
  *     await tween(panel, { alpha: 1 }, { duration: 300 });
  *     await tween(panel.scale, { x: 1, y: 1 }, { duration: 400, ease: easeBackOut });
+ *     await sequence(ball.scale, [
+ *         [{ x: 1.2, y: .8 }, { duration: 150, ease: easeOutQuad }],
+ *         [{ x: 1, y: 1 }, { duration: 1200, ease: easeOutElastic }]
+ *     ]);
+ *
+ * Every promise resolves with true when the tween played to the end and with false
+ * when it was stopped (tweens.stop) or taken over by a newer tween of the same fields.
  */
 
 export type Easing = (progress: number) => number;
 
 export const easeLinear: Easing = (progress) => progress;
+export const easeInQuad: Easing = (progress) => progress * progress;
+export const easeOutQuad: Easing = (progress) => 1 - (1 - progress) * (1 - progress);
+export const easeInOutQuad: Easing = (progress) => progress < .5
+    ? 2 * progress * progress
+    : 1 - Math.pow(-2 * progress + 2, 2) / 2;
 export const easeOutCubic: Easing = (progress) => 1 - Math.pow(1 - progress, 3);
 export const easeInCubic: Easing = (progress) => progress * progress * progress;
 export const easeInOutCubic: Easing = (progress) => progress < .5
@@ -25,18 +37,31 @@ export const easeBackOut: Easing = (progress) => {
 export const easeBackIn: Easing = (progress) =>
     (BACK_OVERSHOOT + 1) * progress * progress * progress - BACK_OVERSHOOT * progress * progress;
 
+const ELASTIC_PERIOD: number = .3;
+/** Overshoots and wobbles a few times before it settles: a "jelly" end. */
+export const easeOutElastic: Easing = (progress) => {
+    if(progress <= 0 || progress >= 1)return progress;
+    const shift: number = ELASTIC_PERIOD / 4;
+    return Math.pow(2, -10 * progress) * Math.sin((progress - shift) * 2 * Math.PI / ELASTIC_PERIOD) + 1;
+};
+
 export interface TweenOptions {
     /** Milliseconds; 0 jumps to the end on the next update. */
     duration?: number;
     /** Milliseconds to wait before starting. */
     delay?: number;
     ease?: Easing;
+    /** Called after every change of the values (e.g. to redraw a Graphics from them). */
+    onUpdate?: () => void;
 }
 
 const DEFAULT_DURATION: number = 300;
 
 type NumericKeys<T> = { [K in keyof T]: T[K] extends number ? K : never }[keyof T];
 export type TweenValues<T> = Partial<Pick<T, NumericKeys<T>>>;
+
+/** One step of a sequence: the values and how to get there ("delay" waits before the step). */
+export type SequenceStep<T> = [TweenValues<T>, TweenOptions?];
 
 interface RunningTween {
     target: object;
@@ -46,7 +71,8 @@ interface RunningTween {
     delay: number;
     duration: number;
     ease: Easing;
-    resolve: () => void;
+    onUpdate?: () => void;
+    resolve: (finished: boolean) => void;
     /** False once it has read its start values (after the delay). */
     waiting: boolean;
 }
@@ -59,7 +85,7 @@ export class Tweens {
      * Changes the number fields of `target` to `values` over time.
      * A new tween of the same target and field takes over: the old one stops and resolves.
      */
-    public to<T extends object>(target: T, values: TweenValues<T>, options: TweenOptions = {}): Promise<void> {
+    public to<T extends object>(target: T, values: TweenValues<T>, options: TweenOptions = {}): Promise<boolean> {
         const to: Record<string, number> = { ...(values as Record<string, number>) };
         this.stopFields(target, Object.keys(to));
 
@@ -72,17 +98,29 @@ export class Tweens {
                 delay: Math.max(0, options.delay ?? 0),
                 duration: Math.max(0, options.duration ?? DEFAULT_DURATION),
                 ease: options.ease ?? easeOutCubic,
+                onUpdate: options.onUpdate,
                 resolve,
                 waiting: true
             });
         });
     }
 
+    /**
+     * Tweens the target through the steps one after another. Stopping the target's tweens
+     * (or a newer tween of the same fields) ends the whole sequence; it resolves with false then.
+     */
+    public async sequence<T extends object>(target: T, steps: Array<SequenceStep<T>>): Promise<boolean> {
+        for(const [values, options] of steps) {
+            if(!await this.to(target, values, options))return false;
+        }
+        return true;
+    }
+
     /** Stops every tween of the target where it is now; their promises resolve. */
     public stop(target: object): void {
         this.running = this.running.filter((item) => {
             if(item.target !== target)return true;
-            item.resolve();
+            item.resolve(false);
             return false;
         });
     }
@@ -112,13 +150,14 @@ export class Tweens {
             Object.keys(item.to).forEach((key) => {
                 target[key] = item.from[key] + (item.to[key] - item.from[key]) * eased;
             });
+            item.onUpdate?.();
 
             if(progress >= 1)finished.push(item);
         });
 
         if(!finished.length)return;
         this.running = this.running.filter((item) => !finished.includes(item));
-        finished.forEach((item) => item.resolve());
+        finished.forEach((item) => item.resolve(true));
     }
 
     private stopFields(target: object, keys: Array<string>): void {
@@ -126,7 +165,7 @@ export class Tweens {
             if(item.target !== target)return true;
             keys.forEach((key) => delete item.to[key]);
             if(Object.keys(item.to).length)return true;
-            item.resolve();
+            item.resolve(false);
             return false;
         });
     }
@@ -134,11 +173,16 @@ export class Tweens {
 
 export const tweens: Tweens = new Tweens();
 
-export function tween<T extends object>(target: T, values: TweenValues<T>, options?: TweenOptions): Promise<void> {
+export function tween<T extends object>(target: T, values: TweenValues<T>, options?: TweenOptions): Promise<boolean> {
     return tweens.to(target, values, options);
+}
+
+/** Tweens the target through the steps one after another; see Tweens.sequence. */
+export function sequence<T extends object>(target: T, steps: Array<SequenceStep<T>>): Promise<boolean> {
+    return tweens.sequence(target, steps);
 }
 
 /** A promise that resolves after `ms` milliseconds of game time (stops while paused). */
 export function wait(ms: number): Promise<void> {
-    return tweens.to({ time: 0 }, { time: 1 }, { duration: ms, ease: easeLinear });
+    return tweens.to({ time: 0 }, { time: 1 }, { duration: ms, ease: easeLinear }).then(() => undefined);
 }

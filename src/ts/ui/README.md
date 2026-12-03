@@ -74,8 +74,10 @@ if(await screens.open(ConfirmScreen, { question: "Restart?" }))restart();
 - Elements with ids `backdrop` and `panel` get the standard animation (backdrop fades,
   panel pops). For your own, override `animateIn()` / `animateOut()`.
 - The screen takes every click in its area; only the topmost open screen reacts.
-- Animations: `tween(target, values, { duration, delay, ease })` and `wait(ms)` from
-  `tween.ts`. They stop while the game is paused. Scale around the middle with
+- Animations: `tween(target, values, { duration, delay, ease, onUpdate })`,
+  `sequence(target, steps)` and `wait(ms)` from `tween.ts` (the whole game uses them; there is
+  no CreateJS any more). They stop while the game is paused. A tween resolves with `true` when it
+  played to the end and `false` when `tweens.stop(target)` or a newer tween of the same field cut it. Scale around the middle with
   `"transformOrigin": "center"` in the element's layout; `position` and `scale` you set
   are added on top of what layout computes.
 

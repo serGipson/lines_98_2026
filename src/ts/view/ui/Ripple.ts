@@ -1,7 +1,7 @@
 import { Graphics } from "pixi.js";
 import UiContainer from "../adaptive/UiContainer";
 import { Empty, PromiseCallback } from "../../interfaces";
-import { animObj, Ease, Tween } from "../../animation";
+import { easeOutQuad, tween, tweens } from "../../ui/tween";
 import { SECOND } from "../../constants";
 import { pixiBuilder } from "../pixiBuilder";
 
@@ -22,7 +22,7 @@ class Ripple extends UiContainer {
     private startRadius: number = 0;
     private maxWidthFactor: number = .4;
 
-    private animationObject: any = {
+    private animationObject: { v: number } = {
         v: 0
     };
 
@@ -61,7 +61,7 @@ class Ripple extends UiContainer {
 
     public clear(): void {
         this.setColor(0xffffff);
-        Tween.removeTweens(this.animationObject);
+        tweens.stop(this.animationObject);
         this.animationObject.v = 0;
         this.startRadius = 0;
         this.maxWidthFactor = .4;
@@ -79,12 +79,10 @@ class Ripple extends UiContainer {
     private anim(): void {
         const time: number = this.time;
         this.animationObject.v = 0;
-        Tween.get(this.animationObject, animObj)
-            .to({ v: 1 }, time, (v: number) => {
-                this.redraw();
-                return Ease.quadOut(v);
-            })
-            .call(() => this.stop());
+        tween(this.animationObject, { v: 1 }, { duration: time, ease: easeOutQuad, onUpdate: () => this.redraw() })
+            .then((finished: boolean) => {
+                if(finished)this.stop();
+            });
     }
 
     private redraw(): void {

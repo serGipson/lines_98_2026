@@ -28,7 +28,6 @@ const STATIC_DIRS: [string, string][] = [
     ["../origins/static", "."],
     // Game resources built by AssetPack from origins/ (see scripts/assetpack). Dev serves src/res directly.
     ["res", "res"],
-    ["extra", "extra"],
 ];
 
 function getAdapterParams(platform: string) {

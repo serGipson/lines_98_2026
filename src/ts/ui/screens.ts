@@ -99,7 +99,7 @@ export abstract class Screen<Props = void, Result = void> {
             await tween(this.root, { alpha: 1 }, { duration: 250 });
             return;
         }
-        const animations: Array<Promise<void>> = [];
+        const animations: Array<Promise<unknown>> = [];
         if(backdrop) {
             backdrop.alpha = 0;
             animations.push(tween(backdrop, { alpha: 1 }, { duration: 250 }));

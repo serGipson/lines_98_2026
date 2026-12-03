@@ -3,8 +3,8 @@ import UiContainer from "../adaptive/UiContainer";
 import { TILE_SIZE } from "./constants";
 import { Ball } from "./Ball";
 import { animFlash } from "./visualFunctions";
+import { wait as waitGameTime } from "../../ui/tween";
 import { SECOND } from "../../constants";
-import { setPromisesTimer } from "../../helpingFunctiouns";
 
 export class Tile extends UiContainer {
     private back: Graphics = new Graphics();
@@ -68,7 +68,7 @@ export class Tile extends UiContainer {
     }
 
     public async animFlash(wait: number = 0): Promise<void> {
-        await setPromisesTimer(wait);
+        await waitGameTime(wait);
         await animFlash(this.flash, SECOND * .85);
     }
 };

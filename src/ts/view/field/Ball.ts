@@ -3,9 +3,8 @@ import { BLUE_ITEM, BROWN_ITEM, GRAY_ITEM, GREEN_ITEM, ORANGE_ITEM, PINK_ITEM, P
 import { BALL_RISED_SCALE, BALL_SIZE, BALL_UNRISED_SCALE } from "./constants";
 import UiContainer from "../adaptive/UiContainer";
 import { animBorn, animCollectParts, animRiseFlash, animRipple, animRise, animShake, animWrong, animSqueeze } from "./visualFunctions";
-import { stopAnimations } from "../../animation";
+import { tweens, wait as waitGameTime } from "../../ui/tween";
 import { RIGHT, SECOND } from "../../constants";
-import { setPromisesTimer } from "../../helpingFunctiouns";
 
 let changeId: number = 0;
 
@@ -62,11 +61,11 @@ export class Ball extends UiContainer {
         this.flash.circle(0, 0, .5 * this.getWidth()).fill({ color: 0xffffff, alpha: 1 });
     }
 
-    public animSqueeze(): Promise<void> {
+    public animSqueeze(): Promise<boolean> {
         return animSqueeze(this);
     }
 
-    public animBorn(): Promise<void> {
+    public animBorn(): Promise<boolean> {
         return animBorn(this);
     }
 
@@ -86,23 +85,25 @@ export class Ball extends UiContainer {
 
     public unrise(): void {
         this.rised = false;
-        stopAnimations(this.scale);
+        tweens.stop(this.scale);
         this.scale.set(BALL_UNRISED_SCALE);
     }
 
     public async animCollect(wait: number = 0): Promise<void> {
         const time: number = SECOND * .6;
-        await setPromisesTimer(wait);
-        await Promise.all([
-                animRiseFlash(this.flash, time),
-                animShake(this.wrap, time)
-            ]);
+        await waitGameTime(wait);
+        const finished: Array<boolean> = await Promise.all([
+            animRiseFlash(this.flash, time),
+            animShake(this.wrap, time)
+        ]);
+        // Stopped: the ball was cleaned meanwhile.
+        if(finished.includes(false))return;
 
         animRipple(this);
         animCollectParts(this);
     }
 
-    public animWrong(side: string = RIGHT): Promise<void> {
+    public animWrong(side: string = RIGHT): Promise<boolean> {
         return animWrong(this.wrap, side);
     }
 
@@ -116,11 +117,8 @@ export class Ball extends UiContainer {
     }
 
     private stopAllAnimations(): void {
-        stopAnimations(this.flash);
-        stopAnimations(this.scale);
-        stopAnimations(this.wrap);
-        stopAnimations(this);
-        stopAnimations(this.position);
+        [this.flash, this.scale, this.wrap, this.wrap.scale, this.wrap.position, this, this.position]
+            .forEach((target: object) => tweens.stop(target));
     }
 
     public change(): void {

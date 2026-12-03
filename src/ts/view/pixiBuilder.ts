@@ -1,7 +1,7 @@
 import { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 import { Empty, Point } from "../interfaces";
 import ObjectsCache from "../logic/ObjectsCache";
-import { Tween } from "../animation";
+import { tweens } from "../ui/tween";
 import { loader } from "../logic/loader";
 import { toTextStyleOptions } from "../ui/textStyle";
 
@@ -108,9 +108,8 @@ export class PixiBuilder extends ObjectsCache {
                     }
                     el.children.length = 0;
 
-                    //Tween
-                    ([el, el.position, el.scale]).forEach((el: any) => {
-                        if(el)Tween.removeTweens(el);
+                    ([el, el.position, el.scale]).forEach((target: any) => {
+                        if(target)tweens.stop(target);
                     });
                 }
             },

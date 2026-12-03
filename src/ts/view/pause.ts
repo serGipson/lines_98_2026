@@ -1,6 +1,5 @@
 import adapter from "../../adapter";
 import { PAUSE_EVENT, RESUME_EVENT } from "../../adapterConstants";
-import { crjs } from "../animation";
 import { Text } from "pixi.js";
 import { Overlay } from "../ui/overlay";
 import type { UiNodeData } from "../ui/uiData";
@@ -18,19 +17,14 @@ export class PauseCore {
 
     public pause(): void {
         pauseOverlay.show();
-        setTimeout(() => {
-            stage.pause();
-            crjs.Ticker.paused = true;
-        }, 40);
+        // A moment later, so the pause screen gets drawn before rendering stops.
+        setTimeout(() => stage.pause(), 40);
         muteAllSounds();
     }
 
     public resume(): void {
         pauseOverlay.hide();
-        setTimeout(() => {
-            stage.resume();
-            crjs.Ticker.paused = false;
-        }, 40);
+        setTimeout(() => stage.resume(), 40);
         unmuteAllSounds();
     }
 };

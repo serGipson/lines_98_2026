@@ -1,16 +1,13 @@
-import { Graphics, Text, Texture } from "pixi.js";
+import { Graphics, Texture } from "pixi.js";
 import { PI } from "../constants";
-import { PIXI_GRAPHICS, PIXI_SPRITE, PIXI_TEXT } from "./pixiBuilder";
+import { PIXI_GRAPHICS, PIXI_SPRITE } from "./pixiBuilder";
 import { cloneObject, getRnd, getRndInteger } from "../helpingFunctiouns";
-import { animObj, Ease, Tween } from "../animation";
-import { Empty, Point } from "../interfaces";
-import Spark from "./Spark";
+import { Point } from "../interfaces";
 import UiContainer from "./adaptive/UiContainer";
 import { pixiBuilder } from "./pixiBuilder";
 import { loader } from "../logic/loader";
 import { events } from "../logic/events";
 import { UPDATE_EVENT } from "./stage";
-import { toTextStyleOptions } from "../ui/textStyle";
 
 export interface PartsAnimData {
     count?: any,
@@ -45,8 +42,6 @@ export const PART_TYPE_IMAGE: string = "image";
 export const PART_TYPE_RECT: string = "rect";
 export const PART_TYPE_ROUNDED_RECT: string = "rounded_rect";
 export const PART_TYPE_TRIANGLE: string = "triangle";
-
-export const SPARK_CLASS_NAME: string = "Spark";
 
 /**
  * Fills the shape just drawn on a particle and strokes it if the particle has a lineStyle.
@@ -88,127 +83,15 @@ export class Particles extends UiContainer {
 
     private init(): void {
         this.initEvents();
-
-        pixiBuilder.initClass(SPARK_CLASS_NAME, {
-            cl: Spark,
-            cleaner: (el: Spark) => {
-                el.clear();
-            },
-            generator: () => {
-                return new Spark();
-            }
-        });
     }
 
     private initEvents(): void {
         events.on(UPDATE_EVENT, this.update.bind(this));
     }
 
-    public convert(self: any, p: Point): Point {
-        if(!p)return {x: 0, y: 0};
-        if(!self)return p;
-
-        if(!self.getGlobalPosition)return p;
-
-        // Fresh global position (PixiJS 8 updates worldTransform only while rendering).
-        const g: { x: number, y: number } = self.getGlobalPosition();
-
-        return {
-            x: g.x,
-            y: g.y
-        };
-    }
-
-    public matchScale(): number {
-        //match
-        return 1;
-    }
-
-    public sparksAnim(p0: Point = {x: 0, y: 0}, p1: Point = {x: 0, y: 0}, r: number = 100, t: number = 500, wt: number = 0): Promise<any> {
-        const spark: Spark = pixiBuilder.get(SPARK_CLASS_NAME);
-        this.addChild(spark);
-        spark.position.set(p0.x, p0.y);
-        spark.setSize(r);
-        spark.play();
-        return this.collectAnim(spark, p1, t, wt)
-            .then(() => {
-                if(spark.parent)spark.parent.removeChild(spark);
-                spark.scale.set(1);
-                spark.stop();
-                pixiBuilder.put(spark);
-                return Promise.resolve();
-            });
-    }
-
-    public textAnim(str: string = "+", p: Point = {x: 0, y: 0}, t: number = 1000, style: any = {}): Promise<any> {
-        style = style || {};
-
-        return new Promise(() => {
-            const text: Text = pixiBuilder.get(PIXI_TEXT),
-                defStyle: any = {
-                    fill: 0xffffff,
-                    fontSize: 28,
-                    fontFamily: "MPLUS-Bold",
-                };
-
-            text.style = toTextStyleOptions(Object.keys(style).reduce((iter: any, key: string) => {
-                iter[key] = style[key];
-                return iter;
-            }, defStyle));
-            text.text = String(str) || "";
-            text.anchor.set(0.5);
-            text.scale.set(0);
-            text.position.set(p.x, p.y);
-
-            this.addChild(text);
-
-            Tween.get(text, animObj)
-                .wait(t * 0.8)
-                .to({alpha: 0}, t * 0.2)
-                .call(() => {
-                    pixiBuilder.put(text);
-                });
-
-            Tween.get(text.position, animObj)
-                .to({y: p.y - 100}, t, Ease.quadOut);
-
-            Tween.get(text.scale, animObj)
-                .to({x: 1, y: 1}, t * 0.2, Ease.backOut)
-                .call(() => {
-                    text.scale.set(1);
-                });
-        });
-    }
-
     private searchScale(obj: any): number {
         if(!obj)return 1;
         return obj.scale.x * this.searchScale(obj.parent);
-    }
-
-    public collectAnim(obj: any, p: Point, t: number = 700, wt: number = 0, func: any = Ease.backIn, s?: number | Empty): Promise<any> {
-        if(!obj || !p)return Promise.resolve();
-
-        return new Promise((resolve: any) => {
-            const ts: any = this.getWorldTransform(obj);
-            obj.position.set(ts.x, ts.y);
-            obj.scale.set(ts.s);
-            this.addChild(obj);
-
-            Tween.get(obj, animObj)
-                .wait(wt)
-                .to({y: p.y}, t, func);
-
-            Tween.get(obj)
-                .wait(wt)
-                .to({x: p.x}, t)
-                .call(resolve);
-
-            if(s) {
-                Tween.get(obj.scale, animObj)
-                    .wait(wt)
-                    .to({x: s, y: s}, t, Ease.quadIn);
-            }
-        });
     }
 
     private matchNumber(opts: any): number {
