@@ -1,0 +1,64 @@
+{
+    "type": "container",
+    "layout": { "alignItems": "center", "justifyContent": "center" },
+    "children": [
+        {
+            "id": "panel",
+            "type": "rect",
+            "props": { "color": "#0039bb", "radius": 70, "borderColor": "#ffffff", "borderWidth": 2 },
+            "layout": {
+                "flexDirection": "row",
+                "alignItems": "center",
+                "gap": 24,
+                "paddingLeft": 24,
+                "paddingRight": 36,
+                "paddingTop": 16,
+                "paddingBottom": 16,
+                "width": "100%",
+                "height": "100%",
+                "transformOrigin": "center"
+            },
+            "children": [
+                {
+                    "id": "icon",
+                    "type": "sprite",
+                    "layout": { "width": 92, "height": 92, "flexShrink": 0, "objectFit": "contain" }
+                },
+                {
+                    "id": "texts",
+                    "type": "container",
+                    "layout": {
+                        "flexDirection": "column",
+                        "justifyContent": "center",
+                        "gap": 4,
+                        "flexGrow": 1,
+                        "flexShrink": 1,
+                        "flexBasis": 0,
+                        "height": "100%"
+                    },
+                    "children": [
+                        {
+                            "id": "title",
+                            "type": "label",
+                            "props": {
+                                "text": "Title",
+                                "style": { "fontSize": 40 }
+                            },
+                            "layout": { "width": "100%", "height": 48, "flexShrink": 0, "objectPosition": "center" }
+                        },
+                        {
+                            "id": "description",
+                            "type": "label",
+                            "props": {
+                                "text": "Description",
+                                "wrap": true,
+                                "style": { "fontSize": 22 }
+                            },
+                            "layout": { "width": "100%", "flexGrow": 1, "flexBasis": 0, "objectPosition": "center" }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

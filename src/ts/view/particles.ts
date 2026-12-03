@@ -10,7 +10,7 @@ import { pixiBuilder } from "./pixiBuilder";
 import { loader } from "../logic/loader";
 import { events } from "../logic/events";
 import { UPDATE_EVENT } from "./stage";
-import { toTextStyleOptions } from "./adaptive/textStyle";
+import { toTextStyleOptions } from "../ui/textStyle";
 
 export interface PartsAnimData {
     count?: any,

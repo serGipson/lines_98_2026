@@ -1,0 +1,61 @@
+{
+    "type": "container",
+    "layout": { "alignItems": "center", "justifyContent": "center" },
+    "children": [
+        {
+            "id": "backdrop",
+            "type": "rect",
+            "props": { "color": "#1649aa" },
+            "layout": { "position": "absolute", "left": 0, "top": 0, "width": "100%", "height": "100%" }
+        },
+        {
+            "id": "panel",
+            "type": "container",
+            "layout": { "flexDirection": "column", "alignItems": "center", "gap": 24, "width": "60%", "maxWidth": 400 },
+            "children": [
+                {
+                    "id": "logoBox",
+                    "type": "container",
+                    "layout": { "width": "100%", "aspectRatio": 2.35 },
+                    "children": [
+                        {
+                            "id": "logo",
+                            "type": "sprite",
+                            "layout": { "width": "100%", "height": "100%", "objectFit": "contain", "transformOrigin": "center" }
+                        }
+                    ]
+                },
+                {
+                    "id": "progressBar",
+                    "type": "rect",
+                    "props": { "color": "#ffffff", "radius": 100, "borderColor": "#426597", "borderWidth": 2 },
+                    "layout": { "width": "100%", "aspectRatio": 20, "padding": 2 },
+                    "children": [
+                        {
+                            "id": "progressFill",
+                            "type": "rect",
+                            "props": { "color": "#3de58b", "radius": 100 },
+                            "layout": { "width": "0%", "height": "100%" }
+                        },
+                        {
+                            "id": "progressText",
+                            "type": "label",
+                            "props": {
+                                "text": "0%",
+                                "style": { "fontSize": 32, "fill": "#426597" }
+                            },
+                            "layout": {
+                                "position": "absolute",
+                                "left": 0,
+                                "top": 0,
+                                "width": "100%",
+                                "height": "100%",
+                                "objectPosition": "center"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

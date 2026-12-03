@@ -49,8 +49,8 @@ vi.mock("../storages/storage", () => ({
         save: () => state.remoteSave(),
     }
 }));
-vi.mock("../../view/loaderContainer", () => ({
-    loaderContainer: {
+vi.mock("../../view/overlays/LoaderOverlay", () => ({
+    loaderOverlay: {
         show: () => { state.loaderVisible = true; },
         hide: () => { state.loaderVisible = false; },
     }

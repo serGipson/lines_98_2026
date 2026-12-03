@@ -5,8 +5,7 @@ import { loader } from "../logic/loader";
 import { localization } from "../logic/localization";
 import { PI } from "../constants";
 import UiContainer from "../view/adaptive/UiContainer";
-import UiSprite from "../view/adaptive/UiSprite";
-import { toTextStyleOptions } from "../view/adaptive/textStyle";
+import { toTextStyleOptions } from "./textStyle";
 import type { UiNodeData, UiProps } from "./uiData";
 import { UiButton } from "./widgets/UiButton";
 import { UiRect } from "./widgets/UiRect";
@@ -36,7 +35,7 @@ export interface UiComponent {
 }
 
 /** Views of the older adaptive system: they lay out their own content in setSize(). */
-export type AdaptiveView = UiContainer | UiSprite;
+export type AdaptiveView = UiContainer;
 
 const boundViews: WeakSet<Container> = new WeakSet();
 
@@ -46,11 +45,11 @@ export function isBoundToLayout(view: Container): boolean {
 }
 
 export function isAdaptiveView(view: Container): view is AdaptiveView {
-    return view instanceof UiContainer || view instanceof UiSprite;
+    return view instanceof UiContainer;
 }
 
 /**
- * Lets an adaptive view (UiContainer, UiSprite) live inside a layout: the box layout
+ * Lets an adaptive view (UiContainer) live inside a layout: the box layout
  * computes for it becomes its size (setSize), and its anchor point is placed inside
  * that box, so the view lays out its own content exactly as before.
  */

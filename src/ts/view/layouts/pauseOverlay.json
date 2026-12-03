@@ -1,0 +1,21 @@
+{
+    "type": "container",
+    "layout": { "alignItems": "center", "justifyContent": "center" },
+    "children": [
+        {
+            "id": "backdrop",
+            "type": "rect",
+            "props": { "color": "#000000", "alpha": 0.85 },
+            "layout": { "position": "absolute", "left": 0, "top": 0, "width": "100%", "height": "100%" }
+        },
+        {
+            "id": "title",
+            "type": "label",
+            "props": {
+                "textKey": "pause",
+                "style": { "fontSize": 96, "fill": "#dddddd" }
+            },
+            "layout": { "width": "70%", "height": "15%", "objectPosition": "center" }
+        }
+    ]
+}

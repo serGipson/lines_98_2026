@@ -1,108 +1,77 @@
-import { Container } from "pixi.js";
-import UiContainer from "./adaptive/UiContainer";
-import UiGraphics from "./adaptive/UiGraphics";
-import UiSprite from "./adaptive/UiSprite";
-import ProgressBar from "./ui/ProgressBar";
+import { Container, Sprite, Text } from "pixi.js";
 import adapter from "../../adapter";
-import { loader } from "../logic/loader";
 import type { ImageName } from "../../res/resources";
-import { SECOND } from "../constants";
-import { Ease, Tween } from "../animation";
-import { Size } from "../interfaces";
-import { localization } from "../logic/localization";
+import { loader } from "../logic/loader";
+import { Overlay } from "../ui/overlay";
+import { easeBackOut, easeInOutCubic, Easing, tween, tweens } from "../ui/tween";
+import type { UiNodeData } from "../ui/uiData";
+import preloaderUi from "./layouts/preloader.json";
 
-export class Preloader extends UiContainer {
-    private uiGraphics: UiGraphics = new UiGraphics(0x1649AA, 1);
-    private logo: UiSprite = new UiSprite();
-    private progressBar: ProgressBar = new ProgressBar();
-    private wrap: Container = new Container();
-    private logoAnimWrap: Container = new Container();
+/** How much the logo stretches when it breathes. */
+const PULSE: number = .05;
 
-    private panelSize: Size = {width: 400, height: 200};
+/** The game's logo and a progress bar while the start resources load. */
+export class Preloader extends Overlay {
+    protected readonly name: string = "preloader";
+    protected readonly data: UiNodeData = preloaderUi as UiNodeData;
 
-    constructor() {
-        super();
-        this.init();
-    }
+    /** Changes on every show and hide, so a pulse loop of an earlier show stops. */
+    private run: number = 0;
+
+    /** Resources may start loading before the renderer exists: the value waits for show(). */
+    private progress: number = 0;
 
     public setProgress(progress: number): void {
-        this.progressBar?.setValue(progress);
+        this.progress = Math.min(1, Math.max(0, Number(progress) || 0));
+        if(this.isShown())this.showProgress();
     }
 
-    public show(): void {
-        this.visible = true;
-        this.anim();
+    private showProgress(): void {
+        this.ui.get("progressFill").layout = { width: `${this.progress * 100}%` };
+        this.ui.get<Text>("progressText").text = `${Math.round(this.progress * 100)}%`;
     }
 
-    public hide(): void {
-        this.visible = false;
-        this.stopAnim();
+    protected onCreate(): void {
+        this.loadLogo();
     }
 
-    private async init(): Promise<void> {
-        this.hide();
-        this.initWrap();
-        this.addChild(this.uiGraphics, this.wrap);
-        await this.load();
-        this.progressBar?.init();
-        this.resize();
+    protected onShow(): void {
+        this.showProgress();
+        this.pulse(++this.run);
     }
 
-    private initWrap(): void {
-        const width: number = this.panelSize.width,
-            height: number = this.panelSize.height;
-
-        this.logo.anchor.set(.5);
-        this.logo.setSize(width, height * .85);
-        this.logoAnimWrap.position.set(0, height * -.1);
-        this.logoAnimWrap.addChild(this.logo);
-
-        this.progressBar?.setSize(width, width * .05);
-        this.progressBar?.position.set(0, height * .4);
-
-        this.wrap.addChild(this.logoAnimWrap, this.progressBar);
-    }
-
-    private async load(): Promise<void> {
-        await adapter.init();
-        await this.loadLogo();
+    protected onHide(): void {
+        this.run++;
+        const logo: Container = this.ui.get("logo");
+        tweens.stop(logo.scale);
+        logo.scale.set(1);
     }
 
     private async loadLogo(): Promise<void> {
-        // The language comes from the game config, so wait for the loader first.
+        // The logo depends on the language, which comes from the game config.
+        await adapter.init();
         await loader.init();
         const logo = loader.localized("logo") as ImageName;
         await loader.loadResources([logo]);
-        this.logo.setTexture(logo);
+        const sprite: Sprite = this.ui.get<Sprite>("logo");
+        sprite.texture = loader.getTexture(logo);
+        sprite.layout?.forceUpdate();
     }
 
-    private anim(): void {
-        const timeStep: number = SECOND * .5,
-            scaleStep: number = .05;
-        this.logoAnimWrap.scale.set(1);
-        Tween.get(this.logoAnimWrap.scale, {loop: true, overwrite: true})
-            .to({x: 1 + scaleStep, y: 1 - scaleStep}, timeStep, Ease.quadInOut)
-            .to({x: 1 - scaleStep, y: 1 + scaleStep}, timeStep, Ease.quadInOut)
-            .to({x: 1, y: 1}, timeStep * 3, Ease.elasticOut);
+    private async pulse(run: number): Promise<void> {
+        const scale = this.ui.get("logo").scale,
+            steps: Array<[number, number, number, Easing]> = [
+                [1 + PULSE, 1 - PULSE, 500, easeInOutCubic],
+                [1 - PULSE, 1 + PULSE, 500, easeInOutCubic],
+                [1, 1, 900, easeBackOut]
+            ];
+        while(run === this.run) {
+            for(const [x, y, duration, ease] of steps) {
+                if(run !== this.run)return;
+                await tween(scale, { x, y }, { duration, ease });
+            }
+        }
     }
+}
 
-    private stopAnim(): void {
-        Tween.removeTweens(this.logoAnimWrap.scale);
-    }
-
-    public resize(): void {
-        this.resizeUiGraphics();
-        this.resizeWrap();
-    }
-
-    private resizeUiGraphics(): void {
-        this.uiGraphics?.setSize(this.getWidth(), this.getHeight());
-    }
-
-    private resizeWrap(): void {
-        this.wrap?.position.set(this.getWidth() * .5, this.getHeight() * .5);
-        this.wrap?.scale.set(Math.min(this.getWidth() * .6 / this.panelSize.width, this.getHeight() * .5 / this.panelSize.height, 1));
-    }
-};
-
-export const preloader = new Preloader();
+export const preloader: Preloader = new Preloader();

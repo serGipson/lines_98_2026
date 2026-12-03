@@ -64,7 +64,7 @@ export class ConfirmScreen extends Screen<{ question: string }, boolean> {
     }
 
     protected onOpen(props: { question: string }): void {
-        this.ui.get<UiText>("question").setText(props.question);
+        this.ui.get<Text>("question").text = props.question;
     }
 }
 
@@ -78,6 +78,25 @@ if(await screens.open(ConfirmScreen, { question: "Restart?" }))restart();
   `tween.ts`. They stop while the game is paused. Scale around the middle with
   `"transformOrigin": "center"` in the element's layout; `position` and `scale` you set
   are added on top of what layout computes.
+
+### Overlays
+
+Layouts that stay on the stage and are only shown or hidden, with nothing to wait for:
+the pause screen, the input cover, the loader, the preloader, the background
+(`view/overlays/`, `view/pause.ts`, `view/preloader.ts`, `view/background.ts`).
+
+```ts
+export class PauseOverlay extends Overlay {
+    protected readonly name = "pauseOverlay";      // view/layouts/pauseOverlay.json
+    protected readonly data = pauseOverlayUi as UiNodeData;
+}
+
+combinator.addChild(pauseOverlay.view);            // its place among the stage's layers
+pauseOverlay.show();
+```
+
+- Hooks: `onCreate()` once, `onShow()` / `onHide()` on every change.
+- While shown it takes every click that misses its elements (`blocksInput = false` to let them through).
 
 ## Layout cheat sheet
 
@@ -127,6 +146,6 @@ if(await screens.open(ConfirmScreen, { question: "Restart?" }))restart();
 ## Rules
 
 - Build trees after `stage.init()`: layout loads Yoga during the renderer init.
-- Views of the old adaptive system (`UiContainer`, `UiSprite`) get their box through
+- Views of the old adaptive system (`UiContainer`) get their box through
   `setSize()` and are placed by their anchor; don't set their `position` yourself.
 - `layout` is a property of every PixiJS `Container` now: don't name methods `layout()`.

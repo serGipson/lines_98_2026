@@ -5,7 +5,7 @@ import { CountedType } from "../interfaces";
 import { exchanger } from "./exchanger/exchanger";
 import { setPricesForItems } from "./exchanger/exchanger_items";
 import { isIrreversibleGood, packGoodsInArray, receiveGoods, saveStorageSafely, sumGooods } from "./exchanger/exchangerFunctions";
-import { loaderContainer } from "../view/loaderContainer";
+import { loaderOverlay } from "../view/overlays/LoaderOverlay";
 import { localization } from "./localization";
 import { emitGoodsReceived } from "./gameEvents";
 import { notifications } from "../view/notifications";
@@ -55,7 +55,7 @@ export class Purchases extends LazyModule {
         const promise = this.activePurchasesPromise;
         this.activePurchasesPromise = null;
 
-        loaderContainer.show();
+        loaderOverlay.show();
 
         return promise
             .then((purchases: Array<PurchaseData>) => {
@@ -68,12 +68,12 @@ export class Purchases extends LazyModule {
                 return this.closePurchases(purchases);
             })
             .then((goods: Array<CountedType>) => {
-                loaderContainer.hide();
+                loaderOverlay.hide();
                 // Empty when every purchase was already given in an earlier session
                 if(goods.length)emitGoodsReceived({ goods });
             })
             .catch((error: any) => {
-                loaderContainer.hide();
+                loaderOverlay.hide();
                 console.error("receiveAndConsumePurchases error", error);
                 this.showErrorWindow("purchase_failed");
             });

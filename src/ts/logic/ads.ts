@@ -3,7 +3,7 @@ import { DURATION_FIRST_FULLSCREEN_FLAG, FULLSCREEN_ADV_INTERVAL_FLAG } from "..
 import { MINUTE, SECOND } from "../constants";
 import { analytics } from "./analytics";
 import { flags } from "./flags";
-import { loaderContainer } from "../view/loaderContainer";
+import { loaderOverlay } from "../view/overlays/LoaderOverlay";
 import { localization } from "./localization";
 import { notifications } from "../view/notifications";
 import { muteAllSounds, sound, unmuteAllSounds } from "../view/audio/sound";
@@ -117,11 +117,11 @@ export class Ads {
     }
 
     private showLoader(): void {
-        loaderContainer.show();
+        loaderOverlay.show();
     }
 
     private hideLoader(): void {
-        loaderContainer.hide();
+        loaderOverlay.hide();
     }
 
     private offSounds(): void {

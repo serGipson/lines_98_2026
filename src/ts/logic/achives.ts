@@ -4,7 +4,7 @@ import { uniqueArray } from "../helpingFunctiouns";
 import { Achive, AchiveInfo, CountedType } from "../interfaces";
 import { COINS_CURRENCY_TYPE } from "./currencies";
 import { ACHIVES_LIST } from "./achivesList";
-import { coverContainer } from "../view/coverContainer";
+import { coverOverlay } from "../view/overlays/CoverOverlay";
 import { loader } from "./loader";
 import { localization } from "./localization";
 import { emitGoodsReceived } from "./gameEvents";
@@ -123,11 +123,11 @@ export class Achives {
 
         adapter.happytime();
 
-        coverContainer.show();
+        coverOverlay.show();
 
         const prize: Array<CountedType> = await this.receivePrize(achiveKey);
 
-        coverContainer.hide();
+        coverOverlay.hide();
 
         emitGoodsReceived({ goods: prize });
         storage.set(ACHIVES_STORAGE_KEY, uniqueArray([...storage.get(ACHIVES_STORAGE_KEY), achiveKey]));

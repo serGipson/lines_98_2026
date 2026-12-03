@@ -1,9 +1,10 @@
 import adapter from "../../adapter";
 import { PAUSE_EVENT, RESUME_EVENT } from "../../adapterConstants";
 import { crjs } from "../animation";
-import UiContainer from "./adaptive/UiContainer";
-import UiGraphics from "./adaptive/UiGraphics";
-import UiText from "./adaptive/UiText";
+import { Text } from "pixi.js";
+import { Overlay } from "../ui/overlay";
+import type { UiNodeData } from "../ui/uiData";
+import pauseOverlayUi from "./layouts/pauseOverlay.json";
 import { localization } from "../logic/localization";
 import { muteAllSounds, unmuteAllSounds } from "./audio/sound";
 import { stage } from "./stage";
@@ -16,7 +17,7 @@ export class PauseCore {
     }
 
     public pause(): void {
-        pauseScreen.show();
+        pauseOverlay.show();
         setTimeout(() => {
             stage.pause();
             crjs.Ticker.paused = true;
@@ -25,7 +26,7 @@ export class PauseCore {
     }
 
     public resume(): void {
-        pauseScreen.hide();
+        pauseOverlay.hide();
         setTimeout(() => {
             stage.resume();
             crjs.Ticker.paused = false;
@@ -34,40 +35,16 @@ export class PauseCore {
     }
 };
 
-export class PauseScreen extends UiContainer {
-    private background: UiGraphics = new UiGraphics(0, .85);
-    private text: UiText = new UiText();
+/** Darkens the game and says "Pause" while the platform pauses the game (an ad, a hidden tab). */
+export class PauseOverlay extends Overlay {
+    protected readonly name: string = "pauseOverlay";
+    protected readonly data: UiNodeData = pauseOverlayUi as UiNodeData;
 
-    constructor() {
-        super();
-        this.init();
-    }
-
-    private init(): void {
-        this.eventMode = "dynamic";
-        this.text.setAnchor(.5);
-        this.text.setStyle({ fill: 0xdddddd });
-        this.addChild(this.background, this.text);
-        this.hide();
-    }
-
-    public show(): void {
-        this.text.setText(localization.get("pause"));
-        this.visible = true;
-    }
-
-    public hide(): void {
-        this.visible = false;
-    }
-
-    public resize(): void {
-        const fullWidth: number = this.getWidth(),
-            fullHeight: number = this.getHeight();
-        this.background.setSize(fullWidth, fullHeight);
-        this.text.setSize(fullWidth * .7, fullHeight * .15);
-        this.text.position.set(fullWidth * .5, fullHeight * .5);
+    protected onShow(): void {
+        // The language may have been loaded after the label was built.
+        this.ui.get<Text>("title").text = localization.get("pause");
     }
 };
 
 export const pauseCore = new PauseCore();
-export const pauseScreen = new PauseScreen();
+export const pauseOverlay: PauseOverlay = new PauseOverlay();

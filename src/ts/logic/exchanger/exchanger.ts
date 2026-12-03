@@ -1,6 +1,6 @@
 import { PurchaseData } from "../../../adapterInterfaces";
 import { CountedType, Empty } from "../../interfaces";
-import { loaderContainer } from "../../view/loaderContainer";
+import { loaderOverlay } from "../../view/overlays/LoaderOverlay";
 import { MONEY_CURRENCY_TYPE, REWARD_CURRENCY_TYPE } from "../currencies";
 import { emitGoodsReceived } from "../gameEvents";
 import { purchases } from "../purchases";
@@ -90,14 +90,14 @@ export class Exchanger {
         if(!hasGoods(from))return Promise.reject("Not enough goods");
 
         this.inProgress = true;
-        loaderContainer.show();
+        loaderOverlay.show();
 
         try {
             const purchase: PurchaseData | Empty = await this.takeAllOrNothing(from, data.itemId);
             await this.give(from, to, purchase);
         } finally {
             this.inProgress = false;
-            loaderContainer.hide();
+            loaderOverlay.hide();
         }
 
         if(data.showReceiveWindow)emitGoodsReceived({ goods: to, sound: { key: "buy", volume: .5 } });

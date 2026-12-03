@@ -13,7 +13,7 @@ import { UiRect } from "../../ui/widgets/UiRect";
 import { sound } from "../audio/sound";
 import leaderboardItemUi from "../layouts/leaderboardItem.json";
 import leaderboardScreenUi from "../layouts/leaderboardScreen.json";
-import { loaderContainer } from "../loaderContainer";
+import { loaderOverlay } from "../overlays/LoaderOverlay";
 import { notifications } from "../notifications";
 import { ConfirmScreen } from "./ConfirmScreen";
 
@@ -124,7 +124,7 @@ export async function openLeaderboard(): Promise<void> {
 
 /** True when the player signed in; their saved progress is loaded then. */
 async function signInPlayer(): Promise<boolean> {
-    loaderContainer.show();
+    loaderOverlay.show();
     try {
         await adapter.player.auth();
         await storage.load();
@@ -132,7 +132,7 @@ async function signInPlayer(): Promise<boolean> {
     } catch(error) {
         return false;
     } finally {
-        loaderContainer.hide();
+        loaderOverlay.hide();
     }
 }
 

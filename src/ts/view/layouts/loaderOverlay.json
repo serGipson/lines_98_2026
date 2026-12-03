@@ -1,0 +1,31 @@
+{
+    "type": "container",
+    "children": [
+        {
+            "id": "backdrop",
+            "type": "rect",
+            "props": { "color": "#000000", "alpha": 0.7 },
+            "layout": { "position": "absolute", "left": 0, "top": 0, "width": "100%", "height": "100%" }
+        },
+        {
+            "id": "spinnerBox",
+            "type": "container",
+            "layout": {
+                "position": "absolute",
+                "right": 0,
+                "bottom": 0,
+                "width": "20%",
+                "height": "10%",
+                "alignItems": "center",
+                "justifyContent": "center"
+            },
+            "children": [
+                {
+                    "id": "spinner",
+                    "type": "sprite",
+                    "layout": { "width": "100%", "height": "100%", "objectFit": "contain", "transformOrigin": "center" }
+                }
+            ]
+        }
+    ]
+}

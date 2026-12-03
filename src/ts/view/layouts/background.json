@@ -1,0 +1,10 @@
+{
+    "type": "container",
+    "children": [
+        {
+            "id": "image",
+            "type": "sprite",
+            "layout": { "width": "100%", "height": "100%", "objectFit": "cover", "objectPosition": "50% 89%" }
+        }
+    ]
+}

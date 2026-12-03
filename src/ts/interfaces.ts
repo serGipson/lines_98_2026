@@ -46,12 +46,6 @@ export interface ImageData {
     position?: Point
 };
 
-export interface AnimData {
-    object: any,
-    time?: number,
-    wait?: number
-};
-
 export interface CountedType {
     count: number,
     type: string

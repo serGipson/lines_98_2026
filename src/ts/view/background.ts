@@ -1,36 +1,22 @@
-import UiContainer from "./adaptive/UiContainer";
-import UiSprite, { COVER_FIT_TYPE } from "./adaptive/UiSprite";
+import { Sprite } from "pixi.js";
 import { loader } from "../logic/loader";
+import { Overlay } from "../ui/overlay";
+import type { UiNodeData } from "../ui/uiData";
+import backgroundUi from "./layouts/background.json";
 
-export class Background extends UiContainer {
-    private sprite: UiSprite = new UiSprite();
+/** The picture behind the field; it covers its box, cut around a point low in the picture. */
+export class Background extends Overlay {
+    protected readonly name: string = "background";
+    protected readonly data: UiNodeData = backgroundUi as UiNodeData;
+    protected readonly blocksInput: boolean = false;
 
-    constructor() {
-        super();
-        this.initSprite();
-        this.addChild(this.sprite);
+    protected onCreate(): void {
+        loader.loadResourcesPackage("first").then(() => {
+            const image: Sprite = this.ui.get<Sprite>("image");
+            image.texture = loader.getTexture("ui", "back");
+            image.layout?.forceUpdate();
+        });
     }
-
-    private initSprite(): void {
-        this.loadSprite();
-        this.sprite.setFitType(COVER_FIT_TYPE);
-        this.sprite.setAnchor(.5, .89);
-    }
-
-    private loadSprite(): void {
-        loader.loadResourcesPackage("first")
-            .then(() => {
-                this.sprite.setTexture("ui", "back");
-            });
-    }
-
-    public resize(): void {
-        const fullWidth: number = this.getWidth(),
-            fullHeight: number = this.getHeight(),
-            xc: number = fullWidth * .5;
-        this.sprite.setSize(fullWidth, fullHeight / this.sprite.anchor.y);
-        this.sprite.position.set(xc, 0);
-    }
-};
+}
 
 export const background: Background = new Background();
