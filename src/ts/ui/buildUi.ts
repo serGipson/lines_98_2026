@@ -1,6 +1,6 @@
 import { Container } from "pixi.js";
 import type { LayoutStyles } from "@pixi/layout";
-import { Size } from "../../../interfaces";
+import { Size } from "../interfaces";
 import {
     bindToLayout,
     getUiComponent,

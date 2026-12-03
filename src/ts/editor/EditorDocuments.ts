@@ -1,7 +1,7 @@
 import type { Container } from "pixi.js";
-import { getBuiltUiTrees, UiTree } from "../view/ui/layout/buildUi";
-import { getUiComponent, UiComponent } from "../view/ui/layout/uiComponents";
-import type { UiNodeData } from "../view/ui/layout/uiData";
+import { getBuiltUiTrees, UiTree } from "../ui/buildUi";
+import { getUiComponent, UiComponent } from "../ui/uiComponents";
+import type { UiNodeData } from "../ui/uiData";
 import { EditCommand, EditHistory } from "./EditHistory";
 import type { EditorElement } from "./EditorState";
 import { formatLayoutJson } from "./formatLayoutJson";

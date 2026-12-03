@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { UiNodeData } from "../view/ui/layout/uiData";
+import type { UiNodeData } from "../ui/uiData";
 import { cloneWithNewIds, collectIds, contains, findPlace, insertChild, removeChild, uniqueId } from "./uiDataEdits";
 
 function sampleTree(): { root: UiNodeData, bar: UiNodeData, play: UiNodeData, back: UiNodeData } {

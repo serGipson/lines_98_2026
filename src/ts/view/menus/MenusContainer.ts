@@ -1,5 +1,5 @@
 import { Size } from "../../interfaces";
-import UiContainer from "../ui/adaptive/UiContainer";
+import UiContainer from "../adaptive/UiContainer";
 import { coverContainer } from "../coverContainer";
 import { loaderContainer } from "../loaderContainer";
 import { Menu } from "./Menu";

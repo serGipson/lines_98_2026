@@ -1,5 +1,5 @@
 import { Assets, Graphics, Sprite, Texture } from "pixi.js";
-import UiContainer from "../../ui/adaptive/UiContainer";
+import UiContainer from "../../adaptive/UiContainer";
 
 export class Avatar extends UiContainer {
     private back: Graphics = new Graphics();

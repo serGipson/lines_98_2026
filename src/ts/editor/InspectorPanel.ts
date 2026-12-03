@@ -1,5 +1,5 @@
-import type { UiComponent, UiPropDefinition } from "../view/ui/layout/uiComponents";
-import type { UiNodeData } from "../view/ui/layout/uiData";
+import type { UiComponent, UiPropDefinition } from "../ui/uiComponents";
+import type { UiNodeData } from "../ui/uiData";
 import { EditorDocuments } from "./EditorDocuments";
 import { EditorElement, EditorState } from "./EditorState";
 import { createColorField, createJsonField, createSelectField, createTextField, parseLayoutValue } from "./fields";

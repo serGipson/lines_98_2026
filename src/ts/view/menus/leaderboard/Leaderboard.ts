@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js";
 import { SECOND } from "../../../constants";
-import UiContainer from "../../ui/adaptive/UiContainer";
+import UiContainer from "../../adaptive/UiContainer";
 import SpecialLoaderAnim from "../../ui/SpecialLoaderAnim";
 import { LEADERBOARD_ITEM_CLASS_NAME, LeaderboardItem } from "./Item";
 import { Point } from "../../../interfaces";

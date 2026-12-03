@@ -1,6 +1,6 @@
 import { uniqueArray } from "../helpingFunctiouns";
 import { Achive } from "../interfaces";
-import { COINS_CURRENCY_TYPE } from "../view/ui/TypedCurrencyCounter";
+import { COINS_CURRENCY_TYPE } from "./currencies";
 import { storage } from "./storages/storage";
 import { ACHIVES_STORAGE_KEY, SCORE_STORAGE_KEY, GAIN_COINS_STORAGE_KEY, SPEND_COINS_STORAGE_KEY } from "./storages/storageItems";
 

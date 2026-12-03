@@ -1,4 +1,4 @@
-import type { UiNodeData } from "../view/ui/layout/uiData";
+import type { UiNodeData } from "../ui/uiData";
 
 /** Where an element sits: its parent's data and its index among the parent's children. */
 export interface DataPlace {

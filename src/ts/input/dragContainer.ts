@@ -1,7 +1,7 @@
 import { clonePoint } from "../helpingFunctiouns";
 import { Point } from "../interfaces";
-import UiContainer from "../view/ui/adaptive/UiContainer";
-import UiGraphics from "../view/ui/adaptive/UiGraphics";
+import UiContainer from "../view/adaptive/UiContainer";
+import UiGraphics from "../view/adaptive/UiGraphics";
 
 export interface DragContainerCallbacks {
     end?: (point: Point) => void;

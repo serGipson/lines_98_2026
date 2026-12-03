@@ -1,6 +1,6 @@
 import { Container } from "pixi.js";
-import UiContainer from "./adaptive/UiContainer";
-import UiSprite from "./adaptive/UiSprite";
+import UiContainer from "../adaptive/UiContainer";
+import UiSprite from "../adaptive/UiSprite";
 import { animObj, Ease, stopAnimations, Tween } from "../../animation";
 import { loader } from "../../logic/loader";
 import { SECOND } from "../../constants";

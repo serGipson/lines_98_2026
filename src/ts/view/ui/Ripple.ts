@@ -1,5 +1,5 @@
 import { Graphics } from "pixi.js";
-import UiContainer from "./adaptive/UiContainer";
+import UiContainer from "../adaptive/UiContainer";
 import { Empty, PromiseCallback } from "../../interfaces";
 import { animObj, Ease, Tween } from "../../animation";
 import { SECOND } from "../../constants";

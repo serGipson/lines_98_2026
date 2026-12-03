@@ -3,7 +3,7 @@ import { Empty, Point } from "../interfaces";
 import ObjectsCache from "../logic/ObjectsCache";
 import { Tween } from "../animation";
 import { loader } from "../logic/loader";
-import { toTextStyleOptions } from "./ui/adaptive/textStyle";
+import { toTextStyleOptions } from "./adaptive/textStyle";
 
 export interface ClassData {
     cl?: any,

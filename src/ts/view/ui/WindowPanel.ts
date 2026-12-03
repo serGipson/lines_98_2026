@@ -2,9 +2,9 @@ import { Container, Sprite } from "pixi.js";
 import { FancyButton } from "@pixi/ui";
 import { loader } from "../../logic/loader";
 import { sound } from "../audio/sound";
-import UiText from "./adaptive/UiText";
-import { LegacyTextStyle } from "./adaptive/textStyle";
-import { Column } from "./layout/Column";
+import UiText from "../adaptive/UiText";
+import { LegacyTextStyle } from "../adaptive/textStyle";
+import { Column } from "./Column";
 
 /**
  * Background art of a window and where its decorations sit on it (in the art's pixels).

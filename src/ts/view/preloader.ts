@@ -1,7 +1,7 @@
 import { Container } from "pixi.js";
-import UiContainer from "./ui/adaptive/UiContainer";
-import UiGraphics from "./ui/adaptive/UiGraphics";
-import UiSprite from "./ui/adaptive/UiSprite";
+import UiContainer from "./adaptive/UiContainer";
+import UiGraphics from "./adaptive/UiGraphics";
+import UiSprite from "./adaptive/UiSprite";
 import ProgressBar from "./ui/ProgressBar";
 import adapter from "../../adapter";
 import { loader } from "../logic/loader";

@@ -1,6 +1,6 @@
 import { Sprite, Text, Texture } from "pixi.js";
 import { Avatar } from "./Avatar";
-import UiContainer from "../../ui/adaptive/UiContainer";
+import UiContainer from "../../adaptive/UiContainer";
 import { fitPixiText } from "../../../helpingFunctiouns";
 import CurrencyCounter from "../../ui/CurrencyCounter";
 import { Entry } from "../../../../adapterInterfaces";

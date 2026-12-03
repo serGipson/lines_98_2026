@@ -1,4 +1,4 @@
-import UiContainer from "./ui/adaptive/UiContainer";
+import UiContainer from "./adaptive/UiContainer";
 import { stage } from "./stage";
 import { background } from "./background";
 import { menus } from "./menus/menus";

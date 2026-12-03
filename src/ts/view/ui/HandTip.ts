@@ -3,8 +3,8 @@ import { Ease, Tween } from "../../animation";
 import { PI, SECOND } from "../../constants";
 import { getNewPromiseObject } from "../../helpingFunctiouns";
 import { Point } from "../../interfaces";
-import UiContainer from "./adaptive/UiContainer";
-import UiSprite from "./adaptive/UiSprite";
+import UiContainer from "../adaptive/UiContainer";
+import UiSprite from "../adaptive/UiSprite";
 
 export class HandTip extends UiContainer {
     private sprite: UiSprite = new UiSprite();

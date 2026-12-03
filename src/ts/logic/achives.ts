@@ -2,13 +2,12 @@ import adapter from "../../adapter";
 import { MAIN_LEADERBOARD_ID } from "../constants";
 import { uniqueArray } from "../helpingFunctiouns";
 import { Achive, AchiveInfo, CountedType } from "../interfaces";
-import { COINS_CURRENCY_TYPE } from "../view/ui/TypedCurrencyCounter";
+import { COINS_CURRENCY_TYPE } from "./currencies";
 import { ACHIVES_LIST } from "./achivesList";
 import { coverContainer } from "../view/coverContainer";
 import { loader } from "./loader";
 import { localization } from "./localization";
-import { menus } from "../view/menus/menus";
-import { RECEIVE_WINDOW_NAME } from "../view/menus/menusList";
+import { emitGoodsReceived } from "./gameEvents";
 import { notifications } from "../view/notifications";
 import { storage } from "./storages/storage";
 import { ACHIVES_STORAGE_KEY, REACHED_ACHIVES_STORAGE_KEY, SHOWN_ACHIVES_STORAGE_KEY } from "./storages/storageItems";
@@ -130,9 +129,7 @@ export class Achives {
 
         coverContainer.hide();
 
-        menus.open(RECEIVE_WINDOW_NAME, {
-            goods: prize
-        });
+        emitGoodsReceived({ goods: prize });
         storage.set(ACHIVES_STORAGE_KEY, uniqueArray([...storage.get(ACHIVES_STORAGE_KEY), achiveKey]));
         storage.localSave();
 

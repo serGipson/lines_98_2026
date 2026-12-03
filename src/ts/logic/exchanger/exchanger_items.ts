@@ -1,7 +1,7 @@
 import { CatalogItem } from "../../../adapterInterfaces";
 import { HOUR } from "../../constants";
 import { CountedType } from "../../interfaces";
-import { COINS_CURRENCY_TYPE, MONEY_CURRENCY_TYPE } from "../../view/ui/TypedCurrencyCounter";
+import { COINS_CURRENCY_TYPE, MONEY_CURRENCY_TYPE } from "../currencies";
 
 export interface ItemData {
     id: string;

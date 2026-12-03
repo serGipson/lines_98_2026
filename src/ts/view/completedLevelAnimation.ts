@@ -1,12 +1,12 @@
 import { Container, Sprite } from "pixi.js";
-import UiContainer from "./ui/adaptive/UiContainer";
+import UiContainer from "./adaptive/UiContainer";
 import { events } from "../logic/events";
 import { pixiBuilder } from "./pixiBuilder";
 import { loader } from "../logic/loader";
 import { getRnd, getRndInteger, matchAngle } from "../helpingFunctiouns";
 import { PI, SECOND } from "../constants";
 import { Point } from "../interfaces";
-import UiText from "./ui/adaptive/UiText";
+import UiText from "./adaptive/UiText";
 import { animObj, Ease, Tween } from "../animation";
 
 export class CompletedLevelAnimation extends UiContainer {

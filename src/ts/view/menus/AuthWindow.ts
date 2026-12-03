@@ -1,8 +1,8 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { animObj, Ease, Tween } from "../../animation";
 import { Menu } from "./Menu";
-import UiGraphics from "../ui/adaptive/UiGraphics";
-import UiContainer from "../ui/adaptive/UiContainer";
+import UiGraphics from "../adaptive/UiGraphics";
+import UiContainer from "../adaptive/UiContainer";
 import { Button } from "../ui/buttons/Button";
 import { localization } from "../../logic/localization";
 import { SpriteButton } from "../ui/buttons/SpriteButton";

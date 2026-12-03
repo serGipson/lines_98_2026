@@ -1,8 +1,8 @@
 import { Graphics } from "pixi.js";
-import UiContainer from "./adaptive/UiContainer";
-import UiFloatedText from "./adaptive/UiFloatedText";
-import UiText from "./adaptive/UiText";
-import UiSprite from "./adaptive/UiSprite";
+import UiContainer from "../adaptive/UiContainer";
+import UiFloatedText from "../adaptive/UiFloatedText";
+import UiText from "../adaptive/UiText";
+import UiSprite from "../adaptive/UiSprite";
 import { pixiBuilder } from "../pixiBuilder";
 import { Button } from "./buttons/Button";
 import { Goods } from "./Goods";

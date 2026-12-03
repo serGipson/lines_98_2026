@@ -1,6 +1,6 @@
 import { LogicalField } from "../../logic/field/LogicField";
 import { VisualField } from "./VisualField";
-import UiContainer from "../ui/adaptive/UiContainer";
+import UiContainer from "../adaptive/UiContainer";
 import { Point } from "../../interfaces";
 import { getNewPromiseObject } from "../../helpingFunctiouns";
 import { Changes, FieldData } from "../../logic/field/interfaces";

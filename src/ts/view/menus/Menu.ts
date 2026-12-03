@@ -1,4 +1,4 @@
-import UiContainer from "../ui/adaptive/UiContainer";
+import UiContainer from "../adaptive/UiContainer";
 import { menus } from "./menus";
 import { MenusContainer } from "./MenusContainer";
 

@@ -1,5 +1,5 @@
 import { Achives } from "../ui/Achives";
-import UiSprite, { FILL_FIT_TYPE } from "../ui/adaptive/UiSprite";
+import UiSprite, { FILL_FIT_TYPE } from "../adaptive/UiSprite";
 import { achives } from "../../logic/achives";
 import { loader } from "../../logic/loader";
 import { localization } from "../../logic/localization";

@@ -1,6 +1,6 @@
 import { Sprite, Texture } from "pixi.js";
-import { Size } from "../../../interfaces";
-import { loader } from "../../../logic/loader";
+import { Size } from "../../interfaces";
+import { loader } from "../../logic/loader";
 
 export const FILL_FIT_TYPE: string = "fill";
 export const CONTAIN_FIT_TYPE: string = "contain";

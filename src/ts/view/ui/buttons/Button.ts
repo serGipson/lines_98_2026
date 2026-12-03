@@ -3,8 +3,8 @@ import EmptyButton from "./EmptyButton";
 import { Empty, ImageData, Size } from "../../../interfaces";
 import { animHideScale, animObj, animShowScale, Ease, Tween } from "../../../animation";
 import { loader } from "../../../logic/loader";
-import UiText from "../adaptive/UiText";
-import UiSprite from "../adaptive/UiSprite";
+import UiText from "../../adaptive/UiText";
+import UiSprite from "../../adaptive/UiSprite";
 
 export class Button extends EmptyButton {
     protected wrap: Container = new Container();

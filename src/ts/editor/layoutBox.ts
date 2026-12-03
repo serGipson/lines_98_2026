@@ -1,7 +1,7 @@
 import type { Container } from "pixi.js";
 import { stage } from "../view/stage";
-import { getBuiltUiTrees } from "../view/ui/layout/buildUi";
-import { isBoundToLayout } from "../view/ui/layout/uiComponents";
+import { getBuiltUiTrees } from "../ui/buildUi";
+import { isBoundToLayout } from "../ui/uiComponents";
 import type { EditorElement } from "./EditorState";
 
 /** Rectangle in stage coordinates: the logical pixels of the canvas, before any CSS zoom. */

@@ -1,6 +1,6 @@
 import { SECOND } from "../constants";
 import { Point } from "../interfaces";
-import UiContainer from "./ui/adaptive/UiContainer";
+import UiContainer from "./adaptive/UiContainer";
 import { HandTip } from "./ui/HandTip";
 import { NotificationData } from "./ui/NotificationMessage";
 import { notifications } from "./notifications";

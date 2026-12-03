@@ -1,5 +1,5 @@
 import { MAIN_LEADERBOARD_ID } from "../../../constants";
-import UiSprite, { COVER_FIT_TYPE, FILL_FIT_TYPE } from "../../ui/adaptive/UiSprite";
+import UiSprite, { COVER_FIT_TYPE, FILL_FIT_TYPE } from "../../adaptive/UiSprite";
 import { analytics } from "../../../logic/analytics";
 import { loader } from "../../../logic/loader";
 import { localization } from "../../../logic/localization";

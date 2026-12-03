@@ -1,7 +1,7 @@
 import adapter from "../../../adapter";
 import { SECOND } from "../../constants";
 import { CountedType, Empty } from "../../interfaces";
-import { COINS_CURRENCY_TYPE, MONEY_CURRENCY_TYPE, REWARD_CURRENCY_TYPE } from "../../view/ui/TypedCurrencyCounter";
+import { COINS_CURRENCY_TYPE, MONEY_CURRENCY_TYPE, REWARD_CURRENCY_TYPE } from "../currencies";
 import { ads } from "../ads";
 import { coins } from "../coins";
 import { coinsPanel } from "../../view/coinsPanel";

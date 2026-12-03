@@ -1,7 +1,7 @@
 import { loader } from "../../logic/loader";
-import UiContainer from "./adaptive/UiContainer";
-import UiSprite from "./adaptive/UiSprite";
-import UiText from "./adaptive/UiText";
+import UiContainer from "../adaptive/UiContainer";
+import UiSprite from "../adaptive/UiSprite";
+import UiText from "../adaptive/UiText";
 
 export class BrokenHeart extends UiContainer {
     private image: UiSprite = new UiSprite();

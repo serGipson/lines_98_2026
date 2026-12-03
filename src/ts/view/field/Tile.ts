@@ -1,5 +1,5 @@
 import { Graphics } from "pixi.js";
-import UiContainer from "../ui/adaptive/UiContainer";
+import UiContainer from "../adaptive/UiContainer";
 import { TILE_SIZE } from "./constants";
 import { Ball } from "./Ball";
 import { animFlash } from "./visualFunctions";

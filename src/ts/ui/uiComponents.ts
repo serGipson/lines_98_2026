@@ -1,14 +1,14 @@
 import { Color, ColorSource, Container, Sprite, Texture } from "pixi.js";
 import type { Layout } from "@pixi/layout";
-import { loader } from "../../../logic/loader";
-import { localization } from "../../../logic/localization";
-import { PI } from "../../../constants";
-import UiContainer from "../adaptive/UiContainer";
-import UiGraphics from "../adaptive/UiGraphics";
-import UiSprite from "../adaptive/UiSprite";
-import UiText from "../adaptive/UiText";
-import { Button } from "../buttons/Button";
-import { IconButton } from "../buttons/IconButton";
+import { loader } from "../logic/loader";
+import { localization } from "../logic/localization";
+import { PI } from "../constants";
+import UiContainer from "../view/adaptive/UiContainer";
+import UiGraphics from "../view/adaptive/UiGraphics";
+import UiSprite from "../view/adaptive/UiSprite";
+import UiText from "../view/adaptive/UiText";
+import { Button } from "../view/ui/buttons/Button";
+import { IconButton } from "../view/ui/buttons/IconButton";
 import type { UiNodeData, UiProps } from "./uiData";
 
 /** Creates the PixiJS object for one element of the UI data. */

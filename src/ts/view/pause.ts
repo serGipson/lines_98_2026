@@ -1,9 +1,9 @@
 import adapter from "../../adapter";
 import { PAUSE_EVENT, RESUME_EVENT } from "../../adapterConstants";
 import { crjs } from "../animation";
-import UiContainer from "./ui/adaptive/UiContainer";
-import UiGraphics from "./ui/adaptive/UiGraphics";
-import UiText from "./ui/adaptive/UiText";
+import UiContainer from "./adaptive/UiContainer";
+import UiGraphics from "./adaptive/UiGraphics";
+import UiText from "./adaptive/UiText";
 import { localization } from "../logic/localization";
 import { muteAllSounds, unmuteAllSounds } from "./audio/sound";
 import { stage } from "./stage";

@@ -1,7 +1,7 @@
 import { Container, Texture } from "pixi.js";
-import UiContainer from "./adaptive/UiContainer";
-import UiSprite, { NONE_FIT_TYPE } from "./adaptive/UiSprite";
-import UiText from "./adaptive/UiText";
+import UiContainer from "../adaptive/UiContainer";
+import UiSprite, { NONE_FIT_TYPE } from "../adaptive/UiSprite";
+import UiText from "../adaptive/UiText";
 import { pixiBuilder, WorldTransform } from "../pixiBuilder";
 
 export class CounterPanel extends UiContainer {

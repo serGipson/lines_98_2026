@@ -7,8 +7,7 @@ import { setPricesForItems } from "./exchanger/exchanger_items";
 import { isIrreversibleGood, packGoodsInArray, receiveGoods, saveStorageSafely, sumGooods } from "./exchanger/exchangerFunctions";
 import { loaderContainer } from "../view/loaderContainer";
 import { localization } from "./localization";
-import { menus } from "../view/menus/menus";
-import { RECEIVE_WINDOW_NAME } from "../view/menus/menusList";
+import { emitGoodsReceived } from "./gameEvents";
 import { notifications } from "../view/notifications";
 import { storage } from "./storages/storage";
 import { DELIVERED_PURCHASES_STORAGE_KEY } from "./storages/storageItems";
@@ -71,7 +70,7 @@ export class Purchases extends LazyModule {
             .then((goods: Array<CountedType>) => {
                 loaderContainer.hide();
                 // Empty when every purchase was already given in an earlier session
-                if(goods.length)menus.open(RECEIVE_WINDOW_NAME, { goods });
+                if(goods.length)emitGoodsReceived({ goods });
             })
             .catch((error: any) => {
                 loaderContainer.hide();

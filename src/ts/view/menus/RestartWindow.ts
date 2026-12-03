@@ -2,10 +2,10 @@ import { Container } from "pixi.js";
 import { storage } from "../../logic/storages/storage";
 import { localization } from "../../logic/localization";
 import { Menu } from "./Menu";
-import UiGraphics from "../ui/adaptive/UiGraphics";
+import UiGraphics from "../adaptive/UiGraphics";
 import { stage } from "../stage";
 import { animHideAlpha, animHideScale, animShowAlpha, animShowScale } from "../../animation";
-import UiFloatedText from "../ui/adaptive/UiFloatedText";
+import UiFloatedText from "../adaptive/UiFloatedText";
 import { PlayButton } from "../ui/buttons/PlayButton";
 import { SETTINGS_PANEL_SKIN, WindowPanel } from "../ui/WindowPanel";
 

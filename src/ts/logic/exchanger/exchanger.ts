@@ -1,9 +1,8 @@
 import { PurchaseData } from "../../../adapterInterfaces";
 import { CountedType, Empty } from "../../interfaces";
 import { loaderContainer } from "../../view/loaderContainer";
-import { menus } from "../../view/menus/menus";
-import { RECEIVE_WINDOW_NAME } from "../../view/menus/menusList";
-import { MONEY_CURRENCY_TYPE, REWARD_CURRENCY_TYPE } from "../../view/ui/TypedCurrencyCounter";
+import { MONEY_CURRENCY_TYPE, REWARD_CURRENCY_TYPE } from "../currencies";
+import { emitGoodsReceived } from "../gameEvents";
 import { purchases } from "../purchases";
 import { EXCHANGER_ITEMS, ItemData } from "./exchanger_items";
 import { cloneGoods, hasGoods, isIrreversibleGood, packGoodsInArray, receiveGoods, saveStorageSafely, sumGooods, takeGoods } from "./exchangerFunctions";
@@ -101,7 +100,7 @@ export class Exchanger {
             loaderContainer.hide();
         }
 
-        if(data.showReceiveWindow)menus.open(RECEIVE_WINDOW_NAME, { goods: to, sound: { key: "buy", volume: .5 } });
+        if(data.showReceiveWindow)emitGoodsReceived({ goods: to, sound: { key: "buy", volume: .5 } });
     }
 
     public exchangeByItem(itemId: string, withReceiveWindow: boolean = true): Promise<void> {

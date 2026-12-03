@@ -1,8 +1,8 @@
 import { pixiBuilder } from "../pixiBuilder";
-import UiContainer from "../ui/adaptive/UiContainer";
+import UiContainer from "../adaptive/UiContainer";
 import { IconButton } from "../ui/buttons/IconButton";
-import { buildUi, UiTree } from "../ui/layout/buildUi";
-import type { UiNodeData } from "../ui/layout/uiData";
+import { buildUi, UiTree } from "../../ui/buildUi";
+import type { UiNodeData } from "../../ui/uiData";
 import infoPanelUi from "../layouts/infoPanel.json";
 import { Ball } from "./Ball";
 import { InfoPanelInitData } from "./interfaces";

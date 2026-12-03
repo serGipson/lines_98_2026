@@ -3,7 +3,7 @@ import { animHideAlpha, animHideScale, animShowAlpha, animShowScale } from "../.
 import { arrangementPixiObjects, setPromisesTimer } from "../../helpingFunctiouns";
 import { CountedType, Size } from "../../interfaces";
 import { Menu } from "./Menu";
-import UiGraphics from "../ui/adaptive/UiGraphics";
+import UiGraphics from "../adaptive/UiGraphics";
 import Light from "../ui/Light";
 import { COINS_CURRENCY_TYPE, TypedCurrencyCounter } from "../ui/TypedCurrencyCounter";
 import { loader } from "../../logic/loader";
@@ -13,7 +13,7 @@ import { particles } from "../particles";
 import { SECOND } from "../../constants";
 import { pixiBuilder } from "../pixiBuilder";
 import { Ripple, RIPPLE_BUILDER_CLASS_NAME } from "../ui/Ripple";
-import UiContainer from "../ui/adaptive/UiContainer";
+import UiContainer from "../adaptive/UiContainer";
 import { Button } from "../ui/buttons/Button";
 import { ads } from "../../logic/ads";
 import { storage } from "../../logic/storages/storage";

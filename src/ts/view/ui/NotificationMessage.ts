@@ -1,12 +1,12 @@
 import { Container, Graphics, Texture } from "pixi.js";
 import { SECOND } from "../../constants";
 import { pixiBuilder } from "../pixiBuilder";
-import UiContainer from "./adaptive/UiContainer";
-import UiSprite from "./adaptive/UiSprite";
-import UiText from "./adaptive/UiText";
+import UiContainer from "../adaptive/UiContainer";
+import UiSprite from "../adaptive/UiSprite";
+import UiText from "../adaptive/UiText";
 import { getNewPromiseObject, setPromisesTimer } from "../../helpingFunctiouns";
 import { ImageData, PromiseObject } from "../../interfaces";
-import UiFloatedText from "./adaptive/UiFloatedText";
+import UiFloatedText from "../adaptive/UiFloatedText";
 import { animHideScale, animShowScale } from "../../animation";
 import { sound, SoundUnitData } from "../audio/sound";
 

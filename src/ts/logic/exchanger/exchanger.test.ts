@@ -27,9 +27,6 @@ vi.mock("../../../adapter", () => ({
         player: { getId: () => "player" },
     }
 }));
-vi.mock("../../view/ui/TypedCurrencyCounter", () => ({
-    COINS_CURRENCY_TYPE: "coins", MONEY_CURRENCY_TYPE: "money", REWARD_CURRENCY_TYPE: "reward"
-}));
 vi.mock("../ads", () => ({ ads: { showReward: () => state.showReward() } }));
 vi.mock("../coins", () => ({
     coins: {
@@ -62,20 +59,22 @@ vi.mock("../../view/loaderContainer", () => ({
 vi.mock("../localization", () => ({ localization: { get: (k: string) => k } }));
 vi.mock("../../view/notifications", () => ({ notifications: { add: () => {} } }));
 vi.mock("../../view/audio/sound", () => ({ sound: { play: () => {} } }));
-vi.mock("../../view/menus/menus", () => ({ menus: { open: vi.fn() } }));
-vi.mock("../../view/menus/menusList", () => ({ RECEIVE_WINDOW_NAME: "receive" }));
 
 import { exchanger } from "./exchanger";
 import { COINS_SMALL_ITEM_ID, EXCHANGER_ITEMS } from "./exchanger_items";
 import { packGoodsInArray, substractGoods, sumGooods } from "./exchangerFunctions";
 import { purchases } from "../purchases";
 import { DELIVERED_PURCHASES_STORAGE_KEY } from "../storages/storageItems";
-import { menus } from "../../view/menus/menus";
+import { events } from "../events";
+import { GOODS_RECEIVED_EVENT } from "../gameEvents";
 
 // coins_small: 1000 coins for real money
 const SMALL_PACK: number = 1000;
 
 let tokenCounter: number = 0;
+// Stands in for the view that opens the receive window.
+const goodsReceived = vi.fn();
+events.on(GOODS_RECEIVED_EVENT, goodsReceived);
 
 beforeEach(() => {
     state.coins = 0;
@@ -86,7 +85,7 @@ beforeEach(() => {
     state.showReward = () => Promise.resolve();
     state.remoteSave = () => Promise.resolve();
     state.loaderVisible = false;
-    vi.mocked(menus.open).mockClear();
+    goodsReceived.mockClear();
 });
 
 describe("exchange for real money", () => {
@@ -144,11 +143,11 @@ describe("exchange for real money", () => {
 
     test("opens the receive window only after success", async () => {
         await exchanger.exchangeByItem(COINS_SMALL_ITEM_ID, true);
-        expect(menus.open).toHaveBeenCalledTimes(1);
+        expect(goodsReceived).toHaveBeenCalledTimes(1);
 
         state.buy = () => Promise.reject("payment cancelled");
         await exchanger.exchangeByItem(COINS_SMALL_ITEM_ID, true).catch(() => {});
-        expect(menus.open).toHaveBeenCalledTimes(1);
+        expect(goodsReceived).toHaveBeenCalledTimes(1);
     });
 });
 

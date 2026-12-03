@@ -1,5 +1,5 @@
 import { CountedType } from "../../interfaces";
-import UiContainer from "./adaptive/UiContainer";
+import UiContainer from "../adaptive/UiContainer";
 import { TypedCurrencyCounter } from "./TypedCurrencyCounter";
 import { arrangementPixiObjects } from "../../helpingFunctiouns";
 

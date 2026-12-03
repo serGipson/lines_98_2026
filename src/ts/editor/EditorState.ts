@@ -1,5 +1,5 @@
 import type { Container } from "pixi.js";
-import type { UiTree } from "../view/ui/layout/buildUi";
+import type { UiTree } from "../ui/buildUi";
 
 /** "select": clicks pick elements; "play": clicks go to the game. */
 export type EditorMode = "select" | "play";

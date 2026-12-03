@@ -6,6 +6,7 @@ import { lazyAdsShowPreroll, lazyLoadStartResources } from "./lazyLoaders";
 import { combinator } from "./view/combinator";
 import { menus } from "./view/menus/menus";
 import { LEVEL_MENU_NAME } from "./view/menus/menusList";
+import { listenForMenuRequests } from "./view/menus/menuRequests";
 import { daysCounter } from "./logic/daysCounter";
 import { lazyCheckScore } from "./logic/checkScore";
 import { ads } from "./logic/ads";
@@ -35,6 +36,7 @@ async function run(): Promise<any> {
 
     pauseCore.init();
     combinator.init();
+    listenForMenuRequests();
 
     preloader.show();
     storage.init();

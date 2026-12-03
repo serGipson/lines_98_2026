@@ -1,4 +1,4 @@
-import { getBuiltUiTrees } from "../view/ui/layout/buildUi";
+import { getBuiltUiTrees } from "../ui/buildUi";
 import { EditorElement, EditorState } from "./EditorState";
 import { Box, getLayoutBox, isShown, pickElement } from "./layoutBox";
 import { StageArea } from "./StageArea";

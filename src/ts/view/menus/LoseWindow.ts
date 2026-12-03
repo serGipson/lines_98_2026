@@ -1,6 +1,6 @@
 import { animObj, animShowScale, packAnimToPromise, Tween } from "../../animation";
-import UiGraphics from "../ui/adaptive/UiGraphics";
-import UiText from "../ui/adaptive/UiText";
+import UiGraphics from "../adaptive/UiGraphics";
+import UiText from "../adaptive/UiText";
 import { BrokenHeart } from "../ui/BrokenHeart";
 import { PlayButton } from "../ui/buttons/PlayButton";
 import { ads } from "../../logic/ads";

@@ -1,14 +1,14 @@
 import { Container, Texture } from "pixi.js";
 import { storage } from "../../logic/storages/storage";
 import { MUSIC_VOLUME_STORAGE_KEY, SOUND_VOLUME_STORAGE_KEY } from "../../logic/storages/storageItems";
-import UiText from "../ui/adaptive/UiText";
+import UiText from "../adaptive/UiText";
 import { localization } from "../../logic/localization";
 import { Menu } from "./Menu";
-import UiGraphics from "../ui/adaptive/UiGraphics";
+import UiGraphics from "../adaptive/UiGraphics";
 import { CloseMenuButton } from "../ui/buttons/CloseMenuButton";
 import { stage } from "../stage";
 import { animHideAlpha, animHideScale, animShowAlpha, animShowScale } from "../../animation";
-import UiSprite, { NONE_FIT_TYPE } from "../ui/adaptive/UiSprite";
+import UiSprite, { NONE_FIT_TYPE } from "../adaptive/UiSprite";
 import { StatusButton } from "../ui/buttons/StatusButton";
 import { Button } from "../ui/buttons/Button";
 import { menus } from "./menus";

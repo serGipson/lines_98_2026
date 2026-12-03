@@ -1,5 +1,5 @@
-import UiContainer from "./ui/adaptive/UiContainer";
-import UiSprite, { COVER_FIT_TYPE } from "./ui/adaptive/UiSprite";
+import UiContainer from "./adaptive/UiContainer";
+import UiSprite, { COVER_FIT_TYPE } from "./adaptive/UiSprite";
 import { loader } from "../logic/loader";
 
 export class Background extends UiContainer {

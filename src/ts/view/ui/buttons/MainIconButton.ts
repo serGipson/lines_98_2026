@@ -1,9 +1,9 @@
 import EmptyButton from "./EmptyButton";
 import { animObj, Ease, Tween } from "../../../animation";
 import { Container, Texture } from "pixi.js";
-import UiSprite, { NONE_FIT_TYPE } from "../adaptive/UiSprite";
+import UiSprite, { NONE_FIT_TYPE } from "../../adaptive/UiSprite";
 import { ImageData } from "../../../interfaces";
-import UiText from "../adaptive/UiText";
+import UiText from "../../adaptive/UiText";
 import Mark from "../Mark";
 import { colors, TEXT_COLOR } from "../../colors";
 import { loader } from "../../../logic/loader";

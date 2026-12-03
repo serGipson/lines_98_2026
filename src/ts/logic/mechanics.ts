@@ -3,8 +3,7 @@ import { getNewPromiseObject } from "../helpingFunctiouns";
 import { Point, PromiseObject } from "../interfaces";
 import { handInfo } from "../view/handInfo";
 import { localization } from "./localization";
-import { menus } from "../view/menus/menus";
-import { OPEN_NEW_MECHANIC_WINDOW_NAME } from "../view/menus/menusList";
+import { emitMechanicUnlocked } from "./gameEvents";
 
 interface InfoData {
     getPoint: () => Point;
@@ -123,7 +122,7 @@ export class Mechanics {
             const promiseObject: PromiseObject = getNewPromiseObject(),
                 mechanicData: MechanicData | undefined = MECHANICS_LIST[mechanics[0]];
             mechanicData?.callback?.();
-            menus.open(OPEN_NEW_MECHANIC_WINDOW_NAME, mechanics.shift(), promiseObject.resolve);
+            emitMechanicUnlocked({ mechanic: mechanics.shift() as string, onClose: () => promiseObject.resolve() });
             await promiseObject.promise;
         }
     }

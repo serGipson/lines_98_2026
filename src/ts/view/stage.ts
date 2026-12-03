@@ -1,5 +1,5 @@
 // Must run before the Application is created: it adds the layout system to the renderers.
-import "./ui/layout/setupLayout";
+import "../ui/setupLayout";
 import { Application } from "pixi.js";
 import { Size } from "../interfaces";
 import { MAX_FPS, MIN_FPS } from "../constants";

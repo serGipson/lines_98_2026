@@ -1,6 +1,6 @@
-import UiContainer from "./adaptive/UiContainer";
+import UiContainer from "../adaptive/UiContainer";
 import { events } from "../../logic/events";
-import UiGraphics from "./adaptive/UiGraphics";
+import UiGraphics from "../adaptive/UiGraphics";
 
 export class CoverContainer extends UiContainer {
     protected gr: UiGraphics = new UiGraphics(0, 1);

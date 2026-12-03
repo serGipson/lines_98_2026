@@ -1,6 +1,6 @@
 import { Container } from "pixi.js";
 import { Point } from "../../interfaces";
-import UiContainer from "../ui/adaptive/UiContainer";
+import UiContainer from "../adaptive/UiContainer";
 import { Tile } from "./Tile";
 import { Ball } from "./Ball";
 import { pixiBuilder } from "../pixiBuilder";

@@ -3,7 +3,7 @@ import { SECOND } from "../../constants";
 import { removeFromArray } from "../../helpingFunctiouns";
 import { Point } from "../../interfaces";
 import { pixiBuilder } from "../pixiBuilder";
-import UiContainer from "./adaptive/UiContainer";
+import UiContainer from "../adaptive/UiContainer";
 import { NOTIFICATION_MESSAGE_BUILDER_KEY, NOTIFICATION_MESSAGE_WIDTH, NotificationData, NotificationMessage } from "./NotificationMessage";
 
 const MAX_NOTIFICATIONS: number = 3;

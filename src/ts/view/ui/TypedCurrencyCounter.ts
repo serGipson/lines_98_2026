@@ -4,14 +4,24 @@ import adapter from "../../../adapter";
 import { CountedType } from "../../interfaces";
 import { colors, TEXT_COLOR } from "../colors";
 
-export const COINS_CURRENCY_TYPE: string = "coins";
-export const MONEY_CURRENCY_TYPE: string = "money";
-export const MUSIC_CURRENCY_TYPE: string = "music";
-export const REWARD_CURRENCY_TYPE: string = "reward";
-export const STORAGE_VARIABLE_CURRENCY_TYPE: string = "storage_variable";
+import {
+    COINS_CURRENCY_TYPE,
+    MONEY_CURRENCY_TYPE,
+    MUSIC_CURRENCY_TYPE,
+    REWARD_CURRENCY_TYPE,
+    STORAGE_VARIABLE_CURRENCY_TYPE,
+    SPECIAL_CURRENCY_TYPES
+} from "../../logic/currencies";
 
-export const SPECIAL_CURRENCY_TYPES: string[] = [
-];
+// The currency kinds belong to the game logic; re-exported for the old views that import them from here.
+export {
+    COINS_CURRENCY_TYPE,
+    MONEY_CURRENCY_TYPE,
+    MUSIC_CURRENCY_TYPE,
+    REWARD_CURRENCY_TYPE,
+    STORAGE_VARIABLE_CURRENCY_TYPE,
+    SPECIAL_CURRENCY_TYPES
+};
 
 export class TypedCurrencyCounter extends CurrencyCounter {
     private type: string = "";

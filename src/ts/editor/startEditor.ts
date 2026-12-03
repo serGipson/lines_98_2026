@@ -6,7 +6,7 @@
 import "./editor.css";
 import type { Container } from "pixi.js";
 import { stage } from "../view/stage";
-import { onUiTreesChange } from "../view/ui/layout/buildUi";
+import { onUiTreesChange } from "../ui/buildUi";
 import { AddedElement, EditorDocuments } from "./EditorDocuments";
 import { EditorElement, EditorMode, EditorState } from "./EditorState";
 import { InspectorPanel } from "./InspectorPanel";

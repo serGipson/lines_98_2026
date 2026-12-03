@@ -5,12 +5,12 @@ import { cloneObject, getRnd, getRndInteger } from "../helpingFunctiouns";
 import { animObj, Ease, Tween } from "../animation";
 import { Empty, Point } from "../interfaces";
 import Spark from "./Spark";
-import UiContainer from "./ui/adaptive/UiContainer";
+import UiContainer from "./adaptive/UiContainer";
 import { pixiBuilder } from "./pixiBuilder";
 import { loader } from "../logic/loader";
 import { events } from "../logic/events";
 import { UPDATE_EVENT } from "./stage";
-import { toTextStyleOptions } from "./ui/adaptive/textStyle";
+import { toTextStyleOptions } from "./adaptive/textStyle";
 
 export interface PartsAnimData {
     count?: any,

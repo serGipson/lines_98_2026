@@ -1,5 +1,5 @@
 import { Container } from "pixi.js";
-import { Point, Size } from "../../../interfaces";
+import { Point, Size } from "../../interfaces";
 
 export default class UiContainer extends Container {
     readonly size: Size = {

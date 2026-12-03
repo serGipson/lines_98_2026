@@ -1,6 +1,6 @@
 import { Graphics, Text } from "pixi.js";
 import { getBetween } from "../../helpingFunctiouns";
-import UiContainer from "./adaptive/UiContainer";
+import UiContainer from "../adaptive/UiContainer";
 
 export default class ProgressBar extends UiContainer {
     protected value: number = 0;

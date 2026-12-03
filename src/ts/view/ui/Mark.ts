@@ -1,8 +1,8 @@
 import { animObj, Ease, Tween } from "../../animation";
 import { loader } from "../../logic/loader";
-import UiContainer from "./adaptive/UiContainer";
-import UiSprite from "./adaptive/UiSprite";
-import UiText from "./adaptive/UiText";
+import UiContainer from "../adaptive/UiContainer";
+import UiSprite from "../adaptive/UiSprite";
+import UiText from "../adaptive/UiText";
 
 export default class Mark extends UiContainer {
     private background: UiSprite = new UiSprite();
