@@ -148,6 +148,8 @@ pauseOverlay.show();
 ## Rules
 
 - Build trees after `stage.init()`: layout loads Yoga during the renderer init.
+- `src/ts/ui` doesn't import the game. Textures (`"ui/close"`) and texts (`textKey`) come
+  from `configureUi()` (`uiResources.ts`); the game calls it in `view/setupUi.ts`.
 - A view that draws its own content for a given size (the field, the next balls) has
   `resizeTo(width, height)`; wrap it in `sizeFromLayout()` in its component factory and
   draw from (0, 0). Don't use PixiJS `setSize()` for that: it scales the container.

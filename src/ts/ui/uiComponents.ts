@@ -1,13 +1,12 @@
 import { Color, ColorSource, Container, Sprite, Text, Texture } from "pixi.js";
 import type { Layout } from "@pixi/layout";
 import { LayoutContainer } from "@pixi/layout/components";
-import { loader } from "../logic/loader";
-import { localization } from "../logic/localization";
 import { PI } from "../constants";
 import { toTextStyleOptions } from "./textStyle";
 import type { UiNodeData, UiProps } from "./uiData";
 import { UiButton } from "./widgets/UiButton";
 import { UiRect } from "./widgets/UiRect";
+import { getUiResources } from "./uiResources";
 
 /** Creates the PixiJS object for one element of the UI data. */
 export type UiComponentFactory = (props: UiProps) => Container;
@@ -54,20 +53,14 @@ export function sizeFromLayout<T extends ResizableView>(view: T): T {
     return view;
 }
 
-/** "ui/arrow" is the frame "arrow" of the spritesheet "ui"; "dark_gradient" is a single image. */
+/** Texture by its path in the UI data, from what the game gave configureUi(). */
 export function findTextureByPath(path: string): Texture {
-    const { texture, frame } = splitTexturePath(path);
-    return loader.findTexture(texture, frame);
+    return getUiResources().findTexture(path);
 }
 
-function splitTexturePath(path: string): { texture: string, frame?: string } {
-    const slash: number = path.indexOf("/");
-    return slash < 0 ? { texture: path } : { texture: path.slice(0, slash), frame: path.slice(slash + 1) };
-}
-
-/** Text of an element: "textKey" is a localization key, "text" is shown as is. */
+/** Text of an element: "textKey" is a key the game translates (configureUi), "text" is shown as is. */
 function readText(props: UiProps): string {
-    if(typeof props.textKey === "string" && props.textKey)return localization.get(props.textKey);
+    if(typeof props.textKey === "string" && props.textKey)return getUiResources().getText(props.textKey);
     return props.text === undefined ? "" : String(props.text);
 }
 

@@ -1,5 +1,7 @@
 import adapter from "../adapter";
 import "./logic/session";
+// Before any UI is built: where the UI takes textures and texts from.
+import "./view/setupUi";
 import { initAudio } from "./view/audio/audio";
 import { preloader } from "./view/preloader";
 import { lazyAdsShowPreroll, lazyLoadStartResources } from "./lazyLoaders";
