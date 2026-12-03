@@ -5,7 +5,7 @@ import { MONEY_CURRENCY_TYPE, REWARD_CURRENCY_TYPE } from "../currencies";
 import { emitGoodsReceived } from "../gameEvents";
 import { purchases } from "../purchases";
 import { EXCHANGER_ITEMS, ItemData } from "./exchanger_items";
-import { cloneGoods, hasGoods, isIrreversibleGood, packGoodsInArray, receiveGoods, saveStorageSafely, sumGooods, takeGoods } from "./exchangerFunctions";
+import { cloneGoods, hasGoods, isIrreversibleGood, packGoodsInArray, receiveGoods, saveStorageSafely, takeGoods } from "./exchangerFunctions";
 
 export interface ExchageData {
     from: Array<CountedType> | CountedType;
@@ -47,26 +47,6 @@ export class Exchanger {
             price: cloneGoods(item.price),
             goods: packGoodsInArray(item.goods)
         };
-    }
-
-    public getItemPrice(itemId: string): Array<CountedType> | CountedType {
-        const itemData: ItemData | Empty = this.getItemData(itemId);
-        if(!itemData)return [];
-        return itemData.price;
-    }
-
-    public canExchangeItem(itemId: string): boolean {
-        const itemData: ItemData | Empty = this.getItemData(itemId);
-        if(!itemData)return false;
-        return hasGoods(itemData.price);
-    }
-
-    public sumGoodsForItems(ids: Array<string>): Array<CountedType> {
-        const goods: Array<CountedType> = [];
-        ids.forEach((id: string) => {
-            goods.push(...this.getGoodsForItem(id));
-        });
-        return sumGooods(goods);
     }
 
     public getGoodsForItem(id: string): Array<CountedType> {

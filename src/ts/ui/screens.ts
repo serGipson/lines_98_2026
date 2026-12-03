@@ -236,11 +236,6 @@ export class ScreenManager {
         return !!this.instances.get(type)?.isOpen();
     }
 
-    /** True while any screen of a layer above the game is open. */
-    public hasOpenWindows(): boolean {
-        return this.openScreens.some((screen) => (screen.constructor as ScreenClass<any>).layer !== GAME_LAYER);
-    }
-
     public setSize(width: number, height: number): void {
         this.width = width;
         this.height = height;

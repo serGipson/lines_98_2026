@@ -172,11 +172,6 @@ export class Loader extends LazyModule {
         return Assets.load(urls.map((url: string) => this.generAbsoluteUrl(url)), onProgress);
     }
 
-    public async unloadResources(names: Array<ResourceName>): Promise<void> {
-        await this.init();
-        return Assets.unload(names.flatMap((name: string) => this.aliasesOf(name)));
-    }
-
     // ---- access ----
 
     public getJson<T = any>(name: JsonName): T {

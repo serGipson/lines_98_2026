@@ -80,10 +80,6 @@ export class Achives {
         return Object.keys(this.achivesList);
     }
 
-    public getAchivesCount(): number {
-        return this.getAllAchivesKeys().length;
-    }
-
     public getSortedAchivesKeys(): Array<string> {
         if(this.sortedAchives.length === 0)this.sortAchives();
         return this.sortedAchives.slice();
@@ -101,10 +97,6 @@ export class Achives {
 
     public getNotReceivedAchivesKeys(): Array<string> {
         return Object.keys(this.achivesList).filter((achiveKey: string) => !this.isReceived(achiveKey) && this.isReached(achiveKey));
-    }
-
-    public hasNotReceivedAchives(): boolean {
-        return this.getNotReceivedAchivesKeys().length > 0;
     }
 
     public reach(achiveKey: string): boolean {

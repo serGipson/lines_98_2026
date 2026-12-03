@@ -5,18 +5,9 @@ export interface Point {
     y: number
 };
 
-export interface Point3D extends Point {
-    z: number
-};
-
 export interface Size {
     width: number,
     height: number
-};
-
-export interface Range {
-    min: number,
-    max: number
 };
 
 export interface Rectangle {
@@ -51,27 +42,6 @@ export interface CountedType {
     type: string
 };
 
-export interface LastOpenLevel {
-    level: number,
-    mode: string
-};
-
-export interface TabButtonData {
-    key: string;
-    callback: () => void;
-    icon: ImageData;
-    isMark?: () => boolean;
-    isAvailable?: () => boolean;
-};
-
-export interface BoosterButtonData {
-    callback: () => void;
-    icon: ImageData;
-    storageKey: string;
-    itemId: string;
-    mechanicKey: string;
-};
-
 export interface Achive {
     icon?: string;
     target?: number;
@@ -89,9 +59,4 @@ export interface AchiveInfo {
     prize: Array<CountedType>;
     status: string;
     icon: string;
-};
-
-export interface Span {
-    from: number,
-    to: number
 };

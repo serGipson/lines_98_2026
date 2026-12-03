@@ -139,12 +139,3 @@ export function sumGooods(goods: Array<CountedType>): Array<CountedType> {
 };
 
 // Returns new objects; neither input is mutated.
-export function substractGoods(goods: Array<CountedType>, substractedGoods: Array<CountedType>): Array<CountedType> {
-    return goods.map((good: CountedType) => {
-        const existingGood: CountedType | Empty = substractedGoods.find((g: CountedType) => g.type === good.type);
-        return {
-            ...good,
-            count: existingGood ? good.count - existingGood.count : good.count
-        };
-    });
-};

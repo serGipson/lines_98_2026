@@ -79,10 +79,6 @@ export class Purchases extends LazyModule {
             });
     }
 
-    public sumGoodsForPurchases(purchases: Array<PurchaseData>): Array<CountedType> {
-        return exchanger.sumGoodsForItems(purchases.map((purchase: PurchaseData) => purchase.productID));
-    }
-
     // Closes every purchase independently, so one broken purchase does not block the rest.
     // Returns the goods given by this call. Rejects only if nothing could be closed.
     public async closePurchases(purchases: Array<PurchaseData> | PurchaseData): Promise<Array<CountedType>> {

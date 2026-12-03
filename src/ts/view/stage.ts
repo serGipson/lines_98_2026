@@ -95,10 +95,6 @@ class Stage {
         this.app.start();
     }
 
-    public getMainPadding(): number {
-        return Math.min(40, this.getWidth() * .02);
-    }
-
     private disableContextMenu(): void {
         document.body.addEventListener("contextmenu", (e: Event) => {
             e.preventDefault();
@@ -158,10 +154,10 @@ class Stage {
             w: number = Math.min(fullWidth, Math.floor(h * .65));//fullWidth
         if(Math.abs(w - this.getWidth()) < Number.EPSILON && Math.abs(h  - this.getHeight()) < Number.EPSILON)return;
         this.setSize(w, h);
-        this.resizeAdaptiveBanners(fullWidth, h, w, h);
+        this.resizeAdaptiveBanners(fullWidth, h, w);
     }
 
-    private resizeAdaptiveBanners(fullWidth: number, fullHeight: number, canvasWidth: number, canvasHeight: number): void {
+    private resizeAdaptiveBanners(fullWidth: number, fullHeight: number, canvasWidth: number): void {
         const deltaWidth: number = fullWidth - canvasWidth,
             minDeltaWidth: number = 150,
             minHeight: number = 200,

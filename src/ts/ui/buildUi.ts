@@ -90,11 +90,6 @@ export class UiTree {
         return this.components[type];
     }
 
-    /** Types given to this tree only; they may wrap one object of the screen, so the editor doesn't add them. */
-    public getOwnComponentTypes(): Array<string> {
-        return Object.keys(this.components);
-    }
-
     /** Size of the whole tree in pixels; percentages inside the data are counted from it. */
     public setSize(width: number, height: number): void {
         this.size = { width, height };

@@ -40,10 +40,6 @@ export class Tile extends Container {
         this.redrawBack();
     }
 
-    public isSelected(): boolean {
-        return this.selected;
-    }
-
     public setBall(ball: Ball): void {
         this.ball = ball;
     }

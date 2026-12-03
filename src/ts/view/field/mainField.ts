@@ -1,6 +1,5 @@
 import { SECOND } from "../../constants";
 import { setPromisesTimer } from "../../helpingFunctiouns";
-import { loader } from "../../logic/loader";
 import { storage } from "../../logic/storages/storage";
 import { LEVEL_PROGRESS_STORAGE_KEY } from "../../logic/storages/storageItems";
 import { Field } from "./Field";
@@ -70,7 +69,7 @@ export class MainField extends Field {
         if(flags.getBoolean("ads_after_level"))await ads.showFullscreen().catch(() => {});
     }
 
-    public start(saveData?: FieldData): Promise<void> {
+    public start(): Promise<void> {
         const promise: Promise<void> = super.start(getSaveData() || undefined)
             .then(() => {
                 storage.set(LEVEL_PROGRESS_STORAGE_KEY, {});

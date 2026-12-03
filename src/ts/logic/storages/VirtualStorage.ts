@@ -107,13 +107,6 @@ export class VirtualStorage {
     public getKeysForLoad(): Array<string> {
         return this.getKeys().concat(TIME_OF_SAVING_KEY);
     }
-
-    public initItem(key: string, v: any): void {
-        const item: Item | Empty = this.getItem(key);
-        if(!item)return;
-        if(v === undefined || v === null)v = item.value;
-        this.set(key, v);
-    }
     
     private initStorage(obj: any): void {
         if(!obj)return;

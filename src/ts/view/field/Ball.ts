@@ -43,10 +43,6 @@ export class Ball extends Container {
         this.updateTexture();
     }
 
-    public getType(): number {
-        return this.type;
-    }
-
     /** Size of the ball when it is fully risen (the field's balls are BALL_SIZE). */
     public setDiameter(diameter: number): void {
         this.diameter = diameter;

@@ -16,7 +16,6 @@
 export type Easing = (progress: number) => number;
 
 export const easeLinear: Easing = (progress) => progress;
-export const easeInQuad: Easing = (progress) => progress * progress;
 export const easeOutQuad: Easing = (progress) => 1 - (1 - progress) * (1 - progress);
 export const easeInOutQuad: Easing = (progress) => progress < .5
     ? 2 * progress * progress

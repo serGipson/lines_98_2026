@@ -15,13 +15,6 @@ export class Localization {
         
     }
 
-    public asyncGetLang(): Promise<string> {
-        return adapter.getLangAsync()
-            .then(() => {
-                return this.getLang();
-            });
-    }
-
     public getLang(): string {
         if(!!flags.get(ONLY_ONE_LOCALE_FLAG)) {
             return flags.get(ONLY_ONE_LOCALE_FLAG);

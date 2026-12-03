@@ -61,7 +61,7 @@ vi.mock("../../view/audio/sound", () => ({ sound: { play: () => {} } }));
 
 import { exchanger } from "./exchanger";
 import { COINS_SMALL_ITEM_ID, EXCHANGER_ITEMS } from "./exchanger_items";
-import { packGoodsInArray, substractGoods, sumGooods } from "./exchangerFunctions";
+import { packGoodsInArray, sumGooods } from "./exchangerFunctions";
 import { purchases } from "../purchases";
 import { DELIVERED_PURCHASES_STORAGE_KEY } from "../storages/storageItems";
 import { events } from "../events";
@@ -282,13 +282,6 @@ describe("goods helpers do not mutate their input", () => {
         expect(packGoodsInArray(prize)).toEqual([ { type: "coins", count: 10 } ]);
         expect(sumGooods(prize)).toEqual([ { type: "coins", count: 10 } ]);
         expect(prize).toEqual([ { type: "coins", count: 5 }, { type: "coins", count: 5 } ]);
-    });
-
-    test("substractGoods", () => {
-        const goods = [ { type: "coins", count: 10 } ];
-
-        expect(substractGoods(goods, [ { type: "coins", count: 3 } ])).toEqual([ { type: "coins", count: 7 } ]);
-        expect(goods[0].count).toBe(10);
     });
 
     test("getItemData returns a copy and keeps array prices as arrays", () => {
