@@ -3,7 +3,7 @@ import { events } from "./events";
 
 /*
  * What the game logic tells the view. Logic only announces what happened;
- * the view decides how to show it (see view/menus/menuRequests.ts).
+ * the view decides how to show it (see view/screens/screenRequests.ts).
  */
 
 /** The player got goods (a purchase, an exchange, an achievement prize). */

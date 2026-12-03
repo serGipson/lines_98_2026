@@ -1,4 +1,4 @@
-import { Color, ColorSource, Container, Sprite, Texture } from "pixi.js";
+import { Color, ColorSource, Container, Sprite, Text, Texture } from "pixi.js";
 import type { Layout } from "@pixi/layout";
 import { loader } from "../logic/loader";
 import { localization } from "../logic/localization";
@@ -7,6 +7,7 @@ import UiContainer from "../view/adaptive/UiContainer";
 import UiGraphics from "../view/adaptive/UiGraphics";
 import UiSprite from "../view/adaptive/UiSprite";
 import UiText from "../view/adaptive/UiText";
+import { toTextStyleOptions } from "../view/adaptive/textStyle";
 import { IconButton } from "../view/ui/buttons/IconButton";
 import type { UiNodeData, UiProps } from "./uiData";
 import { UiButton } from "./widgets/UiButton";
@@ -119,6 +120,22 @@ function updateText(view: Container, props: UiProps): void {
     text.setText(readText(props));
 }
 
+const LABEL_BASE_STYLE = { fontFamily: "main", fill: 0xffffff, fontSize: 32 };
+
+function updateLabel(view: Container, props: UiProps): void {
+    const text: Text = view as Text,
+        style: Record<string, unknown> = props.style && typeof props.style === "object" ? props.style as Record<string, unknown> : {};
+    // A whole new style, so keys taken out of props.style don't stay.
+    text.style = {
+        ...LABEL_BASE_STYLE,
+        ...toTextStyleOptions(style),
+        wordWrap: props.wrap === true,
+        align: typeof props.align === "string" ? props.align as "left" | "center" | "right" : "center"
+    };
+    text.text = readText(props);
+    text.layout?.forceUpdate();
+}
+
 function readTexture(value: unknown): Texture | null {
     return typeof value === "string" && value ? findTextureByPath(value) : null;
 }
@@ -196,6 +213,27 @@ const builtInComponents: Record<string, UiComponent> = {
             { name: "style", kind: "json", hint: "Text style, e.g. {\"fill\": \"#ffffff\", \"stroke\": 0, \"strokeThickness\": 4}" }
         ],
         defaults: { props: { text: "Text" }, layout: { width: 120, height: 32 } }
+    },
+
+    /**
+     * Plain PixiJS text measured by layout: with "wrap" it breaks lines at the box width,
+     * and it shrinks when it doesn't fit ("objectFit": "scale-down" is the default).
+     * "objectPosition": "center" places it in the middle of its box.
+     */
+    label: {
+        create: (props) => {
+            const text: Text = new Text();
+            updateLabel(text, props);
+            return text;
+        },
+        update: updateLabel,
+        props: [
+            ...TEXT_PROPS,
+            { name: "style", kind: "json", hint: "Text style, e.g. {\"fontSize\": 40, \"fill\": \"#ffffff\", \"stroke\": 0, \"strokeThickness\": 4}" },
+            { name: "wrap", kind: "json", hint: "true: break lines at the box width" },
+            { name: "align", kind: "text", hint: "left | center | right (lines of wrapped text)" }
+        ],
+        defaults: { props: { text: "Label" }, layout: { width: 160, height: 40, objectPosition: "center" } }
     },
 
     /** Button with a text and/or an icon; fills the box the layout gives it. */
