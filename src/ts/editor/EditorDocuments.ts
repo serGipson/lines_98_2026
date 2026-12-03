@@ -2,6 +2,7 @@ import type { Container } from "pixi.js";
 import { getBuiltUiTrees, UiTree } from "../ui/buildUi";
 import { getUiComponent, UiComponent } from "../ui/uiComponents";
 import type { UiNodeData } from "../ui/uiData";
+import { getUiPreset, registerUiPreset, unregisterUiPreset, UiPresetData } from "../ui/uiPresets";
 import { EditCommand, EditHistory } from "./EditHistory";
 import type { EditorElement } from "./EditorState";
 import { formatLayoutJson } from "./formatLayoutJson";
@@ -18,6 +19,13 @@ import {
 } from "./uiDataEdits";
 
 const SAVE_URL: string = "/__ui-editor/save";
+/** Documents of base elements are named "presets/<name>"; the rest are layout files. */
+const PRESET_FOLDER: string = "presets";
+
+/** Name of the document of a base element (what Save lists and writes). */
+export function presetDocumentName(name: string): string {
+    return `${PRESET_FOLDER}/${name}`;
+}
 
 /**
  * What changed: "value" (a style, prop or id: fields stay as they are), "structure"
@@ -42,6 +50,8 @@ export interface AddedElement {
  * the data in place, shows the change in every tree built from that data, and marks the file
  * unsaved; Save writes src/ts/view/layouts/<name>.json. New files are made with createFile()
  * and written only where no file of that name is (the dev server refuses to overwrite).
+ * Base elements (presets, see ui/uiPresets.ts) are documents too: "presets/<name>" is written
+ * to src/ts/view/layouts/presets/<name>.json, and editing one shows at once in every element made from it.
  */
 export class EditorDocuments {
     readonly history: EditHistory = new EditHistory();
@@ -51,7 +61,7 @@ export class EditorDocuments {
     /** Files made here and not written yet. */
     private readonly newFiles: Set<string> = new Set();
     private readonly listeners: Set<(change: DocumentsChange) => void> = new Set();
-    private readonly nodeKeys: WeakMap<UiNodeData, number> = new WeakMap();
+    private readonly nodeKeys: WeakMap<object, number> = new WeakMap();
     private nextNodeKey: number = 1;
 
     constructor() {
@@ -92,7 +102,7 @@ export class EditorDocuments {
         // Undo puts the whole object back, so a removed key returns to its place in the file.
         const before: UiNodeData["layout"] = node.layout,
             show = (): void => this.forEachView(element.tree, node, (tree, view) => tree.applyLayout(view));
-        this.run(element.tree, "value", {
+        this.runTree(element.tree, "value", {
             label: `Change ${key}`,
             mergeKey: `layout:${this.nodeKey(node)}:${key}`,
             apply: () => {
@@ -116,7 +126,7 @@ export class EditorDocuments {
         if(JSON.stringify(node.props?.[key]) !== JSON.stringify(value)) {
             const before: UiNodeData["props"] = node.props,
                 show = (): void => this.forEachView(element.tree, node, (tree, view) => tree.applyProps(view));
-            this.run(element.tree, "value", {
+            this.runTree(element.tree, "value", {
                 label: `Change ${key}`,
                 mergeKey: `props:${this.nodeKey(node)}:${key}`,
                 apply: () => {
@@ -146,7 +156,138 @@ export class EditorDocuments {
             else delete node.id;
             this.syncTrees(element.tree);
         };
-        this.run(element.tree, "value", { label: "Rename", apply: write(id || undefined), revert: write(before) });
+        this.runTree(element.tree, "value", { label: "Rename", apply: write(id || undefined), revert: write(before) });
+    }
+
+    // Base elements
+
+    /** Sets (or with undefined removes) one layout style of a base; every element made from it shows it. */
+    public setPresetLayoutValue(name: string, key: string, value: unknown): void {
+        const preset: UiPresetData | undefined = getUiPreset(name);
+        if(!preset)return;
+        if(preset.layout?.[key as keyof typeof preset.layout] === value)return;
+        const node: UiNodeData = preset as UiNodeData,
+            before: UiNodeData["layout"] = node.layout,
+            show = (): void => this.getPresetUsers(name).forEach(({ tree, view }) => tree.applyLayout(view));
+        this.run(presetDocumentName(name), node, "value", {
+            label: `Change ${name} ${key}`,
+            mergeKey: `layout:${this.nodeKey(node)}:${key}`,
+            apply: () => {
+                setEntry(node, "layout", key, value);
+                show();
+            },
+            revert: () => {
+                restoreField(node, "layout", before);
+                show();
+            }
+        });
+    }
+
+    /** Sets (or removes) one prop of a base; false when an element made from it can't show it live. */
+    public setPresetPropValue(name: string, key: string, value: unknown): boolean {
+        const preset: UiPresetData | undefined = getUiPreset(name);
+        if(!preset)return false;
+        const node: UiNodeData = preset as UiNodeData;
+        let live: boolean = true;
+        const show = (): void => this.getPresetUsers(name).forEach(({ tree, view }) => {
+            if(!tree.applyProps(view))live = false;
+        });
+        if(JSON.stringify(node.props?.[key]) !== JSON.stringify(value)) {
+            const before: UiNodeData["props"] = node.props;
+            this.run(presetDocumentName(name), node, "value", {
+                label: `Change ${name} ${key}`,
+                mergeKey: `props:${this.nodeKey(node)}:${key}`,
+                apply: () => {
+                    setEntry(node, "props", key, value);
+                    show();
+                },
+                revert: () => {
+                    restoreField(node, "props", before);
+                    show();
+                }
+            });
+        }
+        return live;
+    }
+
+    /**
+     * Makes a new base from the element: its type, layout and props go to the base and the
+     * element keeps only its id, children and the base's name, so it looks the same.
+     * Save creates presets/<name>.json. The name must be free (see checkNewLayoutName).
+     */
+    public makePreset(element: EditorElement, name: string): void {
+        const node: UiNodeData | undefined = element.tree.getData(element.view);
+        if(!node)return;
+        if(getUiPreset(name))throw new Error(`Base "${name}" already exists`);
+        if(node.preset)throw new Error(`It is made from the base "${node.preset}" already`);
+
+        const document: string = presetDocumentName(name),
+            before: UiNodeData = { ...node },
+            preset: UiPresetData = JSON.parse(JSON.stringify({ type: node.type, layout: node.layout, props: node.props })),
+            after: UiNodeData = { ...node, preset: name };
+        delete after.layout;
+        delete after.props;
+        // After Save and an undo the file stays: the base stays too, so redo finds it.
+        let written: boolean = false;
+
+        this.runTree(element.tree, "structure", {
+            label: `Make base ${name}`,
+            apply: () => {
+                registerUiPreset(name, preset);
+                if(!written) {
+                    this.files.set(document, preset as UiNodeData);
+                    this.newFiles.add(document);
+                    this.unsaved.add(document);
+                }
+                replaceContents(node, after);
+                this.showWhole(element.tree, node);
+            },
+            revert: () => {
+                replaceContents(node, before);
+                this.showWhole(element.tree, node);
+                written = !this.newFiles.has(document);
+                if(!written) {
+                    unregisterUiPreset(name);
+                    this.files.delete(document);
+                    this.newFiles.delete(document);
+                    this.unsaved.delete(document);
+                }
+            }
+        });
+    }
+
+    /** Breaks the link to the base: the base's values are copied into the element (its own stay on top). */
+    public detachPreset(element: EditorElement): void {
+        const node: UiNodeData | undefined = element.tree.getData(element.view);
+        if(!node?.preset)return;
+        const preset: UiPresetData | undefined = getUiPreset(node.preset),
+            before: UiNodeData = { ...node },
+            after: UiNodeData = { ...node },
+            layout = { ...(preset?.layout ?? {}), ...(node.layout ?? {}) },
+            props = { ...(preset?.props ?? {}), ...(node.props ?? {}) };
+        delete after.preset;
+        if(Object.keys(layout).length)after.layout = JSON.parse(JSON.stringify(layout));
+        if(Object.keys(props).length)after.props = JSON.parse(JSON.stringify(props));
+
+        this.runTree(element.tree, "structure", {
+            label: `Detach from ${node.preset}`,
+            apply: () => {
+                replaceContents(node, after);
+                this.showWhole(element.tree, node);
+            },
+            revert: () => {
+                replaceContents(node, before);
+                this.showWhole(element.tree, node);
+            }
+        });
+    }
+
+    /** Applies an element's layout and props again (its base changed). */
+    private showWhole(tree: UiTree, node: UiNodeData): void {
+        this.forEachView(tree, node, (item, view) => {
+            item.applyLayout(view);
+            item.applyProps(view);
+        });
     }
 
     // Structure
@@ -158,12 +299,28 @@ export class EditorDocuments {
     public addElement(selected: EditorElement | null, type: string): AddedElement | null {
         const tree: UiTree | undefined = selected?.tree ?? getBuiltUiTrees()[0];
         if(!tree)return null;
-        const component: UiComponent | undefined = tree.getComponentType(type) ?? getUiComponent(type),
-            node: UiNodeData = {
-                id: uniqueId(type, collectIds(tree.data)),
-                type,
-                ...JSON.parse(JSON.stringify(component?.defaults ?? {}))
-            };
+        const component: UiComponent | undefined = tree.getComponentType(type) ?? getUiComponent(type);
+        return this.addNode(tree, selected, {
+            id: uniqueId(type, collectIds(tree.data)),
+            type,
+            ...JSON.parse(JSON.stringify(component?.defaults ?? {}))
+        }, `Add ${type}`);
+    }
+
+    /** Adds an element made from a base: it has only the base's name, everything else comes from the base. */
+    public addPresetElement(selected: EditorElement | null, name: string): AddedElement | null {
+        const tree: UiTree | undefined = selected?.tree ?? getBuiltUiTrees()[0],
+            preset: UiPresetData | undefined = getUiPreset(name);
+        if(!tree)return null;
+        if(!preset)throw new Error(`No base "${name}"`);
+        return this.addNode(tree, selected, {
+            id: uniqueId(name, collectIds(tree.data)),
+            type: preset.type,
+            preset: name
+        }, `Add ${name}`);
+    }
+
+    private addNode(tree: UiTree, selected: EditorElement | null, node: UiNodeData, label: string): AddedElement {
 
         const target: UiNodeData = (selected && tree.getData(selected.view)) || tree.data,
             place: DataPlace | null = findPlace(tree.data, target),
@@ -171,7 +328,7 @@ export class EditorDocuments {
         const parent: UiNodeData = intoTarget ? target : place!.parent,
             index: number = intoTarget ? (target.children?.length ?? 0) : place!.index + 1;
 
-        this.insert(tree, parent, index, node, `Add ${type}`);
+        this.insert(tree, parent, index, node, label);
         return { tree, data: node };
     }
 
@@ -190,7 +347,7 @@ export class EditorDocuments {
             place: DataPlace | null = node ? findPlace(element.tree.data, node) : null;
         if(!node)return;
         if(!place)throw new Error("The root can't be removed");
-        this.run(element.tree, "structure", {
+        this.runTree(element.tree, "structure", {
             label: `Remove ${node.id ?? node.type}`,
             apply: () => {
                 removeChild(place.parent, place.index);
@@ -217,7 +374,7 @@ export class EditorDocuments {
         const to: number = from.parent === parent && from.index < index ? index - 1 : index;
         if(from.parent === parent && from.index === to)return;
 
-        this.run(element.tree, "structure", {
+        this.runTree(element.tree, "structure", {
             label: `Move ${node.id ?? node.type}`,
             apply: () => {
                 removeChild(from.parent, from.index);
@@ -243,7 +400,7 @@ export class EditorDocuments {
     }
 
     private insert(tree: UiTree, parent: UiNodeData, index: number, node: UiNodeData, label: string): void {
-        this.run(tree, "structure", {
+        this.runTree(tree, "structure", {
             label,
             apply: () => {
                 insertChild(parent, index, node);
@@ -287,13 +444,20 @@ export class EditorDocuments {
         const data: UiNodeData | undefined = this.files.get(name)
             ?? getBuiltUiTrees().find((item) => item.name === name)?.data;
         if(!data)return { name, ok: false, message: `${name}: nothing to save` };
-        const create: boolean = this.newFiles.has(name);
+        const create: boolean = this.newFiles.has(name),
+            isPreset: boolean = name.startsWith(`${PRESET_FOLDER}/`),
+            fileName: string = isPreset ? name.slice(PRESET_FOLDER.length + 1) : name;
 
         try {
             const response: Response = await fetch(SAVE_URL, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "X-UI-Editor": "1" },
-                body: JSON.stringify({ name, text: formatLayoutJson(data), create })
+                body: JSON.stringify({
+                    name: fileName,
+                    folder: isPreset ? PRESET_FOLDER : undefined,
+                    text: formatLayoutJson(data),
+                    create
+                })
             });
             const answer: { ok: boolean, file?: string, error?: string } = await response.json();
             if(!answer.ok)return { name, ok: false, message: `${name}: ${answer.error}` };
@@ -308,15 +472,30 @@ export class EditorDocuments {
 
     // Helpers
 
-    /** Runs a command through the history; applying or reverting it marks the file unsaved. */
-    private run(tree: UiTree, change: DocumentsChange, command: EditCommand): void {
+    /** Runs a command through the history; applying or reverting it marks the document unsaved. */
+    private run(name: string, data: UiNodeData, change: DocumentsChange, command: EditCommand): void {
         const touch = (action: () => void) => (): void => {
             action();
-            this.files.set(tree.name, tree.data);
-            this.unsaved.add(tree.name);
+            this.files.set(name, data);
+            this.unsaved.add(name);
         };
         this.history.run({ ...command, apply: touch(command.apply), revert: touch(command.revert) });
         this.notify(change);
+    }
+
+    private runTree(tree: UiTree, change: DocumentsChange, command: EditCommand): void {
+        this.run(tree.name, tree.data, change, command);
+    }
+
+    /** Every element made from the base in the trees built now. */
+    public getPresetUsers(name: string): Array<EditorElement> {
+        const users: Array<EditorElement> = [];
+        getBuiltUiTrees().filter((tree) => !tree.isDestroyed()).forEach((tree) => {
+            tree.views.forEach((view) => {
+                if(tree.getData(view)?.preset === name)users.push({ tree, view });
+            });
+        });
+        return users;
     }
 
     /** Trees built from the same data as this one (one file can be used twice). */
@@ -335,7 +514,7 @@ export class EditorDocuments {
         });
     }
 
-    private nodeKey(node: UiNodeData): number {
+    private nodeKey(node: object): number {
         let key: number | undefined = this.nodeKeys.get(node);
         if(key === undefined) {
             key = this.nextNodeKey++;
@@ -364,4 +543,24 @@ function restoreField(node: UiNodeData, field: "layout" | "props", value: object
     if(!value)delete node[field];
     else if(field === "layout")node.layout = value as UiNodeData["layout"];
     else node.props = value as UiNodeData["props"];
+}
+
+/** The keys of a UI element in the order people write them; others go after these. */
+const KEY_ORDER: ReadonlyArray<keyof UiNodeData> = ["id", "type", "preset", "layout", "props", "children"];
+
+/**
+ * Gives the node the fields of the source, in the usual key order. The object stays the same:
+ * the tree finds the element's view by it.
+ */
+function replaceContents(node: UiNodeData, source: UiNodeData): void {
+    const record: Record<string, unknown> = node as unknown as Record<string, unknown>,
+        values: Record<string, unknown> = { ...source } as Record<string, unknown>;
+    Object.keys(record).forEach((key) => delete record[key]);
+    const keys: Array<string> = [
+        ...KEY_ORDER.filter((key) => key in values),
+        ...Object.keys(values).filter((key) => !KEY_ORDER.includes(key as keyof UiNodeData))
+    ];
+    keys.forEach((key) => {
+        if(values[key] !== undefined)record[key] = values[key];
+    });
 }

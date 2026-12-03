@@ -8,6 +8,8 @@
     --editor-muted: #8a90a0;
     --editor-hover: #4ea1ff;
     --editor-selected: #ffb020;
+    /* Base elements (presets) and the values that come from them */
+    --editor-base: #b18cff;
 
     position: fixed;
     inset: 0;
@@ -312,6 +314,89 @@
     font-weight: 600;
 }
 
+/* Base elements (presets): values that come from the base are violet */
+
+.ui-editor-key.is-inherited {
+    color: var(--editor-base);
+}
+
+.ui-editor-reset {
+    display: none;
+    margin-right: 4px;
+    color: var(--editor-base);
+    cursor: pointer;
+}
+
+.ui-editor-key.is-overridden .ui-editor-reset {
+    display: inline;
+}
+
+.ui-editor-input.has-base::placeholder {
+    color: var(--editor-base);
+    opacity: .75;
+}
+
+.ui-editor-preset-name {
+    color: var(--editor-base);
+    font-weight: 600;
+}
+
+.ui-editor-row .ui-editor-preset-name {
+    margin-left: 6px;
+    font-weight: normal;
+}
+
+.ui-editor-base-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.ui-editor-base-row .ui-editor-preset-name {
+    flex: 1;
+}
+
+.ui-editor-preset-heading .ui-editor-text-button {
+    margin-left: auto;
+}
+
+.ui-editor-hint {
+    margin-top: 6px;
+    color: var(--editor-muted);
+    font-size: 11px;
+}
+
+.ui-editor-hint.is-error {
+    color: #ff5c5c;
+}
+
+.ui-editor-text-button {
+    flex: none;
+    padding: 3px 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--editor-text);
+    background: var(--editor-panel);
+    border: 1px solid var(--editor-line);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.ui-editor-text-button:hover:not(:disabled) {
+    border-color: var(--editor-hover);
+}
+
+.ui-editor-text-button:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+.ui-editor-preset-users {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
 .ui-editor-input {
     box-sizing: border-box;
     width: 100%;
@@ -496,6 +581,8 @@ select.ui-editor-input {
     --editor-text: #d9dce3;
     --editor-hover: #4ea1ff;
     --editor-selected: #ffb020;
+    /* Base elements (presets) and the values that come from them */
+    --editor-base: #b18cff;
 
     position: fixed;
     z-index: 20;

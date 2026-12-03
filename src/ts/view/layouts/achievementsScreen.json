@@ -45,12 +45,7 @@
                             },
                             "layout": { "width": "70%", "height": "100%", "objectPosition": "center" }
                         },
-                        {
-                            "id": "closeButton",
-                            "type": "button",
-                            "props": { "icon": "ui/close", "color": "#c0392b", "radius": 0.5 },
-                            "layout": { "position": "absolute", "right": 0, "top": 0, "width": 56, "height": 56 }
-                        }
+                        { "id": "closeButton", "type": "button", "preset": "closeButton" }
                     ]
                 },
                 {

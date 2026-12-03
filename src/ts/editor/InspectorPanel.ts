@@ -1,21 +1,48 @@
-import type { UiComponent, UiPropDefinition } from "../ui/uiComponents";
-import type { UiNodeData } from "../ui/uiData";
-import { EditorDocuments } from "./EditorDocuments";
+import type { LayoutStyles } from "@pixi/layout";
+import { getUiComponent, UiComponent, UiPropDefinition } from "../ui/uiComponents";
+import type { UiNodeData, UiProps } from "../ui/uiData";
+import { getUiPreset, getUiPresetNames, UiPresetData } from "../ui/uiPresets";
+import { EditorDocuments, presetDocumentName } from "./EditorDocuments";
 import { EditorElement, EditorState } from "./EditorState";
-import { createColorField, createJsonField, createSelectField, createTextField, parseLayoutValue } from "./fields";
+import {
+    createColorField,
+    createJsonField,
+    createSelectField,
+    createTextField,
+    formatValue,
+    parseLayoutValue
+} from "./fields";
 import { Box, getLayoutBox } from "./layoutBox";
 import { KNOWN_LAYOUT_KEYS, LAYOUT_GROUPS, LayoutFieldDefinition } from "./layoutFields";
+import { checkNewLayoutName } from "./layoutNames";
 import { createTextureField } from "./TexturePicker";
 import { findPlace } from "./uiDataEdits";
 
 export interface InspectorActions {
     duplicate(): void;
     remove(): void;
+    report(message: string, isError: boolean): void;
 }
 
 const ID_PATTERN: RegExp = /^[A-Za-z][A-Za-z0-9_-]*$/;
 
-/** Right panel: the selected element's id, layout and props, changed live; plus its computed box. */
+/**
+ * What the fields edit: an element, or a base element (preset). An element made from a base
+ * shows the base's values in its empty fields; what it sets itself goes on top of them.
+ */
+interface EditTarget {
+    own: { layout?: LayoutStyles, props?: UiProps };
+    base: UiPresetData | undefined;
+    component: UiComponent | undefined;
+    setLayout(key: string, value: unknown): void;
+    /** False when the change shows only after a reload. */
+    setProp(key: string, value: unknown): boolean;
+}
+
+/**
+ * Right panel: the selected element's id, layout and props, changed live; plus its computed box.
+ * "Edit base" switches it to the element's base: changes there show in every element made from it.
+ */
 export class InspectorPanel {
     readonly element: HTMLDivElement = document.createElement("div");
     private readonly state: EditorState;
@@ -25,6 +52,8 @@ export class InspectorPanel {
     private boxValues: { x: HTMLElement, y: HTMLElement, width: HTMLElement, height: HTMLElement } | null = null;
     private notice: HTMLDivElement | null = null;
     private shown: EditorElement | null = null;
+    /** The base being edited instead of the selected element; null: the element itself. */
+    private editedPreset: string | null = null;
 
     constructor(state: EditorState, documents: EditorDocuments, actions: InspectorActions) {
         this.state = state;
@@ -38,7 +67,10 @@ export class InspectorPanel {
         this.element.append(title, this.content);
 
         state.onChange(() => {
-            if(this.shown?.view !== this.state.getSelected()?.view)this.render();
+            if(this.shown?.view === this.state.getSelected()?.view)return;
+            // Another element: back to editing elements.
+            this.editedPreset = null;
+            this.render();
         });
         // After undo / redo or a move the fields may show old values. Plain edits keep the
         // fields as they are, so the one being typed in keeps its focus.
@@ -66,21 +98,155 @@ export class InspectorPanel {
             this.content.append(textElement("div", "ui-editor-empty", "Click an element on the canvas or in the list."));
             return;
         }
+        // Undo can take away a base that was just made.
+        if(this.editedPreset && !getUiPreset(this.editedPreset))this.editedPreset = null;
+        if(this.editedPreset) {
+            this.renderPreset(selected, this.editedPreset);
+            return;
+        }
+
+        const base: UiPresetData | undefined = data.preset ? getUiPreset(data.preset) : undefined,
+            target: EditTarget = {
+                own: data,
+                base,
+                component: selected.tree.getComponent(selected.view),
+                setLayout: (key, value) => this.documents.setLayoutValue(selected, key, value),
+                setProp: (key, value) => this.documents.setPropValue(selected, key, value)
+            };
 
         this.content.append(this.renderHeading(selected, data));
-        this.notice = textElement("div", "ui-editor-notice", "") as HTMLDivElement;
-        this.notice.style.display = "none";
-        this.content.append(this.notice);
-
+        this.appendNotice();
+        this.content.append(section("Base", this.renderBaseLink(selected, data)));
         this.content.append(section("Box", this.renderBox()));
-        LAYOUT_GROUPS.forEach((group) => {
-            this.content.append(section(group.title, this.renderLayoutFields(selected, data, group.fields)));
-        });
-        this.content.append(section("Other layout", this.renderOtherLayout(selected, data)));
-        this.content.append(section(`Props · ${data.type}`, this.renderProps(selected, data)));
+        this.appendFields(target, data.type);
         this.content.append(section("Source", renderValues({
             file: `src/ts/view/layouts/${selected.tree.name}.json`
         })));
+    }
+
+    /** The base element instead of the selected one: its own values, shared by every element made from it. */
+    private renderPreset(selected: EditorElement, name: string): void {
+        const preset: UiPresetData = getUiPreset(name)!,
+            users: Array<EditorElement> = this.documents.getPresetUsers(name),
+            target: EditTarget = {
+                own: preset,
+                base: undefined,
+                component: selected.tree.getComponentType(preset.type) ?? getUiComponent(preset.type),
+                setLayout: (key, value) => this.documents.setPresetLayoutValue(name, key, value),
+                setProp: (key, value) => this.documents.setPresetPropValue(name, key, value)
+            };
+
+        const heading: HTMLDivElement = document.createElement("div"),
+            back: HTMLButtonElement = textButton(`← ${selected.view.label || "element"}`,
+                "Back to the selected element", () => {
+                    this.editedPreset = null;
+                    this.render();
+                });
+        heading.className = "ui-editor-heading ui-editor-preset-heading";
+        heading.append(textElement("span", "ui-editor-preset-name", `◆ ${name}`), textElement("span", "ui-editor-type", preset.type), back);
+        this.content.append(heading);
+        this.appendNotice();
+        this.showNotice(`Base: changes show in every element made from it (${users.length} on the screen now).`);
+
+        const list: HTMLDivElement = document.createElement("div");
+        list.className = "ui-editor-preset-users";
+        users.forEach((user) => {
+            const label: string = `${user.tree.name} #${user.view.label || user.tree.getData(user.view)?.type}`;
+            list.append(textButton(label, "Select this element", () => this.state.setSelected(user)));
+        });
+        if(!users.length)list.append(textElement("div", "ui-editor-empty", "No element on the screen uses it now."));
+        this.content.append(section("Used by", list));
+
+        this.appendFields(target, preset.type);
+        this.content.append(section("Source", renderValues({
+            file: `src/ts/view/layouts/${presetDocumentName(name)}.json`
+        })));
+    }
+
+    private appendNotice(): void {
+        this.notice = textElement("div", "ui-editor-notice", "") as HTMLDivElement;
+        this.notice.style.display = "none";
+        this.content.append(this.notice);
+    }
+
+    private appendFields(target: EditTarget, type: string): void {
+        LAYOUT_GROUPS.forEach((group) => {
+            this.content.append(section(group.title, this.renderLayoutFields(target, group.fields)));
+        });
+        this.content.append(section("Other layout", this.renderOtherLayout(target)));
+        this.content.append(section(`Props · ${type}`, this.renderProps(target)));
+    }
+
+    /** "Base: closeButton" with Edit and Detach; or a form that makes a base from this element. */
+    private renderBaseLink(selected: EditorElement, data: UiNodeData): HTMLElement {
+        const wrap: HTMLDivElement = document.createElement("div");
+        wrap.className = "ui-editor-base";
+
+        if(data.preset) {
+            const row: HTMLDivElement = document.createElement("div");
+            row.className = "ui-editor-base-row";
+            row.append(
+                textElement("span", "ui-editor-preset-name", `◆ ${data.preset}`),
+                textButton("Edit base", "Change the base: every element made from it changes", () => {
+                    this.editedPreset = data.preset ?? null;
+                    this.render();
+                }),
+                textButton("Detach", "Copy the base's values into this element and stop following the base", () => {
+                    this.attempt(() => this.documents.detachPreset(selected));
+                })
+            );
+            wrap.append(row, textElement("div", "ui-editor-hint",
+                "Violet values come from the base; what you set here goes on top. ↺ goes back to the base."));
+            return wrap;
+        }
+
+        const form: HTMLFormElement = document.createElement("form"),
+            input: HTMLInputElement = document.createElement("input"),
+            create: HTMLButtonElement = document.createElement("button"),
+            message: HTMLDivElement = document.createElement("div");
+        form.className = "ui-editor-base-row";
+        input.className = "ui-editor-input ui-editor-new-key";
+        input.placeholder = "new base name";
+        input.spellcheck = false;
+        input.autocomplete = "off";
+        create.type = "submit";
+        create.className = "ui-editor-text-button";
+        create.textContent = "Make base";
+        create.title = "Move this element's layout and props to a new base other elements can be made from";
+        message.className = "ui-editor-hint";
+
+        const check = (): string | null => {
+            const name: string = input.value.trim(),
+                problem: string | null = checkNewLayoutName(name, getUiPresetNames());
+            message.textContent = name
+                ? problem ?? `Save creates src/ts/view/layouts/${presetDocumentName(name)}.json`
+                : "Not made from a base. Name one to share this look with other elements.";
+            message.classList.toggle("is-error", !!problem && !!name);
+            create.disabled = !!problem;
+            return problem;
+        };
+        input.addEventListener("input", check);
+        form.addEventListener("submit", (event: SubmitEvent) => {
+            event.preventDefault();
+            if(check())return;
+            const name: string = input.value.trim();
+            this.attempt(() => {
+                this.documents.makePreset(selected, name);
+                this.actions.report(`Base ${name} made: add it with "+ Add", Save writes the file`, false);
+            });
+        });
+        check();
+        form.append(input, create);
+        wrap.append(form, message);
+        return wrap;
+    }
+
+    private attempt(edit: () => void): void {
+        try {
+            edit();
+        } catch(error) {
+            this.actions.report((error as Error).message, true);
+        }
     }
 
     private showNotice(text: string | null): void {
@@ -132,44 +298,54 @@ export class InspectorPanel {
         return table;
     }
 
-    private renderLayoutFields(
-        selected: EditorElement,
-        data: UiNodeData,
-        fields: ReadonlyArray<LayoutFieldDefinition>
-    ): HTMLElement {
+    private renderLayoutFields(target: EditTarget, fields: ReadonlyArray<LayoutFieldDefinition>): HTMLElement {
         const grid: HTMLDivElement = document.createElement("div");
         grid.className = "ui-editor-fields";
 
         fields.forEach((field) => {
-            const value: unknown = data.layout?.[field.key as keyof typeof data.layout],
-                label: HTMLElement = fieldLabel(field.key, field.hint, value !== undefined),
+            const value: unknown = readEntry(target.own.layout, field.key),
+                inherited: unknown = readEntry(target.base?.layout, field.key),
+                placeholder: string | undefined = inherited === undefined ? undefined : formatValue(inherited),
                 commit = (newValue: unknown): void => {
-                    this.documents.setLayoutValue(selected, field.key, newValue);
-                    label.classList.toggle("is-set", newValue !== undefined);
-                };
+                    target.setLayout(field.key, newValue);
+                    markLabel(label, newValue !== undefined, inherited !== undefined);
+                },
+                label: HTMLElement = fieldLabel(field.key, field.hint, value !== undefined, inherited !== undefined, () => {
+                    target.setLayout(field.key, undefined);
+                    this.render();
+                });
 
             const input: HTMLElement = field.choices
-                ? createSelectField({ value, choices: field.choices, hint: field.hint, onCommit: commit })
-                : createTextField({ value, hint: field.hint, stepper: true, onCommit: commit });
-            grid.append(label, input);
+                ? createSelectField({ value, choices: field.choices, hint: field.hint, placeholder, onCommit: commit })
+                : createTextField({ value, hint: field.hint, placeholder, stepper: true, onCommit: commit });
+            grid.append(label, markInherited(input, placeholder));
         });
         return grid;
     }
 
     /** Layout keys the groups don't list (any @pixi/layout style), plus a row to add one. */
-    private renderOtherLayout(selected: EditorElement, data: UiNodeData): HTMLElement {
+    private renderOtherLayout(target: EditTarget): HTMLElement {
         const grid: HTMLDivElement = document.createElement("div");
         grid.className = "ui-editor-fields";
 
-        Object.entries(data.layout ?? {})
-            .filter(([key]) => !KNOWN_LAYOUT_KEYS.has(key))
-            .forEach(([key, value]) => {
-                grid.append(fieldLabel(key, "", true), createTextField({
-                    value,
-                    stepper: true,
-                    onCommit: (newValue) => this.documents.setLayoutValue(selected, key, newValue)
-                }));
-            });
+        otherKeys(target.own.layout, target.base?.layout, KNOWN_LAYOUT_KEYS).forEach((key) => {
+            const value: unknown = readEntry(target.own.layout, key),
+                inherited: unknown = readEntry(target.base?.layout, key),
+                placeholder: string | undefined = inherited === undefined ? undefined : formatValue(inherited),
+                label: HTMLElement = fieldLabel(key, "", value !== undefined, inherited !== undefined, () => {
+                    target.setLayout(key, undefined);
+                    this.render();
+                });
+            grid.append(label, markInherited(createTextField({
+                value,
+                placeholder,
+                stepper: true,
+                onCommit: (newValue) => {
+                    target.setLayout(key, newValue);
+                    markLabel(label, newValue !== undefined, inherited !== undefined);
+                }
+            }), placeholder));
+        });
 
         const key: HTMLInputElement = document.createElement("input");
         key.className = "ui-editor-input ui-editor-new-key";
@@ -182,7 +358,7 @@ export class InspectorPanel {
             onCommit: (newValue) => {
                 const name: string = key.value.trim();
                 if(!name)throw new Error("Type the style name first");
-                this.documents.setLayoutValue(selected, name, newValue);
+                target.setLayout(name, newValue);
                 this.render();
             }
         });
@@ -190,10 +366,10 @@ export class InspectorPanel {
         return grid;
     }
 
-    private renderProps(selected: EditorElement, data: UiNodeData): HTMLElement {
+    private renderProps(target: EditTarget): HTMLElement {
         const wrap: HTMLDivElement = document.createElement("div"),
             grid: HTMLDivElement = document.createElement("div"),
-            component: UiComponent | undefined = selected.tree.getComponent(selected.view),
+            component: UiComponent | undefined = target.component,
             definitions: Array<UiPropDefinition> = component?.props ?? [],
             known: Set<string> = new Set(definitions.map((definition) => definition.name));
         grid.className = "ui-editor-fields";
@@ -203,24 +379,29 @@ export class InspectorPanel {
                 "This component can't change live: props apply after Save and a page reload."));
         }
 
-        const commit = (key: string, label: HTMLElement) => (value: unknown): void => {
-            const live: boolean = this.documents.setPropValue(selected, key, value);
-            label.classList.toggle("is-set", value !== undefined);
-            if(!live)this.showNotice("Saved in the data; reload the page after Save to see it.");
+        const row = (key: string, hint: string, create: (value: unknown, placeholder: string | undefined,
+            onCommit: (value: unknown) => void) => HTMLElement): void => {
+            const value: unknown = target.own.props?.[key],
+                inherited: unknown = target.base?.props?.[key],
+                placeholder: string | undefined = inherited === undefined ? undefined : formatValue(inherited),
+                label: HTMLElement = fieldLabel(key, hint, value !== undefined, inherited !== undefined, () => {
+                    target.setProp(key, undefined);
+                    this.render();
+                });
+            grid.append(label, markInherited(create(value, placeholder, (newValue: unknown) => {
+                const live: boolean = target.setProp(key, newValue);
+                markLabel(label, newValue !== undefined, inherited !== undefined);
+                if(!live)this.showNotice("Saved in the data; reload the page after Save to see it.");
+            }), placeholder));
         };
 
         definitions.forEach((definition) => {
-            const value: unknown = data.props?.[definition.name],
-                label: HTMLElement = fieldLabel(definition.name, definition.hint ?? "", value !== undefined);
-            grid.append(label, createPropField(definition, value, commit(definition.name, label)));
+            row(definition.name, definition.hint ?? "",
+                (value, placeholder, onCommit) => createPropField(definition, value, placeholder, onCommit));
         });
-
-        Object.entries(data.props ?? {})
-            .filter(([key]) => !known.has(key))
-            .forEach(([key, value]) => {
-                const label: HTMLElement = fieldLabel(key, "Any JSON value", true);
-                grid.append(label, createJsonField({ value, onCommit: commit(key, label) }));
-            });
+        otherKeys(target.own.props, target.base?.props, known).forEach((key) => {
+            row(key, "Any JSON value", (value, placeholder, onCommit) => createJsonField({ value, placeholder, onCommit }));
+        });
 
         if(!grid.childElementCount)grid.append(textElement("div", "ui-editor-empty", "—"));
         wrap.append(grid);
@@ -238,18 +419,24 @@ export class InspectorPanel {
     }
 }
 
-function createPropField(definition: UiPropDefinition, value: unknown, onCommit: (value: unknown) => void): HTMLElement {
+function createPropField(
+    definition: UiPropDefinition,
+    value: unknown,
+    placeholder: string | undefined,
+    onCommit: (value: unknown) => void
+): HTMLElement {
     switch(definition.kind) {
         case "texture":
-            return createTextureField({ value, hint: definition.hint, onCommit });
+            return createTextureField({ value, placeholder, hint: definition.hint, onCommit });
         case "color":
-            return createColorField({ value, onCommit });
+            return createColorField({ value, placeholder, onCommit });
         case "json":
-            return createJsonField({ value, hint: definition.hint, onCommit });
+            return createJsonField({ value, placeholder, hint: definition.hint, onCommit });
         case "number":
         case "angle":
             return createTextField({
                 value,
+                placeholder,
                 hint: definition.hint,
                 stepper: true,
                 parse: (text: string) => {
@@ -263,6 +450,7 @@ function createPropField(definition: UiPropDefinition, value: unknown, onCommit:
             // Texts stay strings, even "12".
             return createTextField({
                 value,
+                placeholder,
                 hint: definition.hint,
                 parse: (text: string) => text === "" ? undefined : text,
                 onCommit
@@ -279,11 +467,55 @@ function iconButton(text: string, title: string, onClick: () => void): HTMLButto
     return button;
 }
 
-function fieldLabel(key: string, hint: string, isSet: boolean): HTMLElement {
+/**
+ * Name of a field: bold when this element sets the value, violet when it comes from the base.
+ * With a base value, ↺ (shown while the element sets its own) goes back to the base's.
+ */
+function fieldLabel(key: string, hint: string, isSet: boolean, hasBase: boolean = false, onReset?: () => void): HTMLElement {
     const label: HTMLElement = textElement("span", "ui-editor-key", key);
     label.title = hint;
-    label.classList.toggle("is-set", isSet);
+    if(hasBase && onReset) {
+        const reset: HTMLSpanElement = document.createElement("span");
+        reset.className = "ui-editor-reset";
+        reset.textContent = "↺";
+        reset.title = "Back to the base's value";
+        reset.addEventListener("click", onReset);
+        label.prepend(reset);
+    }
+    markLabel(label, isSet, hasBase);
     return label;
+}
+
+function markLabel(label: HTMLElement, isSet: boolean, hasBase: boolean): void {
+    label.classList.toggle("is-set", isSet);
+    label.classList.toggle("is-inherited", !isSet && hasBase);
+    label.classList.toggle("is-overridden", isSet && hasBase);
+}
+
+/** Inputs whose placeholder is the base's value get its color. */
+function markInherited(field: HTMLElement, placeholder: string | undefined): HTMLElement {
+    if(placeholder === undefined)return field;
+    [field, ...field.querySelectorAll("input, select, textarea")].forEach((input) => input.classList.add("has-base"));
+    return field;
+}
+
+function readEntry(values: object | undefined, key: string): unknown {
+    return (values as Record<string, unknown> | undefined)?.[key];
+}
+
+/** Keys of the element and its base that no group or definition lists, in order of appearance. */
+function otherKeys(own: object | undefined, base: object | undefined, known: ReadonlySet<string>): Array<string> {
+    return [...new Set([...Object.keys(own ?? {}), ...Object.keys(base ?? {})])].filter((key) => !known.has(key));
+}
+
+function textButton(text: string, title: string, onClick: () => void): HTMLButtonElement {
+    const button: HTMLButtonElement = document.createElement("button");
+    button.type = "button";
+    button.className = "ui-editor-text-button";
+    button.textContent = text;
+    button.title = title;
+    button.addEventListener("click", onClick);
+    return button;
 }
 
 function renderValues(values: object): HTMLElement {

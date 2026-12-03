@@ -12,6 +12,11 @@ export interface UiNodeData {
     id?: string;
     /** Registered component type: "container", "sprite", "rect", "text", "button", "iconButton", or a custom one. */
     type: string;
+    /**
+     * Name of a base element (src/ts/view/layouts/presets/<name>.json, see uiPresets.ts):
+     * its layout and props apply first, this element's own go on top, key by key.
+     */
+    preset?: string;
     /** Flexbox styles of @pixi/layout: sizes in px or %, min/max, gap, padding, alignment... */
     layout?: LayoutStyles;
     /** Settings passed to the component's factory. */

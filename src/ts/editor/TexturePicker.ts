@@ -155,6 +155,8 @@ const picker: TexturePicker = new TexturePicker();
 export interface TextureFieldOptions {
     value: unknown;
     hint?: string;
+    /** Shown while the field is empty, e.g. the base element's texture. */
+    placeholder?: string;
     onCommit: (value: unknown) => void;
 }
 
@@ -181,6 +183,7 @@ export function createTextureField(options: TextureFieldOptions): HTMLElement {
 
     const input: HTMLInputElement = createTextField({
         value: options.value,
+        placeholder: options.placeholder,
         hint: options.hint,
         parse: (text: string) => text === "" ? undefined : text,
         onCommit: (value) => {

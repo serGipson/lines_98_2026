@@ -9,6 +9,7 @@ import {
     UiComponentFactory
 } from "./uiComponents";
 import type { UiNodeData } from "./uiData";
+import { resolveUiNode, ResolvedUiNode } from "./uiPresets";
 
 export interface BuildUiOptions {
     /** Name of the tree, the same as its file in src/ts/view/layouts (infoPanel -> infoPanel.json). */
@@ -145,8 +146,14 @@ export class UiTree {
         const component: UiComponent | undefined = this.components[data.type] ?? getUiComponent(data.type);
         if(!component)throw new Error(`UI: unknown component type "${data.type}" (${path})`);
 
-        const view: Container = component.create(data.props ?? {});
-        view.layout = data.layout ?? {};
+        let resolved: ResolvedUiNode;
+        try {
+            resolved = resolveUiNode(data);
+        } catch(error) {
+            throw new Error(`${(error as Error).message} (${path})`);
+        }
+        const view: Container = component.create(resolved.props);
+        view.layout = resolved.layout;
 
         this.dataByView.set(view, data);
         this.viewByData.set(data, view);
@@ -159,23 +166,23 @@ export class UiTree {
         return search(this.data);
     }
 
-    /** Applies the element's data.layout again, keys that were removed included. */
+    /** Applies the element's layout (its base's, then its own) again, keys that were removed included. */
     public applyLayout(view: Container): void {
         const data: UiNodeData | undefined = this.dataByView.get(view);
         if(!data)return;
-        const style: LayoutStyles = { ...(data.layout ?? {}) };
+        const style: LayoutStyles = resolveUiNode(data).layout;
         if(view === this.root && this.size)Object.assign(style, this.size);
         // A new layout node: setting a style only adds keys, a removed key would stay in the engine.
         view.layout = null;
         view.layout = style;
     }
 
-    /** Applies the element's data.props; false when its component can't update a view that exists. */
+    /** Applies the element's props (its base's, then its own); false when its component can't update a view that exists. */
     public applyProps(view: Container): boolean {
         const data: UiNodeData | undefined = this.dataByView.get(view),
             component: UiComponent | undefined = this.componentByView.get(view);
         if(!data || !component?.update)return false;
-        component.update(view, data.props ?? {});
+        component.update(view, resolveUiNode(data).props);
         return true;
     }
 

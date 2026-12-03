@@ -27,6 +27,7 @@ Example: `src/ts/view/layouts/infoPanel.json` (used by `field/InfoPanel.ts`).
 |------------|------------------------------------------------------------------|
 | `id`       | Name the code finds the element by: `ui.get("id")`               |
 | `type`     | Component, see below                                             |
+| `preset`   | Base element it is made from, see "Base elements" below          |
 | `layout`   | @pixi/layout styles                                              |
 | `props`    | Settings of the component                                        |
 | `children` | Nested elements                                                  |
@@ -45,6 +46,20 @@ Example: `src/ts/view/layouts/infoPanel.json` (used by `field/InfoPanel.ts`).
 
 Add a component for every tree with `registerUiComponent(type, factory)`
 (uiComponents.ts) or for one tree with `components` in the options of `buildUi()`.
+
+## Base elements (presets)
+
+A look many elements share, like a component in Figma: one file per base in
+`src/ts/view/layouts/presets/<name>.json` with `type`, `layout` and `props` (no children).
+
+```json
+{ "id": "closeButton", "type": "button", "preset": "closeButton" }
+```
+
+The element is built with the base's layout and props, then its own on top, key by key:
+`"layout": { "top": 8 }` moves only this one. Change the base and every element made from it
+changes. The element's `type` must be the base's type. The game registers the files in
+`view/setupUi.ts` (`registerUiPresets`, `uiPresets.ts`).
 
 ## Screens and windows
 
@@ -140,6 +155,12 @@ pauseOverlay.show();
 - Removing an element only takes it out of the tree: undo brings back the same object, with
   the callbacks the code had set. Elements added in the editor get their callbacks from the
   code after Save and a reload (the code finds them by id).
+- Base elements: an element made from a base shows "◆ name" in the list and in the inspector.
+  Its empty fields show the base's values in violet; what it sets goes on top, ↺ goes back to
+  the base. "Edit base" switches the inspector to the base: changes show at once in every
+  element made from it, Save writes `presets/<name>.json`. "Detach" copies the base's values
+  into the element. "Make base" moves an element's layout and props to a new base (the name
+  is checked like a file name); "+ Add" lists the bases under the components.
 - Play mode (P): clicks go to the game. All boxes (B) outlines every element. Esc deselects.
 - Only trees built with `buildUi()` show up; pass `name` so the editor knows their file.
 - A component shows its props in the inspector when it declares them (`props` in

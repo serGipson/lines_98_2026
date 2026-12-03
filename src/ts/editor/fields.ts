@@ -91,6 +91,8 @@ export interface SelectFieldOptions {
     value: unknown;
     choices: ReadonlyArray<string>;
     hint?: string;
+    /** What "not set" means here, e.g. the base element's value; shown in the first option. */
+    placeholder?: string;
     onCommit: (value: string | undefined) => void;
 }
 
@@ -101,7 +103,7 @@ export function createSelectField(options: SelectFieldOptions): HTMLSelectElemen
 
     select.className = "ui-editor-input";
     setHint(select, options.hint);
-    select.add(new Option("—", ""));
+    select.add(new Option(options.placeholder ? `— ${options.placeholder}` : "—", ""));
     options.choices.forEach((choice) => select.add(new Option(choice, choice)));
     // A value from the file that the list doesn't know stays visible.
     if(current && !options.choices.includes(current))select.add(new Option(current, current));
@@ -113,6 +115,8 @@ export function createSelectField(options: SelectFieldOptions): HTMLSelectElemen
 
 export interface ColorFieldOptions {
     value: unknown;
+    /** Shown while the field is empty, e.g. the base element's color. */
+    placeholder?: string;
     onCommit: (value: string | undefined) => void;
 }
 
@@ -123,7 +127,7 @@ export function createColorField(options: ColorFieldOptions): HTMLElement {
 
     const text: HTMLInputElement = createTextField({
         value: options.value,
-        placeholder: "#000000",
+        placeholder: options.placeholder ?? "#000000",
         parse: (value: string) => value.trim() || undefined,
         onCommit: (value) => {
             if(typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value))swatch.value = value;
@@ -133,7 +137,8 @@ export function createColorField(options: ColorFieldOptions): HTMLElement {
 
     wrap.className = "ui-editor-color";
     swatch.type = "color";
-    swatch.value = typeof options.value === "string" && /^#[0-9a-f]{6}$/i.test(options.value) ? options.value : "#000000";
+    const shown: unknown = options.value ?? options.placeholder;
+    swatch.value = typeof shown === "string" && /^#[0-9a-f]{6}$/i.test(shown) ? shown : "#000000";
     swatch.addEventListener("input", () => {
         text.value = swatch.value;
         text.dispatchEvent(new Event("change"));
@@ -146,6 +151,8 @@ export function createColorField(options: ColorFieldOptions): HTMLElement {
 export interface JsonFieldOptions {
     value: unknown;
     hint?: string;
+    /** Shown while the field is empty, e.g. the base element's value. */
+    placeholder?: string;
     onCommit: (value: unknown) => void;
 }
 
@@ -156,7 +163,8 @@ export function createJsonField(options: JsonFieldOptions): HTMLTextAreaElement 
 
     area.className = "ui-editor-input ui-editor-json";
     area.value = committed;
-    area.rows = Math.min(8, Math.max(2, committed.split("\n").length));
+    area.placeholder = options.placeholder ?? "";
+    area.rows = Math.min(8, Math.max(2, (committed || area.placeholder).split("\n").length));
     area.spellcheck = false;
     setHint(area, options.hint);
 

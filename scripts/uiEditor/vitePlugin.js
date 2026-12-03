@@ -1,10 +1,12 @@
-import { access, writeFile } from "node:fs/promises";
+import { access, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const SAVE_URL = "/__ui-editor/save";
 /** Layout names are file names without folders: infoPanel -> infoPanel.json. Starts with a letter. */
 const NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_-]*$/;
 const MAX_BODY_SIZE = 1024 * 1024;
+/** Subfolders of the layouts folder the editor may write to: base elements (src/ts/ui/uiPresets.ts). */
+const FOLDERS = ["presets"];
 
 /**
  * Dev server endpoint of the UI editor (src/ts/editor): writes layout JSON files.
@@ -13,6 +15,8 @@ const MAX_BODY_SIZE = 1024 * 1024;
  *   -> <layoutsDir>/infoPanel.json, only a file that exists.
  *   POST /__ui-editor/save   { "name": "myScreen", "text": "...", "create": true }
  *   -> <layoutsDir>/myScreen.json, only a file that doesn't exist yet (never overwrites: 409).
+ *   POST /__ui-editor/save   { "name": "closeButton", "folder": "presets", "text": "...", "create"?: true }
+ *   -> <layoutsDir>/presets/closeButton.json (a base element), the same rules.
  *
  * Only the dev server has it. The custom X-UI-Editor header can't be sent cross-site without
  * a CORS preflight, so other web pages can't write files through it.
@@ -56,24 +60,28 @@ async function handleSave(request, root, savedTexts) {
     if (request.headers["x-ui-editor"] !== "1") throw httpError(403, "Missing X-UI-Editor header");
 
     const body = JSON.parse(await readBody(request));
-    const { name, text, create } = body ?? {};
+    const { name, text, create, folder } = body ?? {};
     if (typeof name !== "string" || !NAME_PATTERN.test(name)) throw httpError(400, `Bad layout name: ${name}`);
+    if (folder !== undefined && !FOLDERS.includes(folder)) throw httpError(400, `Bad folder: ${folder}`);
     if (typeof text !== "string") throw httpError(400, "No text");
 
     const data = JSON.parse(text);
     if (!data || typeof data.type !== "string") throw httpError(400, "Not a UI description (no \"type\")");
 
-    const file = path.join(root, `${name}.json`);
-    if (path.dirname(file) !== root) throw httpError(400, `Bad layout name: ${name}`);
+    const directory = folder ? path.join(root, folder) : root;
+    const file = path.join(directory, `${name}.json`);
+    const shown = folder ? `${folder}/${name}.json` : `${name}.json`;
+    if (path.dirname(file) !== directory) throw httpError(400, `Bad layout name: ${name}`);
 
     if (create === true) {
+        await mkdir(directory, { recursive: true });
         savedTexts.set(file, text);
         try {
             // "wx": fails when the file exists, so a new layout never replaces another one.
             await writeFile(file, text, { encoding: "utf-8", flag: "wx" });
         } catch (error) {
             savedTexts.delete(file);
-            if (error.code === "EEXIST") throw httpError(409, `${name}.json already exists`);
+            if (error.code === "EEXIST") throw httpError(409, `${shown} already exists`);
             throw error;
         }
         return file;
@@ -82,7 +90,7 @@ async function handleSave(request, root, savedTexts) {
     try {
         await access(file);
     } catch {
-        throw httpError(404, `No layout file ${name}.json`);
+        throw httpError(404, `No layout file ${shown}`);
     }
 
     savedTexts.set(file, text);

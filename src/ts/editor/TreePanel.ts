@@ -2,6 +2,7 @@ import type { Container } from "pixi.js";
 import { getBuiltUiTrees, UiTree } from "../ui/buildUi";
 import { getUiComponentTypes } from "../ui/uiComponents";
 import type { UiNodeData } from "../ui/uiData";
+import { getUiPreset, getUiPresetNames } from "../ui/uiPresets";
 import { EditorDocuments } from "./EditorDocuments";
 import { EditorElement, EditorState } from "./EditorState";
 import { isShown } from "./layoutBox";
@@ -10,12 +11,16 @@ import { checkNewLayoutName } from "./layoutNames";
 import { canHoldChildren, contains, DataPlace, findPlace } from "./uiDataEdits";
 
 const INDENT: number = 14;
+/** Values of the "+ Add" list that are base elements, not component types. */
+const PRESET_OPTION: string = "preset:";
 
 type DropZone = "before" | "after" | "inside";
 
 export interface TreePanelActions {
     /** Adds an element of a type (where depends on the selection) and selects it. */
     add(type: string): void;
+    /** Adds an element made from a base element (preset) and selects it. */
+    addPreset(name: string): void;
     /** Shows a message in the toolbar. */
     report(message: string, isError: boolean): void;
     /** Starts a new layout file and shows it over the game. The name is already checked. */
@@ -40,6 +45,7 @@ export class TreePanel {
     private readonly actions: TreePanelActions;
     private readonly list: HTMLDivElement = document.createElement("div");
     private readonly openSelect: HTMLSelectElement = document.createElement("select");
+    private readonly addSelect: HTMLSelectElement = document.createElement("select");
     private readonly newFileForm: HTMLFormElement = document.createElement("form");
     private rows: Map<Container, HTMLDivElement> = new Map();
     private dragged: EditorElement | null = null;
@@ -69,20 +75,37 @@ export class TreePanel {
 
     private createTitle(): HTMLElement {
         const title: HTMLDivElement = document.createElement("div"),
-            add: HTMLSelectElement = document.createElement("select");
+            add: HTMLSelectElement = this.addSelect;
         title.className = "ui-editor-panel-title ui-editor-tree-title";
 
         add.className = "ui-editor-add";
         add.title = "Add an element: into the selected container, or after the selected element";
-        add.add(new Option("+ Add", ""));
-        getUiComponentTypes().forEach((type) => add.add(new Option(type, type)));
         add.addEventListener("change", () => {
-            if(add.value)this.actions.add(add.value);
+            const value: string = add.value;
             add.value = "";
+            if(value.startsWith(PRESET_OPTION))this.actions.addPreset(value.slice(PRESET_OPTION.length));
+            else if(value)this.actions.add(value);
         });
+        this.updateAddSelect();
 
         title.append("Elements", add);
         return title;
+    }
+
+    /** Component types, then the base elements (a new base shows up here at once). */
+    private updateAddSelect(): void {
+        const add: HTMLSelectElement = this.addSelect,
+            types: HTMLOptGroupElement = document.createElement("optgroup"),
+            presets: Array<string> = getUiPresetNames();
+        add.replaceChildren(new Option("+ Add", ""));
+        types.label = "Components";
+        getUiComponentTypes().forEach((type) => types.append(new Option(type, type)));
+        add.append(types);
+        if(!presets.length)return;
+        const bases: HTMLOptGroupElement = document.createElement("optgroup");
+        bases.label = "Bases";
+        presets.forEach((name) => bases.append(new Option(`◆ ${name} (${getUiPreset(name)?.type})`, PRESET_OPTION + name)));
+        add.append(bases);
     }
 
     /** "+ File" and "Open": the files, not the elements. */
@@ -184,6 +207,7 @@ export class TreePanel {
         this.list.replaceChildren();
         this.rows = new Map();
         this.updateOpenSelect();
+        this.updateAddSelect();
 
         const trees: Array<UiTree> = getBuiltUiTrees();
         if(!trees.length) {
@@ -232,6 +256,13 @@ export class TreePanel {
         type.className = "ui-editor-type";
         type.textContent = data.type;
         row.append(type);
+        if(data.preset) {
+            const preset: HTMLSpanElement = document.createElement("span");
+            preset.className = "ui-editor-preset-name";
+            preset.textContent = `◆ ${data.preset}`;
+            preset.title = `Made from the base ${data.preset}`;
+            row.append(preset);
+        }
 
         row.addEventListener("pointerenter", () => this.state.setHovered({ tree, view }));
         row.addEventListener("click", () => this.state.setSelected({ tree, view }));

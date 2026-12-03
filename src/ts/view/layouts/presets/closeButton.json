@@ -1,0 +1,12 @@
+{
+    "type": "button",
+    "layout": {
+        "position": "absolute",
+        "right": 0,
+        "top": 0,
+        "width": 56,
+        "height": 56,
+        "transformOrigin": "center"
+    },
+    "props": { "icon": "ui/close", "color": "#c0392b", "radius": 0.5 }
+}

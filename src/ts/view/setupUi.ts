@@ -3,6 +3,7 @@ import { events } from "../logic/events";
 import { loader } from "../logic/loader";
 import { localization } from "../logic/localization";
 import { tweens } from "../ui/tween";
+import { registerUiPresets, UiPresetData } from "../ui/uiPresets";
 import { configureUi } from "../ui/uiResources";
 import { UiButton } from "../ui/widgets/UiButton";
 import { sound } from "./audio/sound";
@@ -19,6 +20,15 @@ configureUi({
     },
     getText: (key: string): string => localization.get(key)
 });
+
+// Base elements of the layouts: layouts/presets/closeButton.json is the preset "closeButton".
+const presetFiles: Record<string, UiPresetData> = import.meta.glob<UiPresetData>(
+    "./layouts/presets/*.json",
+    { eager: true, import: "default" }
+);
+registerUiPresets(Object.fromEntries(
+    Object.entries(presetFiles).map(([file, data]) => [file.replace(/^.*\/(.+)\.json$/, "$1"), data])
+));
 
 // Animations run on the game's update, so they stop while the game is paused.
 events.on(UPDATE_EVENT, (deltaMs: number) => tweens.update(deltaMs));

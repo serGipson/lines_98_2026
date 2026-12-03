@@ -30,6 +30,7 @@ interface EditorSettings {
 /** What the panels and the keyboard can do with the selection. */
 interface EditorActions {
     add(type: string): void;
+    addPreset(name: string): void;
     duplicate(): void;
     remove(): void;
     move(step: -1 | 1): void;
@@ -154,6 +155,7 @@ function createActions(
         getPreviewTree: () => preview.getTree(),
         closePreview: () => preview.close(),
         add: (type) => attempt(() => select(documents.addElement(state.getSelected(), type))),
+        addPreset: (name) => attempt(() => select(documents.addPresetElement(state.getSelected(), name))),
         duplicate: withSelected((selected) => select(documents.duplicateElement(selected))),
         remove: withSelected((selected) => {
             documents.removeElement(selected);
