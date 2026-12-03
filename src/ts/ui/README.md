@@ -93,7 +93,7 @@ export class PauseOverlay extends Overlay {
     protected readonly data = pauseOverlayUi as UiNodeData;
 }
 
-combinator.addChild(pauseOverlay.view);            // its place among the stage's layers
+stage.addChild(pauseOverlay.view);                 // view/layers.ts keeps the order of the layers
 pauseOverlay.show();
 ```
 

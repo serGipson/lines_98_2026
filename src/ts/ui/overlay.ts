@@ -13,7 +13,7 @@ import type { UiNodeData } from "./uiData";
  *         protected readonly data = pauseOverlayUi as UiNodeData;
  *     }
  *
- *     combinator.addChild(pauseOverlay.view);
+ *     stage.addChild(pauseOverlay.view);
  *     pauseOverlay.show();
  */
 export abstract class Overlay {

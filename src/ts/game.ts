@@ -5,7 +5,7 @@ import "./view/setupUi";
 import { initAudio } from "./view/audio/audio";
 import { preloader } from "./view/preloader";
 import { lazyAdsShowPreroll, lazyLoadStartResources } from "./lazyLoaders";
-import { combinator } from "./view/combinator";
+import { mountLayers } from "./view/layers";
 import { screens } from "./ui/screens";
 import { GameScreen } from "./view/screens/GameScreen";
 import { listenForScreenRequests } from "./view/screens/screenRequests";
@@ -37,7 +37,7 @@ async function run(): Promise<any> {
     domainLock();
 
     pauseCore.init();
-    combinator.init();
+    mountLayers();
     listenForScreenRequests();
 
     preloader.show();
