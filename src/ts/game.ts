@@ -4,8 +4,8 @@ import { initAudio } from "./view/audio/audio";
 import { preloader } from "./view/preloader";
 import { lazyAdsShowPreroll, lazyLoadStartResources } from "./lazyLoaders";
 import { combinator } from "./view/combinator";
-import { menus } from "./view/menus/menus";
-import { LEVEL_MENU_NAME } from "./view/menus/menusList";
+import { screens } from "./ui/screens";
+import { GameScreen } from "./view/screens/GameScreen";
 import { listenForScreenRequests } from "./view/screens/screenRequests";
 import { daysCounter } from "./logic/daysCounter";
 import { lazyCheckScore } from "./logic/checkScore";
@@ -22,10 +22,10 @@ function gameReady(): void {
     ads.showBanner();
 }
 
-function start(): Promise<any> {
-    const promise = menus.open(LEVEL_MENU_NAME);
+function start(): void {
+    // The game screen never closes, so its promise isn't waited for.
+    screens.open(GameScreen);
     purchases.receiveAndConsumePurchases();
-    return promise;
 }
 
 async function run(): Promise<any> {
@@ -47,22 +47,15 @@ async function run(): Promise<any> {
     await storage.init();
     await lazyAdsShowPreroll.get();
     await lazyCheckScore.get();
-    await createMainMenus();
     await purchases.init();
 
     preloader.hide();
     initAudio();
     daysCounter.init();
 
-    await start();
+    start();
 
     gameReady();
-};
-
-function createMainMenus(): Promise<any> {
-    return Promise.all([
-        menus.createMenu(LEVEL_MENU_NAME)
-    ]);
 };
 
 let runPromise: Promise<any> | null = null;

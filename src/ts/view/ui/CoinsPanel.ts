@@ -1,5 +1,4 @@
 import { coins } from "../../logic/coins";
-import { menus } from "../menus/menus";
 import UiSprite from "../adaptive/UiSprite";
 import EmptyButton from "./buttons/EmptyButton";
 import { CounterPanel } from "./CounterPanel";
@@ -45,7 +44,6 @@ export class CoinsPanel extends CounterPanel {
         button.position.set(width * .5, height * .5);
         this.wrap.addChild(button);
         button.setCallback(() => {
-            //menus.open(SHOP_WINDOW_NAME);
         });
     }
 };

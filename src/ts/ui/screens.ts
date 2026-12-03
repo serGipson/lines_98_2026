@@ -42,6 +42,14 @@ export abstract class Screen<Props = void, Result = void> {
 
     /** Built on the first open (the renderer must be ready). */
     private tree: UiTree | null = null;
+    /**
+     * What the manager puts on the stage: the blocker, then the tree's root.
+     * The root stays "passive": an interactive ancestor would make PixiJS hit-test every
+     * sprite under it, and a sprite drawn over a button (or the field's grid) would take its clicks.
+     */
+    private readonly host: Container = new Container();
+    /** Takes the clicks that miss the screen's elements, so nothing under the screen reacts. */
+    private readonly blocker: Container = new Container({ eventMode: "static", label: "blocker" });
     private closing: ((result: Result) => void) | null = null;
 
     public get ui(): UiTree {
@@ -128,13 +136,20 @@ export abstract class Screen<Props = void, Result = void> {
 
     // Called by the ScreenManager only.
 
+    /** @internal What goes on the stage. */
+    public get view(): Container {
+        return this.host;
+    }
+
     /** @internal */
     public build(): Container {
         if(!this.tree) {
             this.tree = buildUi(this.data, { name: this.name, components: this.components() });
+            this.host.label = this.name;
+            this.host.addChild(this.blocker, this.tree.root);
             this.onCreate();
         }
-        return this.tree.root;
+        return this.host;
     }
 
     /** @internal Opens and resolves when the screen has been closed and its animation ended. */
@@ -162,8 +177,7 @@ export abstract class Screen<Props = void, Result = void> {
     public setSize(width: number, height: number): void {
         if(!this.tree)return;
         this.tree.setSize(width, height);
-        // The screen takes every click in its area, so nothing under it reacts.
-        this.tree.root.hitArea = new Rectangle(0, 0, width, height);
+        this.blocker.hitArea = new Rectangle(0, 0, width, height);
     }
 
     private stopAnimations(): void {
@@ -237,9 +251,9 @@ export class ScreenManager {
         const layer: Container | undefined = this.layers.get(type.layer);
         if(!layer)throw new Error(`Screen layer "${type.layer}" does not exist`);
 
-        const root: Container = screen.build();
+        const view: Container = screen.build();
         screen.setSize(this.width, this.height);
-        layer.addChild(root);
+        layer.addChild(view);
         this.openScreens.push(screen);
         this.updateInput();
 
@@ -247,7 +261,7 @@ export class ScreenManager {
             return await screen.run(props);
         } finally {
             this.openScreens.splice(this.openScreens.indexOf(screen), 1);
-            root.removeFromParent();
+            view.removeFromParent();
             this.updateInput();
         }
     }
@@ -255,7 +269,7 @@ export class ScreenManager {
     /** Only the topmost screen takes input. */
     private updateInput(): void {
         const top: Screen<any, any> | undefined = this.getTopScreen();
-        this.openScreens.forEach((screen) => screen.root.eventMode = screen === top ? "static" : "none");
+        this.openScreens.forEach((screen) => screen.view.eventMode = screen === top ? "passive" : "none");
     }
 
     private getTopScreen(): Screen<any, any> | undefined {
