@@ -13,7 +13,7 @@ export interface UiNodeData {
     /** Registered component type: "container", "sprite", "rect", "label", "button", "scroll", or a custom one. */
     type: string;
     /**
-     * Name of a base element (src/ts/view/layouts/presets/<name>.json, see uiPresets.ts):
+     * Name of a component (src/ts/view/layouts/presets/<name>.json, see uiPresets.ts):
      * its layout and props apply first, this element's own go on top, key by key.
      */
     preset?: string;

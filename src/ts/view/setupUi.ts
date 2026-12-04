@@ -21,7 +21,7 @@ configureUi({
     getText: (key: string): string => localization.get(key)
 });
 
-// Base elements of the layouts: layouts/presets/closeButton.json is the preset "closeButton".
+// Components of the layouts: layouts/presets/closeButton.json is the component "closeButton".
 const presetFiles: Record<string, UiPresetData> = import.meta.glob<UiPresetData>(
     "./layouts/presets/*.json",
     { eager: true, import: "default" }

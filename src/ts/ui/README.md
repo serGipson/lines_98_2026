@@ -27,7 +27,7 @@ Example: `src/ts/view/layouts/gameScreen.json` (used by `screens/GameScreen.ts`)
 |------------|------------------------------------------------------------------|
 | `id`       | Name the code finds the element by: `ui.get("id")`               |
 | `type`     | Component, see below                                             |
-| `preset`   | Base element it is made from, see "Base elements" below          |
+| `preset`   | Component (preset) it is made from, see "Components (presets)"   |
 | `layout`   | @pixi/layout styles                                              |
 | `props`    | Settings of the component                                        |
 | `children` | Nested elements                                                  |
@@ -43,25 +43,31 @@ Example: `src/ts/view/layouts/gameScreen.json` (used by `screens/GameScreen.ts`)
 | `label`      | `text`/`textKey`, `style`, `wrap` (break lines at the box width), `align`; plain PixiJS text, shrinks to fit; `"objectPosition": "center"` centers it |
 | `button`     | `text`/`textKey`, `icon`, `iconRotation` (degrees), `color`, `textColor`, `radius`, `maxFontSize`, `texture`; fills its box (`widgets/UiButton.ts`) |
 
-A round icon button is the base `iconButton` (`presets/iconButton.json`: a `button` with the
+A round icon button is the component `iconButton` (`presets/iconButton.json`: a `button` with the
 `ui/icon_btn_back` texture, square): `{ "type": "button", "preset": "iconButton", "props": { "icon": "ui/arrow" } }`.
 
 Add a component for every tree with `registerUiComponent(type, factory)`
 (uiComponents.ts) or for one tree with `components` in the options of `buildUi()`.
 
-## Base elements (presets)
+## Components (presets)
 
-A look many elements share, like a component in Figma: one file per base in
-`src/ts/view/layouts/presets/<name>.json` with `type`, `layout` and `props` (no children).
+An element many places share, like a component in Figma: one file per component in
+`src/ts/view/layouts/presets/<name>.json` with `type`, `layout`, `props` and `children`.
 
 ```json
 { "id": "closeButton", "type": "button", "preset": "closeButton" }
 ```
 
-The element is built with the base's layout and props, then its own on top, key by key:
-`"layout": { "top": 8 }` moves only this one. Change the base and every element made from it
-changes. The element's `type` must be the base's type. The game registers the files in
+The element is built with the component's layout and props, then its own on top, key by key:
+`"layout": { "top": 8 }` moves only this one. Its children always come from the component
+(an element made from a component has no `children` of its own). Change the component and
+every element made from it changes. The element's `type` must be the component's type, and a
+component may not contain itself (at any depth). The game registers the files in
 `view/setupUi.ts` (`registerUiPresets`, `uiPresets.ts`).
+
+The code finds a component's children by the element's id and theirs:
+`ui.get("settingsPanel.closeButton")` for the child `closeButton` of the element
+`settingsPanel`. Children of an element without an id can't be found by id.
 
 ## Screens and windows
 
@@ -165,12 +171,20 @@ Dev builds only: production builds have neither the page nor the editor's code.
 - Removing an element only takes it out of the tree: undo brings back the same object, with
   the callbacks the code had set. Elements added in the editor get their callbacks from the
   code after Save and a reload (the code finds them by id).
-- Base elements: an element made from a base shows "◆ name" in the list and in the inspector.
-  Its empty fields show the base's values in violet; what it sets goes on top, ↺ goes back to
-  the base. "Edit base" switches the inspector to the base: changes show at once in every
-  element made from it, Save writes `presets/<name>.json`. "Detach" copies the base's values
-  into the element. "Make base" moves an element's layout and props to a new base (the name
-  is checked like a file name); "+ Add" lists the bases under the components.
+- Components: an element made from a component shows "◆ name" in the list and in the
+  inspector. Its empty fields show the component's values in violet; what it sets goes on
+  top, ↺ goes back to the component. Its children are listed dimmed and are read-only there.
+  "Detach" copies the component's values and children into the element. "Make component"
+  turns an element (with its children) into a new component (the name is checked like a file
+  name; the code then finds the children as `element.child`). "+ Add" lists "Built-in" types
+  and "Components".
+- Component workspace: "+ Component" makes a new one, "Open component…" (or "Open" in the
+  inspector) shows one alone instead of the game, in an area on a checkerboard. Set the area
+  (roughly the box the component gets in a screen) in the toolbar fields or drag its handles;
+  a double click on a handle resets it. Edit it like a screen: add elements and other
+  components, Save writes `presets/<name>.json`, and every element made from it changes.
+  "Used by" lists the elements made from it in the open screens. "← Game" goes back; the
+  open component and its area are kept after a reload.
 - Play mode (P): clicks go to the game. All boxes (B) outlines every element. Esc deselects.
 - Only trees built with `buildUi()` show up; pass `name` so the editor knows their file.
 - A component shows its props in the inspector when it declares them (`props` in

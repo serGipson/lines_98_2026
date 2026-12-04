@@ -1,11 +1,16 @@
+import { Size } from "../interfaces";
 import { stage } from "../view/stage";
+import type { ComponentWorkspace } from "./ComponentWorkspace";
 import { EditorDocuments, SaveResult } from "./EditorDocuments";
 import { EditorMode, EditorState } from "./EditorState";
 import { SCREEN_PRESETS } from "./screenPresets";
 import { StageArea } from "./StageArea";
 import { createElement, createOption } from "./editorHost";
 
-/** Top bar: screen preset, select / play mode, all boxes, size info, save. */
+/**
+ * Top bar: screen preset, select / play mode, all boxes, size info, save. While a component is
+ * shown alone: its name, the size of its area and the way back to the game instead of the preset.
+ */
 export class Toolbar {
     readonly element: HTMLDivElement = createElement("div");
     private readonly state: EditorState;
@@ -17,13 +22,26 @@ export class Toolbar {
     private readonly undoButton: HTMLButtonElement = createElement("button");
     private readonly redoButton: HTMLButtonElement = createElement("button");
     private readonly documents: EditorDocuments;
+    private readonly workspace: ComponentWorkspace;
     private readonly onSave: () => Promise<Array<SaveResult>>;
+    private readonly presetSelect: HTMLSelectElement = createElement("select");
+    private readonly componentBar: HTMLDivElement = createElement("div");
+    private readonly componentName: HTMLSpanElement = createElement("span");
+    private readonly areaWidth: HTMLInputElement = createElement("input");
+    private readonly areaHeight: HTMLInputElement = createElement("input");
     private statusTimer: number = 0;
 
-    constructor(state: EditorState, area: StageArea, documents: EditorDocuments, onSave: () => Promise<Array<SaveResult>>) {
+    constructor(
+        state: EditorState,
+        area: StageArea,
+        documents: EditorDocuments,
+        workspace: ComponentWorkspace,
+        onSave: () => Promise<Array<SaveResult>>
+    ) {
         this.state = state;
         this.area = area;
         this.documents = documents;
+        this.workspace = workspace;
         this.onSave = onSave;
         this.element.className = "ui-editor-toolbar";
 
@@ -47,6 +65,7 @@ export class Toolbar {
         this.element.append(
             title,
             this.createPresetSelect(),
+            this.createComponentBar(),
             this.createModeSwitch(),
             this.createBoxesToggle(),
             this.info,
@@ -56,6 +75,8 @@ export class Toolbar {
         );
 
         state.onChange(() => this.updateModeButtons());
+        workspace.onChange(() => this.updateComponentBar());
+        this.updateComponentBar();
         documents.onChange(() => {
             this.updateSaveButton();
             this.updateHistoryButtons();
@@ -119,8 +140,61 @@ export class Toolbar {
             : "No changes";
     }
 
+    /** "◆ name  area [width] × [height]  ← Game": shown instead of the preset while a component is open. */
+    private createComponentBar(): HTMLElement {
+        const bar: HTMLDivElement = this.componentBar,
+            back: HTMLButtonElement = createElement("button"),
+            label: HTMLSpanElement = createElement("span");
+        bar.className = "ui-editor-component-bar";
+        this.componentName.className = "ui-editor-preset-name";
+        label.className = "ui-editor-info";
+        label.textContent = "area";
+        [this.areaWidth, this.areaHeight].forEach((input, index) => {
+            input.className = "ui-editor-input ui-editor-area-input";
+            input.type = "number";
+            input.min = "40";
+            input.title = index ? "Height of the area the component is shown in" : "Width of the area the component is shown in";
+            input.addEventListener("change", () => this.commitAreaSize());
+            input.addEventListener("keydown", (event: KeyboardEvent) => {
+                if(event.key === "Enter")this.commitAreaSize();
+            });
+        });
+        back.textContent = "← Game";
+        back.title = "Back to the game (the component's changes stay until Save)";
+        back.addEventListener("click", () => {
+            this.workspace.close();
+            this.area.setWorkspace(null);
+        });
+        bar.append(this.componentName, label, this.areaWidth, "×", this.areaHeight, back);
+        return bar;
+    }
+
+    private commitAreaSize(): void {
+        const size: Size = { width: Number(this.areaWidth.value), height: Number(this.areaHeight.value) };
+        if(!Number.isFinite(size.width) || !Number.isFinite(size.height))return;
+        this.area.setComponentAreaSize(size);
+        this.showAreaSize(true);
+    }
+
+    /** The area's size in the fields (not in the one being typed in, unless asked). */
+    private showAreaSize(force: boolean = false): void {
+        const size: Size = this.workspace.getAreaSize(),
+            active: Element | null = this.componentBar.ownerDocument.activeElement;
+        if(force || active !== this.areaWidth)this.areaWidth.value = String(size.width);
+        if(force || active !== this.areaHeight)this.areaHeight.value = String(size.height);
+    }
+
+    private updateComponentBar(): void {
+        const name: string | null = this.workspace.getName();
+        this.componentBar.style.display = name ? "flex" : "none";
+        this.presetSelect.style.display = name ? "none" : "";
+        if(!name)return;
+        this.componentName.textContent = `◆ ${name}`;
+        this.showAreaSize(true);
+    }
+
     private createPresetSelect(): HTMLElement {
-        const select: HTMLSelectElement = createElement("select");
+        const select: HTMLSelectElement = this.presetSelect;
         select.title = "Screen to preview";
         SCREEN_PRESETS.forEach((preset, index) => select.add(createOption(preset.name, String(index))));
         select.value = String(SCREEN_PRESETS.indexOf(this.area.getPreset()));
@@ -164,9 +238,12 @@ export class Toolbar {
 
     /** Called every frame. */
     public update(): void {
+        if(this.workspace.isOpen())this.showAreaSize();
         const viewport = this.area.getViewport(),
-            text: string = `screen ${viewport.width}×${viewport.height} → canvas ${stage.getWidth()}×${stage.getHeight()}`
-                + ` · zoom ${Math.round(this.area.getZoom() * 100)}%`;
+            text: string = this.workspace.isOpen()
+                ? `window ${viewport.width}×${viewport.height} · zoom ${Math.round(this.area.getZoom() * 100)}%`
+                : `screen ${viewport.width}×${viewport.height} → canvas ${stage.getWidth()}×${stage.getHeight()}`
+                    + ` · zoom ${Math.round(this.area.getZoom() * 100)}%`;
         if(this.info.textContent !== text)this.info.textContent = text;
     }
 }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { getPresetOf, getUiPresetNames, registerUiPreset, resolveUiNode, unregisterUiPreset } from "./uiPresets";
+import { collectUsedPresets, getPresetOf, getUiPresetNames, registerUiPreset, resolveUiNode, unregisterUiPreset } from "./uiPresets";
 
 describe("uiPresets", () => {
     afterEach(() => {
@@ -44,5 +44,24 @@ describe("uiPresets", () => {
         registerUiPreset("panel", { type: "rect" });
         registerUiPreset("closeButton", { type: "button" });
         expect(getUiPresetNames()).toEqual(["closeButton", "panel"]);
+    });
+
+    it("finds the components used inside data, through other components too", () => {
+        registerUiPreset("closeButton", { type: "button" });
+        registerUiPreset("windowPanel", {
+            type: "rect",
+            children: [{ id: "title", type: "label" }, { id: "close", type: "button", preset: "closeButton" }]
+        });
+        const screen = {
+            type: "container",
+            children: [{ id: "panel", type: "rect", preset: "windowPanel" }, { type: "label" }]
+        };
+        expect([...collectUsedPresets(screen)].sort()).toEqual(["closeButton", "windowPanel"]);
+        expect([...collectUsedPresets({ type: "label" })]).toEqual([]);
+    });
+
+    it("stops at a component that contains itself", () => {
+        registerUiPreset("loop", { type: "container", children: [{ type: "container", preset: "loop" }] });
+        expect([...collectUsedPresets({ type: "container", preset: "loop" })]).toEqual(["loop"]);
     });
 });

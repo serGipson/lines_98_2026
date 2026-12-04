@@ -1,5 +1,6 @@
 import { Size } from "../interfaces";
 import { stage } from "../view/stage";
+import type { ComponentWorkspace } from "./ComponentWorkspace";
 import { createElement, getGameFrame, getShellRoot, observeHostSize, own } from "./editorHost";
 import type { Box } from "./layoutBox";
 import { ScreenPreset, SCREEN_PRESETS } from "./screenPresets";
@@ -11,11 +12,27 @@ const MIN_WINDOW_SIZE: number = 160;
 
 type HandleSide = "right" | "bottom" | "corner";
 
+/** What the handles resize: the game's window, or the area of a component shown alone. */
+interface ResizeTarget {
+    /** For the handles' tooltips. */
+    name: string;
+    /** "Double click ..." in the tooltips. */
+    resetHint: string;
+    getSize(): Size;
+    setSize(size: Size): void;
+    reset(): void;
+    /** Where it is on the page; null when it can't be shown. */
+    getPageBox(): Box | null;
+}
+
 interface Resizing {
+    target: ResizeTarget;
     side: HandleSide;
     pointerX: number;
     pointerY: number;
     size: Size;
+    /** Page pixels per pixel of the target. */
+    scale: number;
 }
 
 /**
@@ -25,8 +42,8 @@ interface Resizing {
  * Three kinds of coordinates: the page (the shell, what the panels and boxes use), the frame
  * (the game's window, before the zoom) and the stage (PixiJS, inside the game's canvas).
  *
- * In "Fit the area" the window can be resized with the handles on its right and bottom edges
- * (like a browser window); a double click on a handle fills the area again.
+ * The handles on the right and bottom edges resize like a browser window: in "Fit the area" the
+ * game's window, while a component is shown alone its area (the frame then fills the area).
  */
 export class StageArea {
     /** The shell's area around the frame (editor.html builds it). */
@@ -38,10 +55,40 @@ export class StageArea {
     private readonly viewportListeners: Set<() => void> = new Set();
     /** The window size made with the handles in "Fit the area"; null fills the area. */
     private fitSize: Size | null = null;
+    /** The component shown alone, if any: the frame fills the area and the handles resize the component's area. */
+    private workspace: ComponentWorkspace | null = null;
     private readonly handles: Map<HandleSide, HTMLDivElement> = new Map();
     /** Shows the size while a handle is dragged. */
     private readonly sizeLabel: HTMLDivElement = createElement("div");
     private resizing: Resizing | null = null;
+
+    private readonly windowTarget: ResizeTarget = {
+        name: "the window",
+        resetHint: "double click fills the area again",
+        getSize: () => this.getViewport(),
+        setSize: (size) => this.fitSize = this.clampToArea(size),
+        reset: () => this.setFitSize(null),
+        getPageBox: () => {
+            const rect: DOMRect = this.frame.getBoundingClientRect();
+            return { x: rect.left, y: rect.top, width: rect.width, height: rect.height };
+        }
+    };
+
+    private readonly componentTarget: ResizeTarget = {
+        name: "the component's area",
+        resetHint: "double click goes back to the default size",
+        // As shown (no bigger than the canvas), so the edge starts under the cursor.
+        getSize: () => {
+            const box: Box | undefined = this.workspace?.getAreaBox();
+            return box ? { width: box.width, height: box.height } : { width: 0, height: 0 };
+        },
+        setSize: (size) => this.workspace?.setAreaSize(size),
+        reset: () => {
+            this.workspace?.resetAreaSize();
+            this.notifyViewport();
+        },
+        getPageBox: () => this.workspace ? this.stageToPage(this.workspace.getAreaBox()) : null
+    };
 
     constructor() {
         const area: HTMLElement | null = getShellRoot().querySelector(".ui-editor-stage");
@@ -59,20 +106,14 @@ export class StageArea {
     }
 
     private createHandles(): void {
-        const sides: Array<[HandleSide, string]> = [
-            ["right", "Drag to change the window's width"],
-            ["bottom", "Drag to change the window's height"],
-            ["corner", "Drag to change the window's size"]
-        ];
-        sides.forEach(([side, hint]) => {
+        (["right", "bottom", "corner"] as Array<HandleSide>).forEach((side) => {
             const handle: HTMLDivElement = createElement("div");
             handle.className = `ui-editor-resize-handle is-${side}`;
-            handle.title = `${hint}; double click fills the area again`;
             handle.addEventListener("pointerdown", (event: PointerEvent) => this.startResize(side, handle, event));
             handle.addEventListener("pointermove", (event: PointerEvent) => this.moveResize(event));
             handle.addEventListener("pointerup", (event: PointerEvent) => this.endResize(handle, event));
             handle.addEventListener("pointercancel", (event: PointerEvent) => this.endResize(handle, event));
-            handle.addEventListener("dblclick", () => this.setFitSize(null));
+            handle.addEventListener("dblclick", () => this.getResizeTarget()?.reset());
             this.handles.set(side, handle);
             this.element.append(own(handle));
         });
@@ -80,27 +121,42 @@ export class StageArea {
         this.element.append(own(this.sizeLabel));
     }
 
+    /** What the handles resize now; null when there is nothing to resize (a fixed preset). */
+    private getResizeTarget(): ResizeTarget | null {
+        if(this.workspace)return this.componentTarget;
+        return this.preset.size ? null : this.windowTarget;
+    }
+
     private startResize(side: HandleSide, handle: HTMLElement, event: PointerEvent): void {
-        if(event.button > 0)return;
+        const target: ResizeTarget | null = this.getResizeTarget(),
+            box: Box | null = target?.getPageBox() ?? null;
+        if(event.button > 0 || !target || !box)return;
         event.preventDefault();
         handle.setPointerCapture(event.pointerId);
-        this.resizing = { side, pointerX: event.clientX, pointerY: event.clientY, size: this.getViewport() };
+        const size: Size = target.getSize();
+        this.resizing = {
+            target,
+            side,
+            pointerX: event.clientX,
+            pointerY: event.clientY,
+            size,
+            scale: size.width > 0 ? box.width / size.width : 1
+        };
         // The frame would take the pointer moves that go over it.
         this.element.classList.add("is-resizing");
-        this.update();
+        this.updateHandles();
     }
 
     private moveResize(event: PointerEvent): void {
         const resizing: Resizing | null = this.resizing;
         if(!resizing)return;
-        // The window stays centered, so an edge moves half as much as the size changes.
-        const width: number = resizing.side === "bottom"
-                ? resizing.size.width
-                : resizing.size.width + (event.clientX - resizing.pointerX) * 2,
-            height: number = resizing.side === "right"
-                ? resizing.size.height
-                : resizing.size.height + (event.clientY - resizing.pointerY) * 2;
-        this.fitSize = this.clampToArea({ width, height });
+        // The box stays centered, so an edge moves half as much as the size changes.
+        const deltaX: number = (event.clientX - resizing.pointerX) * 2 / resizing.scale,
+            deltaY: number = (event.clientY - resizing.pointerY) * 2 / resizing.scale;
+        resizing.target.setSize({
+            width: resizing.side === "bottom" ? resizing.size.width : resizing.size.width + deltaX,
+            height: resizing.side === "right" ? resizing.size.height : resizing.size.height + deltaY
+        });
         this.update();
     }
 
@@ -121,6 +177,19 @@ export class StageArea {
     public setFitSize(size: Size | null): void {
         this.fitSize = size ? { width: Math.round(size.width), height: Math.round(size.height) } : null;
         this.update();
+        this.notifyViewport();
+    }
+
+    /** Shows a component alone (null: the game again); the frame fills the area meanwhile. */
+    public setWorkspace(workspace: ComponentWorkspace | null): void {
+        this.workspace = workspace;
+        this.update();
+    }
+
+    /** The area of the component shown alone (the toolbar's fields). */
+    public setComponentAreaSize(size: Size): void {
+        this.workspace?.setAreaSize(size);
+        this.updateHandles();
         this.notifyViewport();
     }
 
@@ -164,10 +233,12 @@ export class StageArea {
     }
 
     /**
-     * The size of the game's window: the preset's; for "Fit the area" the one made with the
-     * handles (smaller when the area has shrunk since) or the whole area.
+     * The size of the game's window: the whole area while a component is shown alone; otherwise
+     * the preset's, for "Fit the area" the one made with the handles (smaller when the area has
+     * shrunk since) or the whole area.
      */
     public getViewport(): Size {
+        if(this.workspace)return this.getAvailableSize();
         if(this.preset.size)return this.preset.size;
         return this.fitSize ? this.clampToArea(this.fitSize) : this.getAvailableSize();
     }
@@ -183,32 +254,39 @@ export class StageArea {
         this.frame.style.width = `${viewport.width}px`;
         this.frame.style.height = `${viewport.height}px`;
         this.frame.style.transform = `translate(-50%, -50%) scale(${this.zoom})`;
-        this.placeHandles(viewport);
+        this.updateHandles();
     }
 
-    /** The handles along the right and bottom edges of the window, in "Fit the area" only. */
-    private placeHandles(viewport: Size): void {
-        const shown: boolean = !this.preset.size,
-            centerX: number = this.element.clientWidth * .5,
-            centerY: number = this.element.clientHeight * .5,
-            right: number = centerX + viewport.width * this.zoom * .5,
-            bottom: number = centerY + viewport.height * this.zoom * .5,
-            left: number = centerX - viewport.width * this.zoom * .5,
-            top: number = centerY - viewport.height * this.zoom * .5;
+    /**
+     * Puts the handles on the edges of what they resize. Called every frame too: the component's
+     * area moves when the game's window has laid itself out again.
+     */
+    public updateHandles(): void {
+        const target: ResizeTarget | null = this.getResizeTarget(),
+            box: Box | null = target?.getPageBox() ?? null,
+            areaRect: DOMRect = this.element.getBoundingClientRect();
         this.handles.forEach((handle, side) => {
-            handle.style.display = shown ? "block" : "none";
-            if(!shown)return;
-            handle.style.left = `${side === "bottom" ? left : right}px`;
-            handle.style.top = `${side === "right" ? top : bottom}px`;
-            handle.style.width = side === "bottom" ? `${right - left}px` : "";
-            handle.style.height = side === "right" ? `${bottom - top}px` : "";
+            handle.style.display = box ? "block" : "none";
+            if(!box || !target)return;
+            const left: number = box.x - areaRect.left,
+                top: number = box.y - areaRect.top,
+                right: number = left + box.width,
+                bottom: number = top + box.height,
+                title: string = side === "right" ? "width" : side === "bottom" ? "height" : "size";
+            handle.title = `Drag to change the ${title} of ${target.name}; ${target.resetHint}`;
+            setStyle(handle, "left", `${side === "bottom" ? left : right}px`);
+            setStyle(handle, "top", `${side === "right" ? top : bottom}px`);
+            setStyle(handle, "width", side === "bottom" ? `${box.width}px` : "");
+            setStyle(handle, "height", side === "right" ? `${box.height}px` : "");
         });
 
-        this.sizeLabel.style.display = this.resizing ? "block" : "none";
-        if(!this.resizing)return;
-        this.sizeLabel.textContent = `${viewport.width} × ${viewport.height}`;
-        this.sizeLabel.style.left = `${centerX}px`;
-        this.sizeLabel.style.top = `${bottom + 14}px`;
+        const shown: boolean = !!this.resizing && !!box && !!target;
+        this.sizeLabel.style.display = shown ? "block" : "none";
+        if(!shown || !box || !target)return;
+        const size: Size = target.getSize();
+        this.sizeLabel.textContent = `${size.width} × ${size.height}`;
+        this.sizeLabel.style.left = `${box.x - areaRect.left + box.width * .5}px`;
+        this.sizeLabel.style.top = `${box.y - areaRect.top + box.height + 14}px`;
     }
 
     /** A box of the stage in page pixels (what the user sees, zoom included). */
@@ -253,4 +331,9 @@ export class StageArea {
     private getFrameScale(frame: DOMRect): number {
         return this.frame.offsetWidth > 0 ? frame.width / this.frame.offsetWidth : this.zoom;
     }
+}
+
+/** Writes a style only when it changes (the handles are placed every frame). */
+function setStyle(element: HTMLElement, name: "left" | "top" | "width" | "height", value: string): void {
+    if(element.style[name] !== value)element.style[name] = value;
 }

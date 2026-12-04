@@ -12,7 +12,9 @@ import { AddedElement, EditorDocuments } from "./EditorDocuments";
 import { EditorElement, EditorMode, EditorState } from "./EditorState";
 import { getShellRoot, isInsideEditorShell, isTypingTarget, listenOnHost, own, removeOwnedElements } from "./editorHost";
 import { InspectorPanel } from "./InspectorPanel";
-import { createEmptyLayout, loadLayout, rememberLayout } from "./layoutFiles";
+import { createEmptyComponent, createEmptyLayout, loadLayout, rememberLayout } from "./layoutFiles";
+import { ComponentWorkspace } from "./ComponentWorkspace";
+import { getUiPreset } from "../ui/uiPresets";
 import { Overlay } from "./Overlay";
 import { PreviewLayer } from "./PreviewLayer";
 import type { UiNodeData } from "../ui/uiData";
@@ -25,6 +27,9 @@ const SETTINGS_KEY: string = "lines98-ui-editor";
 
 interface EditorSettings {
     preset?: string;
+    /** The component shown alone (a reload of the game's frame comes back to it). */
+    component?: string;
+    componentArea?: Size;
     /** The window size made with the handles in "Fit the area". */
     fitSize?: Size;
     mode?: EditorMode;
@@ -46,6 +51,12 @@ interface EditorActions {
     openFile(name: string): void;
     getPreviewTree(): UiTree | null;
     closePreview(): void;
+    /** Shows a component alone, instead of the game, and selects its root. */
+    openComponent(name: string): void;
+    /** Starts a new component (the name is checked) and shows it. */
+    createComponent(name: string): void;
+    /** Back to the game, with an element of it selected. */
+    showInGame(element: EditorElement): void;
 }
 
 export async function startEditor(): Promise<void> {
@@ -57,16 +68,17 @@ export async function startEditor(): Promise<void> {
         documents: EditorDocuments = new EditorDocuments(),
         area: StageArea = new StageArea(),
         root: HTMLElement = getShellRoot(),
-        preview: PreviewLayer = new PreviewLayer();
+        preview: PreviewLayer = new PreviewLayer(),
+        workspace: ComponentWorkspace = new ComponentWorkspace();
 
     let toolbar: Toolbar | null = null;
-    const actions: EditorActions = createActions(state, documents, preview, () => toolbar);
+    const actions: EditorActions = createActions(state, documents, preview, workspace, area, () => toolbar);
 
     const treePanel: TreePanel = new TreePanel(state, documents, actions),
         inspector: InspectorPanel = new InspectorPanel(state, documents, actions);
 
     restoreSettings(state, area);
-    toolbar = new Toolbar(state, area, documents, () => {
+    toolbar = new Toolbar(state, area, documents, workspace, () => {
         // A value still being typed counts.
         inspector.commitActiveField();
         return documents.saveAll();
@@ -84,7 +96,7 @@ export async function startEditor(): Promise<void> {
 
     let selectedView: Container | undefined;
     state.onChange(() => {
-        storeSettings(state, area);
+        storeSettings(state, area, workspace);
         // Edits of another element never merge with the previous ones into one undo step.
         if(state.getSelected()?.view !== selectedView) {
             selectedView = state.getSelected()?.view;
@@ -96,14 +108,18 @@ export async function startEditor(): Promise<void> {
     // The game creates the renderer; the editor only waits for it.
     await stage.whenReady();
     area.attach();
-    area.onViewportChange(() => storeSettings(state, area));
-    // While a file is shown over the game, clicks pick from it only.
+    const store = (): void => storeSettings(state, area, workspace);
+    area.onViewportChange(store);
+    workspace.onChange(store);
+    restoreComponent(workspace, actions);
+    // While a component or a file is shown over the game, clicks pick from it only.
     const overlay: Overlay = new Overlay(state, area, () => {
-        const tree: UiTree | null = preview.getTree();
+        const tree: UiTree | null = actions.getPreviewTree();
         return tree ? [tree] : getBuiltUiTrees();
     });
 
     const frame = (): void => {
+        area.updateHandles();
         overlay.update();
         inspector.update();
         toolbar?.update();
@@ -116,6 +132,8 @@ function createActions(
     state: EditorState,
     documents: EditorDocuments,
     preview: PreviewLayer,
+    workspace: ComponentWorkspace,
+    area: StageArea,
     getToolbar: () => Toolbar | null
 ): EditorActions {
     const report = (message: string, isError: boolean): void => getToolbar()?.report(message, isError);
@@ -141,8 +159,22 @@ function createActions(
 
     /** Shows a file over the game and selects its root, so "+ Add" puts elements into it. */
     const show = (name: string, data: UiNodeData): void => {
+        closeComponent();
         const tree: UiTree = preview.open(name, data);
         state.setSelected({ tree, view: tree.root });
+    };
+
+    // A file shown over the game stays underneath: back from the component, it is there again.
+    const openComponent = (name: string): void => {
+        const tree: UiTree = workspace.open(name);
+        area.setWorkspace(workspace);
+        state.setSelected({ tree, view: tree.root });
+    };
+
+    const closeComponent = (): void => {
+        if(!workspace.isOpen())return;
+        workspace.close();
+        area.setWorkspace(null);
     };
 
     return {
@@ -158,8 +190,21 @@ function createActions(
                 .then((data) => attempt(() => show(name, data)))
                 .catch((error: Error) => report(error.message, true));
         },
-        getPreviewTree: () => preview.getTree(),
-        closePreview: () => preview.close(),
+        getPreviewTree: () => workspace.getTree() ?? preview.getTree(),
+        closePreview: () => {
+            if(workspace.isOpen())closeComponent();
+            else preview.close();
+        },
+        openComponent: (name) => attempt(() => openComponent(name)),
+        createComponent: (name) => attempt(() => {
+            documents.createComponent(name, createEmptyComponent());
+            openComponent(name);
+            report(`New component ${name}: add elements, then Save creates presets/${name}.json`, false);
+        }),
+        showInGame: (element) => {
+            closeComponent();
+            state.setSelected(element);
+        },
         add: (type) => attempt(() => select(documents.addElement(state.getSelected(), type))),
         addPreset: (name) => attempt(() => select(documents.addPresetElement(state.getSelected(), name))),
         duplicate: withSelected((selected) => select(documents.duplicateElement(selected))),
@@ -232,31 +277,52 @@ function initShortcuts(state: EditorState, actions: EditorActions): void {
     listenOnHost("keydown", onKeyDown);
 }
 
-/** The screen (and the size made with the handles), mode and boxes stay the same after a page reload. */
-function restoreSettings(state: EditorState, area: StageArea): void {
-    let settings: EditorSettings = {};
+function readSettings(): EditorSettings {
     try {
-        settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}");
+        return JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}");
     } catch(e) {
         // Broken settings: start with the defaults.
+        return {};
     }
-    const preset = SCREEN_PRESETS.find((item) => item.name === settings.preset);
+}
+
+function isSize(value: unknown): value is Size {
+    const size = value as Size | undefined;
+    return !!size && Number.isFinite(size.width) && Number.isFinite(size.height);
+}
+
+/** The component shown alone before the page (or the game's frame) reloaded, with its area. */
+function restoreComponent(workspace: ComponentWorkspace, actions: EditorActions): void {
+    const settings: EditorSettings = readSettings();
+    if(isSize(settings.componentArea))workspace.setAreaSize(settings.componentArea);
+    if(settings.component && getUiPreset(settings.component))actions.openComponent(settings.component);
+}
+
+/** The screen (and the size made with the handles), mode and boxes stay the same after a page reload. */
+function restoreSettings(state: EditorState, area: StageArea): void {
+    const settings: EditorSettings = readSettings(),
+        preset = SCREEN_PRESETS.find((item) => item.name === settings.preset);
     if(preset)area.setPreset(preset);
     const fitSize: Size | undefined = settings.fitSize;
-    if(!area.getPreset().size && fitSize && Number.isFinite(fitSize.width) && Number.isFinite(fitSize.height)) {
+    if(!area.getPreset().size && isSize(fitSize)) {
         area.setFitSize(fitSize);
     }
     if(settings.mode === "select" || settings.mode === "play")state.setMode(settings.mode);
     state.setAllBoxesShown(!!settings.allBoxes);
 }
 
-function storeSettings(state: EditorState, area: StageArea): void {
+function storeSettings(state: EditorState, area: StageArea, workspace?: ComponentWorkspace): void {
     const settings: EditorSettings = {
+        ...readSettings(),
         preset: area.getPreset().name,
         fitSize: area.getFitSize() ?? undefined,
         mode: state.getMode(),
         allBoxes: state.areAllBoxesShown()
     };
+    if(workspace) {
+        settings.component = workspace.getName() ?? undefined;
+        settings.componentArea = workspace.getAreaSize();
+    }
     try {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     } catch(e) {

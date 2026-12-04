@@ -242,6 +242,36 @@
     background: var(--editor-background);
 }
 
+/* The toolbar while a component is shown alone */
+
+.ui-editor-component-bar {
+    display: none;
+    gap: 6px;
+    align-items: center;
+}
+
+.ui-editor-component-bar .ui-editor-preset-name {
+    margin-right: 4px;
+}
+
+.ui-editor-component-bar .ui-editor-area-input {
+    width: 64px;
+}
+
+.ui-editor-component-bar button {
+    white-space: nowrap;
+}
+
+/* Rows of the element list that belong to a component (changed in the component itself) */
+
+.ui-editor-row.is-component-part {
+    opacity: .55;
+}
+
+.ui-editor-row.is-component-part .ui-editor-id {
+    font-weight: normal;
+}
+
 /* Handles that resize the window in "Fit the area" (StageArea) */
 
 .ui-editor-resize-handle {

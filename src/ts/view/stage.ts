@@ -36,6 +36,8 @@ class Stage {
     private app: Application = new Application();
     private initPromise: Promise<void> | null = null;
     private ready: boolean = false;
+    /** The canvas takes the whole window instead of the game's narrow column (the UI editor's component workspace). */
+    private wholeWindow: boolean = false;
     private readyCallbacks: Array<() => void> = [];
 
     constructor() {
@@ -138,11 +140,17 @@ class Stage {
         this.resize();
     }
 
+    /** Dev only: the UI editor shows a component alone on a canvas as big as the window. */
+    public setWholeWindow(wholeWindow: boolean): void {
+        this.wholeWindow = wholeWindow;
+        this.checkDisplaySize();
+    }
+
     public checkDisplaySize(): void {
         const viewport: Size = getDocumentViewport(),
             h: number = Math.max(viewport.height, 2),
             fullWidth: number = Math.max(viewport.width, 2),
-            w: number = Math.min(fullWidth, Math.floor(h * .65));//fullWidth
+            w: number = this.wholeWindow ? fullWidth : Math.min(fullWidth, Math.floor(h * .65));
         if(Math.abs(w - this.getWidth()) < Number.EPSILON && Math.abs(h  - this.getHeight()) < Number.EPSILON)return;
         this.setSize(w, h);
         this.resizeAdaptiveBanners(fullWidth, h, w);

@@ -3,7 +3,7 @@ import { getBuiltUiTrees, UiTree } from "../ui/buildUi";
 import { getUiComponentTypes } from "../ui/uiComponents";
 import type { UiNodeData } from "../ui/uiData";
 import { getUiPreset, getUiPresetNames } from "../ui/uiPresets";
-import { EditorDocuments } from "./EditorDocuments";
+import { EditorDocuments, presetNameOf } from "./EditorDocuments";
 import { EditorElement, EditorState } from "./EditorState";
 import { isShown } from "./layoutBox";
 import { getLayoutNames } from "./layoutFiles";
@@ -12,7 +12,7 @@ import { canHoldChildren, contains, DataPlace, findPlace } from "./uiDataEdits";
 import { createElement, createOption } from "./editorHost";
 
 const INDENT: number = 14;
-/** Values of the "+ Add" list that are base elements, not component types. */
+/** Values of the "+ Add" list that are components, not built-in types. */
 const PRESET_OPTION: string = "preset:";
 
 type DropZone = "before" | "after" | "inside";
@@ -20,7 +20,7 @@ type DropZone = "before" | "after" | "inside";
 export interface TreePanelActions {
     /** Adds an element of a type (where depends on the selection) and selects it. */
     add(type: string): void;
-    /** Adds an element made from a base element (preset) and selects it. */
+    /** Adds an element made from a component (preset) and selects it. */
     addPreset(name: string): void;
     /** Shows a message in the toolbar. */
     report(message: string, isError: boolean): void;
@@ -28,6 +28,10 @@ export interface TreePanelActions {
     createFile(name: string): void;
     /** Shows a layout file the game isn't showing over the game. */
     openFile(name: string): void;
+    /** Starts a new component and shows it alone. The name is already checked. */
+    createComponent(name: string): void;
+    /** Shows a component alone, instead of the game. */
+    openComponent(name: string): void;
     /** The file shown over the game, if any. */
     getPreviewTree(): UiTree | null;
     closePreview(): void;
@@ -46,6 +50,9 @@ export class TreePanel {
     private readonly actions: TreePanelActions;
     private readonly list: HTMLDivElement = createElement("div");
     private readonly openSelect: HTMLSelectElement = createElement("select");
+    private readonly openComponentSelect: HTMLSelectElement = createElement("select");
+    /** What the name form makes now. */
+    private newKind: "file" | "component" = "file";
     private readonly addSelect: HTMLSelectElement = createElement("select");
     private readonly newFileForm: HTMLFormElement = createElement("form");
     private rows: Map<Container, HTMLDivElement> = new Map();
@@ -63,7 +70,7 @@ export class TreePanel {
         this.documents = documents;
         this.actions = actions;
         this.element.className = "ui-editor-panel ui-editor-tree";
-        this.element.append(this.createTitle(), this.createFileBar(), this.newFileForm, this.list);
+        this.element.append(this.createTitle(), this.createFileBar(), this.createComponentBar(), this.newFileForm, this.list);
         this.initNewFileForm();
 
         this.list.addEventListener("pointerleave", () => this.state.setHovered(null));
@@ -93,20 +100,51 @@ export class TreePanel {
         return title;
     }
 
-    /** Component types, then the base elements (a new base shows up here at once). */
+    /** Built-in element types, then the components (a new component shows up here at once). */
     private updateAddSelect(): void {
         const add: HTMLSelectElement = this.addSelect,
             types: HTMLOptGroupElement = createElement("optgroup"),
             presets: Array<string> = getUiPresetNames();
         add.replaceChildren(createOption("+ Add", ""));
-        types.label = "Components";
+        types.label = "Built-in";
         getUiComponentTypes().forEach((type) => types.append(createOption(type, type)));
         add.append(types);
         if(!presets.length)return;
-        const bases: HTMLOptGroupElement = createElement("optgroup");
-        bases.label = "Bases";
-        presets.forEach((name) => bases.append(createOption(`◆ ${name} (${getUiPreset(name)?.type})`, PRESET_OPTION + name)));
-        add.append(bases);
+        const components: HTMLOptGroupElement = createElement("optgroup");
+        components.label = "Components";
+        presets.forEach((name) => components.append(createOption(`◆ ${name} (${getUiPreset(name)?.type})`, PRESET_OPTION + name)));
+        add.append(components);
+    }
+
+    /** "+ Component" and "Open component": components are edited alone, instead of the game. */
+    private createComponentBar(): HTMLElement {
+        const bar: HTMLDivElement = createElement("div"),
+            create: HTMLButtonElement = createElement("button");
+        bar.className = "ui-editor-file-bar";
+
+        create.type = "button";
+        create.className = "ui-editor-file-button";
+        create.textContent = "+ Component";
+        create.title = "Make a new component in src/ts/view/layouts/presets and show it alone";
+        create.addEventListener("click", () => this.showNewFileForm("component"));
+
+        this.openComponentSelect.className = "ui-editor-add";
+        this.openComponentSelect.title = "Show a component alone, instead of the game, and change it";
+        this.openComponentSelect.addEventListener("change", () => {
+            if(this.openComponentSelect.value)this.actions.openComponent(this.openComponentSelect.value);
+            this.openComponentSelect.value = "";
+        });
+
+        bar.append(create, this.openComponentSelect);
+        return bar;
+    }
+
+    private updateOpenComponentSelect(): void {
+        const shown: string | null = presetNameOf(this.actions.getPreviewTree()?.name ?? ""),
+            names: Array<string> = getUiPresetNames().filter((name) => name !== shown);
+        this.openComponentSelect.replaceChildren(createOption(names.length ? "Open component…" : "No other components", ""));
+        names.forEach((name) => this.openComponentSelect.add(createOption(`◆ ${name}`, name)));
+        this.openComponentSelect.disabled = !names.length;
     }
 
     /** "+ File" and "Open": the files, not the elements. */
@@ -119,7 +157,7 @@ export class TreePanel {
         create.className = "ui-editor-file-button";
         create.textContent = "+ File";
         create.title = "Make a new layout file in src/ts/view/layouts";
-        create.addEventListener("click", () => this.showNewFileForm());
+        create.addEventListener("click", () => this.showNewFileForm("file"));
 
         this.openSelect.className = "ui-editor-add";
         this.openSelect.title = "Show a layout file the game isn't showing now";
@@ -162,8 +200,9 @@ export class TreePanel {
 
         const check = (): string | null => {
             const name: string = input.value.trim(),
-                problem: string | null = checkNewLayoutName(name, this.getTakenNames());
-            message.textContent = problem ?? `Creates src/ts/view/layouts/${name}.json on Save`;
+                isComponent: boolean = this.newKind === "component",
+                problem: string | null = checkNewLayoutName(name, isComponent ? getUiPresetNames() : this.getTakenNames());
+            message.textContent = problem ?? `Creates src/ts/view/layouts/${isComponent ? "presets/" : ""}${name}.json on Save`;
             message.classList.toggle("is-error", !!problem && !!name);
             create.disabled = !!problem;
             return problem;
@@ -181,7 +220,8 @@ export class TreePanel {
         form.addEventListener("submit", (event: SubmitEvent) => {
             event.preventDefault();
             if(check())return;
-            this.actions.createFile(input.value.trim());
+            if(this.newKind === "component")this.actions.createComponent(input.value.trim());
+            else this.actions.createFile(input.value.trim());
             hide();
         });
 
@@ -189,14 +229,16 @@ export class TreePanel {
         row.className = "ui-editor-new-file-row";
         row.append(input, create, cancel);
         form.append(row, message);
-        this.showNewFileForm = () => {
+        this.showNewFileForm = (kind) => {
+            this.newKind = kind;
+            input.placeholder = kind === "component" ? "myComponent" : "myScreen";
             form.hidden = false;
             check();
             input.focus();
         };
     }
 
-    private showNewFileForm: () => void = () => undefined;
+    private showNewFileForm: (kind: "file" | "component") => void = () => undefined;
 
     /** Every file name in use: the files in the folder and the new ones not saved yet. */
     private getTakenNames(): Array<string> {
@@ -208,6 +250,7 @@ export class TreePanel {
         this.list.replaceChildren();
         this.rows = new Map();
         this.updateOpenSelect();
+        this.updateOpenComponentSelect();
         this.updateAddSelect();
 
         const trees: Array<UiTree> = getBuiltUiTrees();
@@ -224,27 +267,33 @@ export class TreePanel {
                 folded: boolean = !this.expanded.has(tree);
             header.className = "ui-editor-tree-name";
             header.append(
-                this.createToggle(folded, (all) => this.toggle(tree, all ? [tree, ...allNodes(tree.data)] : [tree])),
+                this.createToggle(folded, (all) => this.toggle(tree, all ? [tree, ...foldableData(tree, tree.root)] : [tree])),
                 `${tree.name}.json`
             );
             if(tree === this.actions.getPreviewTree())header.append(this.createCloseButton());
             this.list.append(header);
-            if(!folded)this.renderElement(tree, tree.data, 0);
+            if(!folded && tree.contains(tree.root))this.renderElement(tree, tree.root, 0, false);
         });
         this.updateHighlight();
     }
 
-    private renderElement(tree: UiTree, data: UiNodeData, depth: number): void {
-        const view: Container | undefined = tree.findView(data);
-        if(!view)return;
+    /**
+     * One row and, unless folded, the rows of its children. The children of an element made from
+     * a component are listed too, dimmed: they are changed in the component, not here.
+     */
+    private renderElement(tree: UiTree, view: Container, depth: number, isComponentPart: boolean): void {
+        const data: UiNodeData | undefined = tree.getData(view);
+        if(!data)return;
 
-        const row: HTMLDivElement = createElement("div"),
-            hasChildren: boolean = !!data.children?.length,
-            folded: boolean = hasChildren && !this.expanded.has(data);
+        const children: Array<Container> = tree.getChildViews(view),
+            hasChildren: boolean = children.length > 0,
+            folded: boolean = hasChildren && !this.expanded.has(data),
+            row: HTMLDivElement = createElement("div");
         row.className = "ui-editor-row";
+        row.classList.toggle("is-component-part", isComponentPart);
         row.style.paddingLeft = `${4 + depth * INDENT}px`;
         row.append(hasChildren
-            ? this.createToggle(folded, (all) => this.toggle(data, all ? allNodes(data) : [data]))
+            ? this.createToggle(folded, (all) => this.toggle(data, all ? foldableData(tree, view) : [data]))
             : this.createToggleSpace());
 
         if(data.id) {
@@ -261,18 +310,19 @@ export class TreePanel {
             const preset: HTMLSpanElement = createElement("span");
             preset.className = "ui-editor-preset-name";
             preset.textContent = `◆ ${data.preset}`;
-            preset.title = `Made from the base ${data.preset}`;
+            preset.title = `Made from the component ${data.preset}`;
             row.append(preset);
         }
+        if(isComponentPart)row.title = "Part of a component: open the component to change it";
 
         row.addEventListener("pointerenter", () => this.state.setHovered({ tree, view }));
         row.addEventListener("click", () => this.state.setSelected({ tree, view }));
-        this.initDrag(row, tree, view, data);
+        if(!isComponentPart)this.initDrag(row, tree, view, data);
 
         this.list.append(row);
         this.rows.set(view, row);
 
-        if(!folded)data.children?.forEach((child) => this.renderElement(tree, child, depth + 1));
+        if(!folded)children.forEach((child) => this.renderElement(tree, child, depth + 1, isComponentPart || !!data.preset));
     }
 
     /** The arrow: ▸ folded, ▾ open. The click doesn't select the row. */
@@ -322,16 +372,13 @@ export class TreePanel {
         return true;
     }
 
-    /** Unfolds the tree and every parent of the element, so its row is in the list. */
+    /** Unfolds the tree and every parent of the element (inside components too), so its row is in the list. */
     private reveal(element: EditorElement): boolean {
-        const data: UiNodeData | undefined = element.tree.getData(element.view);
-        if(!data)return false;
-        let changed: boolean = this.open(element.tree),
-            place: DataPlace | null = findPlace(element.tree.data, data);
-        while(place) {
-            changed = this.open(place.parent) || changed;
-            place = findPlace(element.tree.data, place.parent);
-        }
+        let changed: boolean = this.open(element.tree);
+        findParents(element.tree, element.tree.root, element.view)?.forEach((parent) => {
+            const data: UiNodeData | undefined = element.tree.getData(parent);
+            if(data)changed = this.open(data) || changed;
+        });
         return changed;
     }
 
@@ -380,8 +427,9 @@ export class TreePanel {
     private getDropZone(event: DragEvent, row: HTMLElement, tree: UiTree, target: UiNodeData): DropZone | null {
         const dragged: EditorElement | null = this.dragged,
             draggedData: UiNodeData | undefined = dragged?.tree.getData(dragged.view);
-        // Only inside the same tree, and never into the element itself.
+        // Only inside the same tree, never into the element itself, nor among a component's children.
         if(!dragged || dragged.tree !== tree || !draggedData || contains(draggedData, target))return null;
+        if(!tree.findView(target))return null;
 
         const rect: DOMRect = row.getBoundingClientRect(),
             ratio: number = (event.clientY - rect.top) / rect.height,
@@ -422,9 +470,21 @@ export class TreePanel {
     }
 }
 
-/** The node and everything inside it that has children. */
-function allNodes(data: UiNodeData): Array<UiNodeData> {
-    const result: Array<UiNodeData> = data.children?.length ? [data] : [];
-    data.children?.forEach((child) => result.push(...allNodes(child)));
+/** The data of the element and of everything inside it that has children (what Alt + click folds). */
+function foldableData(tree: UiTree, view: Container): Array<UiNodeData> {
+    const children: Array<Container> = tree.getChildViews(view),
+        data: UiNodeData | undefined = tree.getData(view),
+        result: Array<UiNodeData> = children.length && data ? [data] : [];
+    children.forEach((child) => result.push(...foldableData(tree, child)));
     return result;
+}
+
+/** The elements from the root down to the target's parent; null when the target isn't under the root. */
+function findParents(tree: UiTree, from: Container, target: Container): Array<Container> | null {
+    for(const child of tree.getChildViews(from)) {
+        if(child === target)return [from];
+        const path: Array<Container> | null = findParents(tree, child, target);
+        if(path)return [from, ...path];
+    }
+    return null;
 }

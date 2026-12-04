@@ -1,8 +1,9 @@
 import type { LayoutStyles } from "@pixi/layout";
-import { getUiComponent, UiComponent, UiPropDefinition } from "../ui/uiComponents";
+import type { Container } from "pixi.js";
+import { UiComponent, UiPropDefinition } from "../ui/uiComponents";
 import type { UiNodeData, UiProps } from "../ui/uiData";
 import { getUiPreset, getUiPresetNames, UiPresetData } from "../ui/uiPresets";
-import { EditorDocuments, presetDocumentName } from "./EditorDocuments";
+import { EditorDocuments, presetDocumentName, presetNameOf } from "./EditorDocuments";
 import { EditorElement, EditorState } from "./EditorState";
 import {
     createColorField,
@@ -16,20 +17,24 @@ import { Box, getLayoutBox } from "./layoutBox";
 import { KNOWN_LAYOUT_KEYS, LAYOUT_GROUPS, LayoutFieldDefinition } from "./layoutFields";
 import { checkNewLayoutName } from "./layoutNames";
 import { createTextureField } from "./TexturePicker";
-import { findPlace } from "./uiDataEdits";
+import { collectIds, findPlace } from "./uiDataEdits";
 import { createElement, hostDocument } from "./editorHost";
 
 export interface InspectorActions {
     duplicate(): void;
     remove(): void;
     report(message: string, isError: boolean): void;
+    /** Shows a component alone, instead of the game. */
+    openComponent(name: string): void;
+    /** Back to the game, with an element of it selected. */
+    showInGame(element: EditorElement): void;
 }
 
 const ID_PATTERN: RegExp = /^[A-Za-z][A-Za-z0-9_-]*$/;
 
 /**
- * What the fields edit: an element, or a base element (preset). An element made from a base
- * shows the base's values in its empty fields; what it sets itself goes on top of them.
+ * What the fields edit: an element. An element made from a component (preset) shows the
+ * component's values in its empty fields; what it sets itself goes on top of them.
  */
 interface EditTarget {
     own: { layout?: LayoutStyles, props?: UiProps };
@@ -42,7 +47,7 @@ interface EditTarget {
 
 /**
  * Right panel: the selected element's id, layout and props, changed live; plus its computed box.
- * "Edit base" switches it to the element's base: changes there show in every element made from it.
+ * For an element made from a component it links to the component ("Open" shows it alone).
  */
 export class InspectorPanel {
     readonly element: HTMLDivElement = createElement("div");
@@ -53,8 +58,6 @@ export class InspectorPanel {
     private boxValues: { x: HTMLElement, y: HTMLElement, width: HTMLElement, height: HTMLElement } | null = null;
     private notice: HTMLDivElement | null = null;
     private shown: EditorElement | null = null;
-    /** The base being edited instead of the selected element; null: the element itself. */
-    private editedPreset: string | null = null;
 
     constructor(state: EditorState, documents: EditorDocuments, actions: InspectorActions) {
         this.state = state;
@@ -68,10 +71,7 @@ export class InspectorPanel {
         this.element.append(title, this.content);
 
         state.onChange(() => {
-            if(this.shown?.view === this.state.getSelected()?.view)return;
-            // Another element: back to editing elements.
-            this.editedPreset = null;
-            this.render();
+            if(this.shown?.view !== this.state.getSelected()?.view)this.render();
         });
         // After undo / redo or a move the fields may show old values. Plain edits keep the
         // fields as they are, so the one being typed in keeps its focus.
@@ -100,10 +100,10 @@ export class InspectorPanel {
             this.content.append(textElement("div", "ui-editor-empty", "Click an element on the canvas or in the list."));
             return;
         }
-        // Undo can take away a base that was just made.
-        if(this.editedPreset && !getUiPreset(this.editedPreset))this.editedPreset = null;
-        if(this.editedPreset) {
-            this.renderPreset(selected, this.editedPreset);
+        // A child of an element made from a component: it is changed in the component.
+        const instance: Container | null = selected.tree.getInstance(selected.view);
+        if(instance) {
+            this.renderComponentPart(selected, data, instance);
             return;
         }
 
@@ -118,7 +118,7 @@ export class InspectorPanel {
 
         this.content.append(this.renderHeading(selected, data));
         this.appendNotice();
-        this.content.append(section("Base", this.renderBaseLink(selected, data)));
+        this.content.append(section("Component", this.renderComponentLink(selected, data)));
         this.content.append(section("Box", this.renderBox()));
         this.appendFields(target, data.type);
         this.content.append(section("Source", renderValues({
@@ -126,43 +126,43 @@ export class InspectorPanel {
         })));
     }
 
-    /** The base element instead of the selected one: its own values, shared by every element made from it. */
-    private renderPreset(selected: EditorElement, name: string): void {
-        const preset: UiPresetData = getUiPreset(name)!,
-            users: Array<EditorElement> = this.documents.getPresetUsers(name),
-            target: EditTarget = {
-                own: preset,
-                base: undefined,
-                component: selected.tree.getComponentType(preset.type) ?? getUiComponent(preset.type),
-                setLayout: (key, value) => this.documents.setPresetLayoutValue(name, key, value),
-                setProp: (key, value) => this.documents.setPresetPropValue(name, key, value)
-            };
-
-        const heading: HTMLDivElement = createElement("div"),
-            back: HTMLButtonElement = textButton(`← ${selected.view.label || "element"}`,
-                "Back to the selected element", () => {
-                    this.editedPreset = null;
-                    this.render();
-                });
-        heading.className = "ui-editor-heading ui-editor-preset-heading";
-        heading.append(textElement("span", "ui-editor-preset-name", `◆ ${name}`), textElement("span", "ui-editor-type", preset.type), back);
+    /** A child of an element made from a component: what it is and the way to the component. */
+    private renderComponentPart(selected: EditorElement, data: UiNodeData, instance: Container): void {
+        const name: string = selected.tree.getData(instance)?.preset ?? "",
+            heading: HTMLDivElement = createElement("div");
+        heading.className = "ui-editor-heading";
+        heading.append(
+            textElement("span", "ui-editor-id", data.id ? `#${data.id}` : "no id"),
+            textElement("span", "ui-editor-type", data.type)
+        );
         this.content.append(heading);
         this.appendNotice();
-        this.showNotice(`Base: changes show in every element made from it (${users.length} on the screen now).`);
+        this.showNotice(`Part of the component ◆ ${name} (in #${instance.label || "element"}): `
+            + "its children change in the component, for every element made from it.");
 
-        const list: HTMLDivElement = createElement("div");
-        list.className = "ui-editor-preset-users";
-        users.forEach((user) => {
-            const label: string = `${user.tree.name} #${user.view.label || user.tree.getData(user.view)?.type}`;
-            list.append(textButton(label, "Select this element", () => this.state.setSelected(user)));
-        });
-        if(!users.length)list.append(textElement("div", "ui-editor-empty", "No element on the screen uses it now."));
-        this.content.append(section("Used by", list));
-
-        this.appendFields(target, preset.type);
+        const row: HTMLDivElement = createElement("div");
+        row.className = "ui-editor-base-row";
+        row.append(
+            textElement("span", "ui-editor-preset-name", `◆ ${name}`),
+            textButton("Open component", "Show the component alone and change it", () => this.actions.openComponent(name))
+        );
+        this.content.append(section("Component", row));
+        this.content.append(section("Box", this.renderBox()));
         this.content.append(section("Source", renderValues({
-            file: `src/ts/view/layouts/${presetDocumentName(name)}.json`
+            file: `src/ts/view/layouts/${presetDocumentName(name)}.json`,
+            id: data.id ? `${this.findCodeId(selected)}` : "—"
         })));
+    }
+
+    /** The id the code finds an element by (a child of a component: "panel.closeButton"). */
+    private findCodeId(element: EditorElement): string {
+        const ids: Array<string> = [];
+        let view: Container | null = element.view;
+        while(view) {
+            ids.unshift(view.label || "?");
+            view = element.tree.getInstance(view);
+        }
+        return ids.join(".");
     }
 
     private appendNotice(): void {
@@ -179,26 +179,49 @@ export class InspectorPanel {
         this.content.append(section(`Props · ${type}`, this.renderProps(target)));
     }
 
-    /** "Base: closeButton" with Edit and Detach; or a form that makes a base from this element. */
-    private renderBaseLink(selected: EditorElement, data: UiNodeData): HTMLElement {
+    /**
+     * The root of a component shown alone: where it is used. An element made from a component:
+     * "◆ name" with Open and Detach. Any other element: a form that makes a component of it.
+     */
+    private renderComponentLink(selected: EditorElement, data: UiNodeData): HTMLElement {
         const wrap: HTMLDivElement = createElement("div");
         wrap.className = "ui-editor-base";
 
+        const shownComponent: string | null = presetNameOf(selected.tree.name);
+        if(shownComponent && selected.view === selected.tree.root) {
+            const users: Array<EditorElement> = this.documents.getPresetUsers(shownComponent)
+                    .filter((user) => user.tree !== selected.tree),
+                list: HTMLDivElement = createElement("div");
+            list.className = "ui-editor-preset-users";
+            users.forEach((user) => {
+                list.append(textButton(`${user.tree.name} #${user.view.label || user.tree.getData(user.view)?.type}`,
+                    "Back to the game and select this element", () => this.actions.showInGame(user)));
+            });
+            wrap.append(
+                textElement("div", "ui-editor-preset-name", `◆ ${shownComponent}`),
+                textElement("div", "ui-editor-hint", users.length
+                    ? "Used by these elements on the screen now; every change here shows in them:"
+                    : "No element on the screen uses it now. Elements made from it change with it."),
+                list
+            );
+            return wrap;
+        }
+
         if(data.preset) {
-            const row: HTMLDivElement = createElement("div");
+            const name: string = data.preset,
+                row: HTMLDivElement = createElement("div");
             row.className = "ui-editor-base-row";
             row.append(
-                textElement("span", "ui-editor-preset-name", `◆ ${data.preset}`),
-                textButton("Edit base", "Change the base: every element made from it changes", () => {
-                    this.editedPreset = data.preset ?? null;
-                    this.render();
+                textElement("span", "ui-editor-preset-name", `◆ ${name}`),
+                textButton("Open", "Show the component alone and change it: every element made from it changes", () => {
+                    this.actions.openComponent(name);
                 }),
-                textButton("Detach", "Copy the base's values into this element and stop following the base", () => {
+                textButton("Detach", "Copy the component into this element and stop following it", () => {
                     this.attempt(() => this.documents.detachPreset(selected));
                 })
             );
             wrap.append(row, textElement("div", "ui-editor-hint",
-                "Violet values come from the base; what you set here goes on top. ↺ goes back to the base."));
+                "Violet values come from the component; what you set here goes on top. ↺ goes back to the component's."));
             return wrap;
         }
 
@@ -208,13 +231,13 @@ export class InspectorPanel {
             message: HTMLDivElement = createElement("div");
         form.className = "ui-editor-base-row";
         input.className = "ui-editor-input ui-editor-new-key";
-        input.placeholder = "new base name";
+        input.placeholder = "new component name";
         input.spellcheck = false;
         input.autocomplete = "off";
         create.type = "submit";
         create.className = "ui-editor-text-button";
-        create.textContent = "Make base";
-        create.title = "Move this element's layout and props to a new base other elements can be made from";
+        create.textContent = "Make component";
+        create.title = "Move this element (layout, props and children) into a new component other elements can be made from";
         message.className = "ui-editor-hint";
 
         const check = (): string | null => {
@@ -222,7 +245,7 @@ export class InspectorPanel {
                 problem: string | null = checkNewLayoutName(name, getUiPresetNames());
             message.textContent = name
                 ? problem ?? `Save creates src/ts/view/layouts/${presetDocumentName(name)}.json`
-                : "Not made from a base. Name one to share this look with other elements.";
+                : "Not made from a component. Name one to share this element with others.";
             message.classList.toggle("is-error", !!problem && !!name);
             create.disabled = !!problem;
             return problem;
@@ -231,10 +254,14 @@ export class InspectorPanel {
         form.addEventListener("submit", (event: SubmitEvent) => {
             event.preventDefault();
             if(check())return;
-            const name: string = input.value.trim();
+            const name: string = input.value.trim(),
+                childIds: Array<string> = [...collectIds({ type: data.type, children: data.children })];
             this.attempt(() => {
                 this.documents.makePreset(selected, name);
-                this.actions.report(`Base ${name} made: add it with "+ Add", Save writes the file`, false);
+                this.actions.report(`Component ${name} made: add it with "+ Add", Save writes the file`, false);
+                if(childIds.length && data.id) {
+                    this.showNotice(`The code finds its children as ${childIds.map((id) => `"${data.id}.${id}"`).join(", ")} now.`);
+                }
             });
         });
         check();

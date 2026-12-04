@@ -43,13 +43,18 @@ export function uiEditorPlugin({ layoutsDir }) {
             });
         },
 
-        hotUpdate({ file, read }) {
+        hotUpdate({ file, read, modules }) {
             const saved = savedTexts.get(path.resolve(file));
             if (saved === undefined) return;
             return Promise.resolve(read()).then((text) => {
-                if (text === saved) return [];
-                savedTexts.delete(path.resolve(file));
-                return undefined;
+                if (text !== saved) {
+                    savedTexts.delete(path.resolve(file));
+                    return undefined;
+                }
+                // No reload, but the modules that read the file (a glob's list of files included)
+                // are built again on the next load, so a reload shows a file the editor has just made.
+                modules.forEach((module) => this.environment.moduleGraph.invalidateModule(module));
+                return [];
             });
         },
     };

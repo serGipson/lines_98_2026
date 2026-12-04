@@ -1,4 +1,5 @@
 import type { UiNodeData } from "../ui/uiData";
+import type { UiPresetData } from "../ui/uiPresets";
 
 /**
  * The layout files of src/ts/view/layouts, to open those the game isn't showing.
@@ -37,5 +38,13 @@ export function createEmptyLayout(): UiNodeData {
     return {
         type: "container",
         layout: { flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16 }
+    };
+}
+
+/** What a new component starts with: a column box; the area it is shown in can be resized. */
+export function createEmptyComponent(): UiPresetData {
+    return {
+        type: "container",
+        layout: { width: 240, height: 120, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }
     };
 }
