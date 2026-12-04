@@ -1,0 +1,173 @@
+{
+    "type": "container",
+    "layout": { "flexDirection": "column", "alignItems": "center", "justifyContent": "center", "padding": "5%" },
+    "children": [
+        {
+            "id": "backdrop",
+            "type": "rect",
+            "props": { "color": "#111111", "alpha": 0.85 },
+            "layout": { "position": "absolute", "left": 0, "top": 0, "width": "100%", "height": "100%" }
+        },
+        {
+            "id": "panel",
+            "type": "rect",
+            "props": { "color": "#0d5436", "radius": 24, "borderColor": "#3de58b", "borderWidth": 4 },
+            "layout": {
+                "flexDirection": "column",
+                "alignItems": "center",
+                "gap": 16,
+                "padding": 24,
+                "width": "100%",
+                "maxWidth": 420,
+                "transformOrigin": "center"
+            },
+            "children": [
+                {
+                    "id": "header",
+                    "type": "container",
+                    "layout": {
+                        "flexDirection": "row",
+                        "justifyContent": "center",
+                        "alignItems": "center",
+                        "width": "100%",
+                        "height": 56,
+                        "flexShrink": 0
+                    },
+                    "children": [
+                        {
+                            "id": "title",
+                            "type": "label",
+                            "props": {
+                                "textKey": "player_profile",
+                                "style": { "fontSize": 40, "stroke": 0, "strokeThickness": 4 }
+                            },
+                            "layout": { "width": "70%", "height": "100%", "objectPosition": "center" }
+                        },
+                        { "id": "closeButton", "type": "button", "preset": "closeButton" }
+                    ]
+                },
+                {
+                    "id": "avatarBox",
+                    "type": "container",
+                    "layout": { "width": 128, "height": 128, "flexShrink": 0 },
+                    "children": [
+                        {
+                            "id": "avatar",
+                            "type": "sprite",
+                            "props": { "texture": "avatars/avatar_def" },
+                            "layout": { "width": "100%", "height": "100%", "objectFit": "contain" }
+                        },
+                        {
+                            "id": "editAvatarButton",
+                            "type": "button",
+                            "preset": "iconButton",
+                            "props": { "icon": "ui/edit_icon" },
+                            "layout": { "position": "absolute", "right": -6, "bottom": -6, "height": "36%" }
+                        }
+                    ]
+                },
+                {
+                    "id": "name",
+                    "type": "label",
+                    "props": {
+                        "text": "Player",
+                        "style": { "fontSize": 34, "stroke": 0, "strokeThickness": 4 }
+                    },
+                    "layout": { "width": "100%", "height": 44, "objectPosition": "center", "flexShrink": 0 }
+                },
+                {
+                    "id": "stats",
+                    "type": "container",
+                    "layout": {
+                        "flexDirection": "row",
+                        "justifyContent": "space-around",
+                        "width": "100%",
+                        "height": 84,
+                        "flexShrink": 0
+                    },
+                    "children": [
+                        {
+                            "id": "bestScoreStat",
+                            "type": "container",
+                            "layout": { "flexDirection": "column", "alignItems": "center", "width": "50%", "height": "100%" },
+                            "children": [
+                                {
+                                    "id": "bestScore",
+                                    "type": "label",
+                                    "props": {
+                                        "text": "0",
+                                        "style": {
+                                            "fontSize": 44,
+                                            "fill": "#ffffff",
+                                            "dropShadow": { "color": "#000000", "alpha": 0.35, "blur": 6, "distance": 3, "angle": 1.57 }
+                                        }
+                                    },
+                                    "layout": { "width": "100%", "height": "62%", "objectPosition": "center" }
+                                },
+                                {
+                                    "id": "bestScoreCaption",
+                                    "type": "label",
+                                    "props": {
+                                        "textKey": "leaderboard_best",
+                                        "style": { "fontSize": 22, "fill": "#a8d5bd" }
+                                    },
+                                    "layout": { "width": "100%", "height": "32%", "objectPosition": "center" }
+                                }
+                            ]
+                        },
+                        {
+                            "id": "totalScoreStat",
+                            "type": "container",
+                            "layout": { "flexDirection": "column", "alignItems": "center", "width": "50%", "height": "100%" },
+                            "children": [
+                                {
+                                    "id": "totalScore",
+                                    "type": "label",
+                                    "props": {
+                                        "text": "0",
+                                        "style": {
+                                            "fontSize": 44,
+                                            "fill": "#ffffff",
+                                            "dropShadow": { "color": "#000000", "alpha": 0.35, "blur": 6, "distance": 3, "angle": 1.57 }
+                                        }
+                                    },
+                                    "layout": { "width": "100%", "height": "62%", "objectPosition": "center" }
+                                },
+                                {
+                                    "id": "totalScoreCaption",
+                                    "type": "label",
+                                    "props": {
+                                        "textKey": "leaderboard_total",
+                                        "style": { "fontSize": 22, "fill": "#a8d5bd" }
+                                    },
+                                    "layout": { "width": "100%", "height": "32%", "objectPosition": "center" }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "id": "avatarPicker",
+                    "type": "container",
+                    "layout": { "flexDirection": "column", "alignItems": "center", "gap": 10, "width": "100%" },
+                    "children": [
+                        {
+                            "id": "avatarPickerTitle",
+                            "type": "label",
+                            "props": {
+                                "textKey": "choose_avatar",
+                                "style": { "fontSize": 26, "fill": "#dddddd" }
+                            },
+                            "layout": { "width": "100%", "height": 32, "objectPosition": "center" }
+                        },
+                        {
+                            "id": "avatarOptions",
+                            "type": "container",
+                            "layout": { "flexDirection": "row", "justifyContent": "center", "gap": 12, "width": "100%", "height": 72 }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

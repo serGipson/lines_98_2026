@@ -14,6 +14,9 @@ export const BEST_SCORE_STORAGE_KEY: string = "best_score";
 /** The scores of all finished games added up (the "total" leaderboard). */
 export const TOTAL_SCORE_STORAGE_KEY: string = "total_score";
 
+/** The avatar the player chose (a frame of the "avatars" spritesheet); "" = none chosen. */
+export const PLAYER_AVATAR_STORAGE_KEY: string = "player_avatar";
+
 export const ACHIVES_STORAGE_KEY: string = "achives";
 export const REACHED_ACHIVES_STORAGE_KEY: string = "reached_achives";
 export const SHOWN_ACHIVES_STORAGE_KEY: string = "shown_achives";
@@ -47,6 +50,8 @@ export const STORAGE_ITEMS: any = {
     [LEVEL_PROGRESS_STORAGE_KEY]: {type: OBJECT_TYPE, value: {}},
     [BEST_SCORE_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
     [TOTAL_SCORE_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
+
+    [PLAYER_AVATAR_STORAGE_KEY]: {type: STRING_TYPE, value: ""},
 
     [ACHIVES_STORAGE_KEY]: {type: ARRAY_TYPE, value: []},
     [REACHED_ACHIVES_STORAGE_KEY]: {type: ARRAY_TYPE, value: []},

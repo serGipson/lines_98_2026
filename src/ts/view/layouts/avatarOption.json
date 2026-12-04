@@ -1,0 +1,5 @@
+{
+    "type": "button",
+    "props": { "icon": "avatars/avatar_def", "color": "#0a3f28", "radius": 0.5 },
+    "layout": { "height": "100%", "aspectRatio": 1 }
+}

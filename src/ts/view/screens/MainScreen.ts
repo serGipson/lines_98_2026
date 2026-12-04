@@ -1,20 +1,22 @@
 import { Container, Sprite } from "pixi.js";
-import adapter from "../../../adapter";
+import { storage } from "../../logic/storages/storage";
+import { PLAYER_AVATAR_STORAGE_KEY } from "../../logic/storages/storageItems";
 import { GAME_LAYER, Screen, screens } from "../../ui/screens";
 import type { UiComponent, UiComponentFactory } from "../../ui/uiComponents";
 import type { UiNodeData } from "../../ui/uiData";
 import { UiButton } from "../../ui/widgets/UiButton";
-import { loadAvatar } from "../avatar";
+import { showPlayerAvatar } from "../avatar";
 import { AchievementsScreen } from "./AchievementsScreen";
 import { ConfirmScreen } from "./ConfirmScreen";
 import { GameplayScreen } from "./GameplayScreen";
 import { isLeaderboardButtonShown, openLeaderboard } from "./LeaderboardScreen";
+import { openCurrentPlayer } from "./PlayerScreen";
 import { SettingsResult, SettingsScreen } from "./SettingsScreen";
 import mainScreenUi from "../layouts/mainScreen.json";
 
 /**
  * The screen the game lives on (see layouts/mainScreen.json): the top bar (settings,
- * leaderboard, achievements, the player's avatar) and, in the space left under it, the game (GameplayScreen), kept in the middle.
+ * leaderboard, achievements, the player's avatar, which opens the player window) and, in the space left under it, the game (GameplayScreen), kept in the middle.
  * Never closes.
  */
 export class MainScreen extends Screen {
@@ -34,7 +36,22 @@ export class MainScreen extends Screen {
         this.ui.get<UiButton>("settingsButton").setCallback(() => this.openSettings());
         this.ui.get<UiButton>("leaderboardButton").setCallback(() => this.gameplay.pauseWhile(() => openLeaderboard()));
         this.ui.get<UiButton>("achievementsButton").setCallback(() => this.gameplay.pauseWhile(() => screens.open(AchievementsScreen)));
-        loadAvatar(this.ui.get<Sprite>("avatar"), adapter.player.getAvatar());
+        this.initAvatar();
+    }
+
+    /** The player's avatar (their choice or platform picture); a tap opens the player window. */
+    private initAvatar(): void {
+        const avatar: Sprite = this.ui.get<Sprite>("avatar"),
+            avatarBox: Container = this.ui.get<Container>("avatarBox");
+        showPlayerAvatar(avatar);
+        storage.events.on(PLAYER_AVATAR_STORAGE_KEY, () => showPlayerAvatar(avatar));
+
+        avatarBox.eventMode = "static";
+        avatarBox.cursor = "pointer";
+        avatarBox.on("pointertap", () => {
+            UiButton.onAnyPress?.();
+            this.gameplay.pauseWhile(() => openCurrentPlayer());
+        });
     }
 
     protected onOpen(): void {

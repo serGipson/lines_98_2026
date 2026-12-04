@@ -14,7 +14,7 @@ import { findTextureByPath, scrollToItem, scrollToStart } from "../../ui/uiCompo
 import type { UiNodeData } from "../../ui/uiData";
 import { UiButton } from "../../ui/widgets/UiButton";
 import { sound } from "../audio/sound";
-import { loadAvatar } from "../avatar";
+import { loadAvatar, showPlayerAvatar } from "../avatar";
 import leaderboardItemUi from "../layouts/leaderboardItem.json";
 import leaderboardScreenUi from "../layouts/leaderboardScreen.json";
 import leaderboardTabUi from "../layouts/leaderboardTab.json";
@@ -145,11 +145,15 @@ export class LeaderboardScreen extends Screen {
         if(hasMedal)medal.texture = findTextureByPath(`leaderboard/medal_${entry.rank}`);
         row.get<Text>("name").text = entry.title || localization.get("def_player_name");
         row.get<Text>("score").text = String(entry.score);
+        const avatar: Sprite = row.get<Sprite>("avatar");
         if(this.playerId && entry.id === this.playerId) {
             row.get<Sprite>("plate").texture = findTextureByPath("leaderboard/plate_active");
             this.playerRow = row;
+            // The player sees the avatar they chose, as in the top bar.
+            showPlayerAvatar(avatar);
+        } else {
+            loadAvatar(avatar, entry.avatar);
         }
-        loadAvatar(row.get<Sprite>("avatar"), entry.avatar);
 
         this.ui.get<Container>("list").addChild(row.root);
         this.rows.push(row);
