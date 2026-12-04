@@ -9,17 +9,18 @@ import { wait } from "../../ui/tween";
 import { FieldController, GameEnd } from "../../input/field/FieldController";
 import { FieldInput } from "../../input/field/FieldInput";
 import { loadSavedGame, saveGame } from "../../logic/field/savedGame";
-import { ScoreResult, submitScore } from "../../logic/score";
+import { getBestScore, ScoreResult, submitScore } from "../../logic/score";
 import { flags } from "../../logic/flags";
 import { ads } from "../../logic/ads";
 import { VisualField } from "../field/VisualField";
 import { NextBalls } from "../field/NextBalls";
+import { ScoreDisplay } from "../field/ScoreDisplay";
 import { ConfirmScreen } from "./ConfirmScreen";
 import { GameOverScreen } from "./GameOverScreen";
 import gameplayScreenUi from "../layouts/gameplayScreen.json";
 
 /**
- * The game itself (see layouts/gameplayScreen.json): the info panel (score, next balls),
+ * The game itself (see layouts/gameplayScreen.json): the info panel (score and best score, next balls),
  * the field and the actions panel (new game, step back). A part of MainScreen, which places it
  * in its free area; it isn't opened by the screen manager.
  * Plays games one after another: a game, its game over screen, the next game.
@@ -35,6 +36,7 @@ export class GameplayScreen {
         save: saveGame,
         wait
     });
+    private scoreDisplay: ScoreDisplay | null = null;
     private running: boolean = false;
     /** What the platform was told last (adapter.gameplayStart / gameplayStop). */
     private gameplay: boolean = false;
@@ -89,16 +91,18 @@ export class GameplayScreen {
     private onCreate(): void {
         const input: FieldInput = new FieldInput(this.visualField.getGridContainer(), this.visualField.getGridSize());
         input.setTapCallback((point) => this.controller.tap(point));
+        this.scoreDisplay = new ScoreDisplay(
+            this.ui.get<Text>("score"),
+            this.ui.get<Text>("bestScore"),
+            this.ui.get<Container>("scoreBox")
+        );
 
         this.ui.get<UiButton>("newGameButton").setCallback(() => this.confirmNewGame());
         this.ui.get<UiButton>("backStepButton").setCallback(() => this.controller.backStep());
     }
 
     private showScore(score: number): void {
-        if(!this.tree)return;
-        const label: Text = this.tree.get<Text>("score");
-        label.text = String(score);
-        label.layout?.forceUpdate();
+        this.scoreDisplay?.show(score);
     }
 
     private async playGames(): Promise<void> {
@@ -106,6 +110,8 @@ export class GameplayScreen {
         this.running = true;
         for(;;) {
             this.setGameplay(true);
+            // The best of the games before this one: it is saved only when a game ends.
+            this.scoreDisplay?.startGame(getBestScore());
             const end: GameEnd = await this.controller.play(loadSavedGame() ?? undefined);
             if(end === "finished") {
                 this.setGameplay(false);

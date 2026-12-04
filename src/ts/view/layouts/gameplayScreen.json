@@ -17,7 +17,13 @@
                 {
                     "id": "scoreBox",
                     "type": "container",
-                    "layout": { "flexDirection": "row", "alignItems": "center", "width": "50%", "height": "75%" },
+                    "layout": {
+                        "flexDirection": "column",
+                        "alignItems": "flex-start",
+                        "justifyContent": "center",
+                        "width": "50%",
+                        "height": "85%"
+                    },
                     "children": [
                         {
                             "id": "score",
@@ -31,7 +37,17 @@
                                 },
                                 "align": "left"
                             },
-                            "layout": { "flexGrow": 1, "flexBasis": 0, "height": "85%", "objectPosition": "left" }
+                            "layout": { "width": "100%", "height": "62%", "objectPosition": "left", "transformOrigin": "left" }
+                        },
+                        {
+                            "id": "bestScore",
+                            "type": "label",
+                            "props": {
+                                "text": "Best: 0",
+                                "style": { "fontSize": 30, "fill": "#9aa3b5" },
+                                "align": "left"
+                            },
+                            "layout": { "width": "100%", "height": "28%", "objectPosition": "left", "transformOrigin": "left" }
                         }
                     ]
                 },
