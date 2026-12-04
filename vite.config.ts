@@ -197,6 +197,12 @@ export default defineConfig(({ command, mode }) => {
             emptyOutDir: true,
             // Keep js/css at the dist root (as with webpack) so relative url()s in CSS keep working.
             assetsDir: "",
+            // One game script: PixiJS's lazy chunks (renderers, extensions) are inlined too.
+            rolldownOptions: {
+                output: { codeSplitting: false },
+            },
+            // The single script is ~1 MB (~300 kB gzip) by design.
+            chunkSizeWarningLimit: 1200,
         },
         test: {
             // Tests live next to the code they cover: src/**/<name>.test.ts
