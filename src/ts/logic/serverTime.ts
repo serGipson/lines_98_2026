@@ -1,33 +1,32 @@
+import adapter from "../../adapter";
 import { HOUR, MINUTE } from "../constants";
 import { events } from "./events";
 import { flags } from "./flags";
 
-export const API_URL: string = "https://bbb.dra.games/api";
-
 export const UPDATE_INTERVAL_MS: number = MINUTE * 10;
+/** The device clock went this far from the last update (sleep, a changed clock): update at once. */
 export const MAX_TIME_DIFF_MS: number = HOUR;
+/** Asks no more often than this, even when updates fail (no network, a blocked server). */
+export const MIN_RETRY_INTERVAL_MS: number = MINUTE;
 
-export interface Request {
-    url: string;
-    data?: any;
-    contentType?: string;
-    retries?: number;
-    method?: string;
-};
-
+/**
+ * Time of the platform's server (adapter.getServerTime), kept going by the device clock
+ * between updates. Until the first answer it is the device time.
+ */
 export class ServerTime {
     private serverTime: number = 0;
     private localTime: number = 0;
+    /** When the last request was made (Date.now()), whether it succeeded or not. */
+    private lastAttemptTime: number = 0;
+    private updating: Promise<void> | null = null;
 
-    constructor() {
+    /** `now`: the device clock (tests give their own). */
+    constructor(private readonly now: () => number = Date.now) {
         this.init();
     }
 
-    public init(): Promise<any> {
-        return this.update()
-            .then(() => {
-                this.initEvents();
-            });
+    public init(): Promise<void> {
+        return this.update().then(() => this.initEvents());
     }
 
     private initEvents(): void {
@@ -36,40 +35,43 @@ export class ServerTime {
             this.update();
         });
 
-        setInterval(() => {
-            this.update();
-        }, UPDATE_INTERVAL_MS);
+        setInterval(() => this.update(), UPDATE_INTERVAL_MS);
     }
 
-    public update(): Promise<any> {
-        return server.time()
-            .then((serverTime: number) => {
-                this.serverTime = serverTime;
-                this.localTime = Date.now();
+    /** Asks the platform for its time; at most one request at a time and one per MIN_RETRY_INTERVAL_MS. */
+    public update(): Promise<void> {
+        if(this.updating)return this.updating;
+        if(this.lastAttemptTime > 0 && this.now() - this.lastAttemptTime < MIN_RETRY_INTERVAL_MS)return Promise.resolve();
+        this.lastAttemptTime = this.now();
 
-                console.log("serverTime", {
-                    serverTime: this.serverTime,
-                    localTime: this.localTime,
-                    get: this.get(),
-                    diff: this.localTime - this.serverTime,
-                });
+        this.updating = adapter.init()
+            .then(() => adapter.getServerTime())
+            .then((serverTime: number) => {
+                if(!Number.isFinite(serverTime) || serverTime <= 0)throw new Error(`Wrong server time: ${serverTime}`);
+                this.serverTime = serverTime;
+                this.localTime = this.now();
             })
-            .catch((e: any) => {
-                console.error("ServerTime init error", e);
+            .catch((error: unknown) => {
+                console.warn("ServerTime update error", error);
+            })
+            .finally(() => {
+                this.updating = null;
             });
+        return this.updating;
     }
 
     public get(): number {
+        if(this.localTime === 0)return this.now();
         return this.getDiffOfLastUpdate() + this.serverTime;
     }
 
     public getDiffOfLastUpdate(): number {
-        return Date.now() - this.localTime;
+        return this.now() - this.localTime;
     }
 };
 
 export class NoServerTime extends ServerTime {
-    public init(): Promise<any> {
+    public init(): Promise<void> {
         return Promise.resolve();
     }
 
@@ -77,83 +79,9 @@ export class NoServerTime extends ServerTime {
         return Date.now();
     }
 
-    public update(): Promise<any> {
+    public update(): Promise<void> {
         return Promise.resolve();
     }
 };
 
-class Server {
-    public api(): Promise<any> {
-        return this.request({
-            url: API_URL,
-            data: {}
-        });
-    }
-
-    public time(): Promise<any> {
-        return this.api()
-            .then((e: any) => e.timestamp);
-    }
-
-    public request(data: Request): Promise<any> {
-        const defaultRequest: Request = {
-            url: "",
-            contentType: "application/json",
-            retries: 0,
-            data: null,
-            method: "POST"
-        };
-
-        data = { ...defaultRequest, ...data };
-
-        let retries: number = data.retries || 0;
-        
-        return new Promise((resolve: Function, reject: Function) => {
-            const attempt = () => {
-                this.requestAttempt(data)
-                    .then((e: any) => {
-                        resolve(e);
-                    })
-                    .catch((e: any) => {
-                        if(retries > 0) {
-                            retries--;
-                            attempt();
-                        } else {
-                            reject(e);
-                        }
-                    });
-            };
-
-            attempt();
-        });
-    }
-
-    private requestAttempt(data: Request): Promise<any> {
-        console.log("requestAttempt", data);
-        return fetch(data.url, {
-                method: data.method,
-                headers: {
-                    "Content-Type": data.contentType || "application/json"
-                },
-                body: JSON.stringify(data.data)
-            })
-            .then((e: any) => e.json())
-            .then((e: any) => {
-                console.log("SERVER request success", {
-                    ...data,
-                    response: e
-                });
-                return e;
-            })
-            .catch((e: any) => {
-                console.error("SERVER request error", {
-                    ...data,
-                    response: e
-                });
-                return Promise.reject(e);
-            });
-    }
-};
-
-export const server = new Server();
 export const serverTime = flags.get("no_server_time") ? new NoServerTime() : new ServerTime();
