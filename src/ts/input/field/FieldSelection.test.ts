@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { Point } from "../../interfaces";
 import { FieldSelection } from "./FieldSelection";
-import { isThereRaisedBall } from "../../logic/field/logicFunctions";
+import { isThereRisenBall } from "../../logic/field/logicFunctions";
 import { fieldFromRows } from "../../logic/field/testHelpers";
 
 const p = (x: number, y: number): Point => ({ x, y });
@@ -16,7 +16,7 @@ function setup(rows: string[], { canMove = true }: { canMove?: boolean } = {}) {
     const calls: string[] = [];
 
     const selection: FieldSelection = new FieldSelection({
-        hasRisenBall: (point: Point) => isThereRaisedBall(field, point),
+        hasRisenBall: (point: Point) => isThereRisenBall(field, point),
         tryMove: (from: Point, to: Point) => {
             calls.push(`tryMove ${str(from)} -> ${str(to)}`);
             return canMove;

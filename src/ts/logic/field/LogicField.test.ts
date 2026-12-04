@@ -61,6 +61,61 @@ describe("LogicalField.move onto a small ball", () => {
     });
 });
 
+describe("LogicalField score", () => {
+    const LINE_ON_MOVE: string[] = [
+        "1111.....",
+        ".........",
+        ".........",
+        ".........",
+        ".........",
+        ".........",
+        ".........",
+        ".........",
+        "........1"
+    ];
+
+    test("a collected line gives a point per ball", () => {
+        const field: LogicalField = fieldWith(LINE_ON_MOVE);
+
+        const changes: Changes | null = field.move(p(8, 8), p(4, 0));
+
+        expect(changes?.score).toBe(5);
+        expect(field.getScore()).toBe(5);
+    });
+
+    test("a step back takes the points of the move back", () => {
+        const field: LogicalField = fieldWith(LINE_ON_MOVE);
+        field.move(p(8, 8), p(4, 0));
+
+        expect(field.backStep()).toBe(true);
+
+        expect(field.getScore()).toBe(0);
+        expect(field.getMatrix()[8][8]).toBe(1);
+    });
+
+    test("the score and its history are saved and loaded", () => {
+        const field: LogicalField = fieldWith(LINE_ON_MOVE);
+        field.move(p(8, 8), p(4, 0));
+        const loaded: LogicalField = new LogicalField();
+
+        loaded.load(field.getData());
+
+        expect(loaded.getScore()).toBe(5);
+        expect(loaded.backStep()).toBe(true);
+        expect(loaded.getScore()).toBe(0);
+    });
+
+    test("a history step of an older save (only the board) loads with no points", () => {
+        const field: LogicalField = new LogicalField();
+        field.load({ score: 7, matrix: fieldFromRows(LINE_ON_MOVE), history: [JSON.stringify(fieldFromRows(["1........"]))] });
+
+        expect(field.backStep()).toBe(true);
+
+        expect(field.getScore()).toBe(0);
+        expect(field.getMatrix()[0][0]).toBe(1);
+    });
+});
+
 describe("LogicalField.getCells", () => {
     test("describes every cell for the view", () => {
         const field: LogicalField = fieldWith([

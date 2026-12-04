@@ -3,5 +3,5 @@
 export const TILE_SIZE: number = 100;
 export const BALL_SIZE: number = TILE_SIZE * .7;
 
-export const BALL_RISED_SCALE: number = 1;
-export const BALL_UNRISED_SCALE: number = .35;
+export const BALL_RISEN_SCALE: number = 1;
+export const BALL_SMALL_SCALE: number = .35;

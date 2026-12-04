@@ -3,8 +3,8 @@ import { Point } from "../../interfaces";
 import { EMPTY_CELL, FIELD_SIZE, HISTORY_MAX_LENGTH, NEW_BALLS_COUNT } from "./constants";
 import { findMatches } from "./findMatches";
 import { findPath } from "./findPath";
-import { CellBall, Changes, FieldCells, FieldData, ItemInfo, StepChanges } from "./interfaces";
-import { cloneMatrix, fieldCacheToFieldMatrix, fieldMatrixToFieldCache, findEmptyCellsPoints, findPointsByCondition, getEmptyMatrix, getMatrixValueByPoint, getRandomBallType, isEmptyCell, isRisedBall, isThereRaisedBall, setMatrixValueByPoint } from "./logicFunctions";
+import { CellBall, Changes, FieldCells, FieldData, HistoryStep, ItemInfo, StepChanges } from "./interfaces";
+import { cloneMatrix, historyStepFromString, historyStepToString, findEmptyCellsPoints, findPointsByCondition, getEmptyMatrix, getMatrixValueByPoint, getRandomBallType, isEmptyCell, isRisenBall, isThereRisenBall, scoreForLines, setMatrixValueByPoint } from "./logicFunctions";
 
 export class LogicalField {
     private score: number = 0;
@@ -31,13 +31,13 @@ export class LogicalField {
         this.history = [];
     }
 
-    public isThereRaisedBall(point: Point): boolean {
-        return isThereRaisedBall(this.matrix, point);
+    public isThereRisenBall(point: Point): boolean {
+        return isThereRisenBall(this.matrix, point);
     }
 
     public move(from: Point, to: Point): Changes | null {
         const fromBall: number = getMatrixValueByPoint(this.matrix, from);
-        if(!isRisedBall(fromBall))return null;
+        if(!isRisenBall(fromBall))return null;
 
         const path: Array<Point> = findPath(this.matrix, from, to);
         if(path.length === 0)return null;
@@ -59,7 +59,7 @@ export class LogicalField {
         // Only while it is still small: a ball that has grown since stays where it grew.
         if(isToEmpty && replacedToNear) {
             const replacedToNearValue: number = getMatrixValueByPoint(this.matrix, replacedToNear);
-            if(!isEmptyCell(replacedToNearValue) && !isRisedBall(replacedToNearValue)) {
+            if(!isEmptyCell(replacedToNearValue) && !isRisenBall(replacedToNearValue)) {
                 setMatrixValueByPoint(this.matrix, to, replacedToNearValue);
                 setMatrixValueByPoint(this.matrix, replacedToNear, EMPTY_CELL);
                 pushedBack = true;
@@ -102,7 +102,7 @@ export class LogicalField {
     public getCells(): FieldCells {
         return this.matrix.map((row: number[]) => row.map((value: number): CellBall | null => {
             if(isEmptyCell(value))return null;
-            return { type: Math.abs(value), risen: isRisedBall(value) };
+            return { type: Math.abs(value), risen: isRisenBall(value) };
         }));
     }
 
@@ -119,12 +119,12 @@ export class LogicalField {
     }
 
     public getNextBallsTypes(): Array<number> {
-        return this.findUnrisedBallsPoints()
+        return this.findSmallBallsPoints()
             .map((point: Point) => Math.abs(getMatrixValueByPoint(this.matrix, point)));
     }
 
     public isGameOver(): boolean {
-        return findPointsByCondition(this.matrix, (ball: number) => !isRisedBall(ball)).length === 0;
+        return findPointsByCondition(this.matrix, (ball: number) => !isRisenBall(ball)).length === 0;
     }
 
     private step(): StepChanges {
@@ -143,7 +143,7 @@ export class LogicalField {
     }
 
     private riseBalls(): Array<ItemInfo> {
-        return this.findUnrisedBallsPoints()
+        return this.findSmallBallsPoints()
             .map((point: Point) => {
                 const type: number = Math.abs(getMatrixValueByPoint(this.matrix, point));
                 setMatrixValueByPoint(this.matrix, point, type);
@@ -151,8 +151,8 @@ export class LogicalField {
             });
     }
 
-    private findUnrisedBallsPoints(): Array<Point> {
-        return findPointsByCondition(this.matrix, (ball: number) => !isEmptyCell(ball) && !isRisedBall(ball));
+    private findSmallBallsPoints(): Array<Point> {
+        return findPointsByCondition(this.matrix, (ball: number) => !isEmptyCell(ball) && !isRisenBall(ball));
     }
 
     private addNewBalls(): Array<ItemInfo> {
@@ -164,23 +164,27 @@ export class LogicalField {
         });
     }
 
+    /** Collects the lines there are and counts their points. */
     private match(): Array<Array<Point>> {
         const matches: Array<Array<Point>> = findMatches(this.matrix);
         matches.flat().forEach((point: Point) => {
             setMatrixValueByPoint(this.matrix, point, EMPTY_CELL);
         });
+        this.score += scoreForLines(matches);
         return matches;
     }
 
     public backStep(): boolean {
         const lastHistory: string | undefined = this.history.pop();
         if(!lastHistory)return false;
-        this.matrix = fieldCacheToFieldMatrix(lastHistory);
+        const step: HistoryStep = historyStepFromString(lastHistory);
+        this.matrix = step.matrix;
+        this.score = step.score;
         return true;
     }
 
     private saveHistory(): void {
-        this.history.push(fieldMatrixToFieldCache(this.getMatrix()));
+        this.history.push(historyStepToString({ matrix: this.getMatrix(), score: this.score }));
         while(this.history.length > HISTORY_MAX_LENGTH) {
             this.history.shift();
         }

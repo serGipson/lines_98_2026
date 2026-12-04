@@ -1,7 +1,7 @@
 import { addPoints, cloneObject, equalsPoints, multiplePoints } from "../../pureFunctions";
 import { Point } from "../../interfaces";
 import { COUNT_FOR_MATCH, DIAGONAL_DIRECTION, EMPTY_CELL, HORIZONTAL_DIRECTION, VERTICAL_DIRECTION } from "./constants";
-import { getMatrixValueByPoint, isRisedBall } from "./logicFunctions";
+import { getMatrixValueByPoint, isRisenBall } from "./logicFunctions";
 
 export function findMatches(matrix: number[][]): Array<Array<Point>> {
     const matches: Array<Array<Point>> = [];
@@ -9,7 +9,7 @@ export function findMatches(matrix: number[][]): Array<Array<Point>> {
     matrix.forEach((row: number[], y: number) => {
         row.forEach((cell: number, x: number) => {
             const point: Point = { x, y };
-            if(!isRisedBall(cell))return;
+            if(!isRisenBall(cell))return;
             const pointMatches: Array<Point> = findMatchesForPoint(matrix, point);
             if(pointMatches.length > 0)matches.push(pointMatches);
         });

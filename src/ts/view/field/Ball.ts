@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js";
 import { BLUE_ITEM, BROWN_ITEM, GRAY_ITEM, GREEN_ITEM, ORANGE_ITEM, PINK_ITEM, PURPLE_ITEM, RED_ITEM, YELLOW_ITEM } from "../../logic/field/constants";
-import { BALL_RISED_SCALE, BALL_SIZE, BALL_UNRISED_SCALE } from "./constants";
+import { BALL_RISEN_SCALE, BALL_SIZE, BALL_SMALL_SCALE } from "./constants";
 import { Pool } from "../pool";
 import { animBorn, animCollectParts, animRiseFlash, animRipple, animRise, animShake, animWrong, animSqueeze } from "./visualFunctions";
 import { tweens, wait as waitGameTime } from "../../ui/tween";
@@ -69,7 +69,7 @@ export class Ball extends Container {
 
     public rise(visible: boolean = true): void {
         this.change();
-        if(visible)this.scale.set(BALL_RISED_SCALE);
+        if(visible)this.scale.set(BALL_RISEN_SCALE);
     }
 
     public animRise(): Promise<any> {
@@ -78,7 +78,7 @@ export class Ball extends Container {
 
     public unrise(): void {
         tweens.stop(this.scale);
-        this.scale.set(BALL_UNRISED_SCALE);
+        this.scale.set(BALL_SMALL_SCALE);
     }
 
     public async animCollect(wait: number = 0): Promise<void> {

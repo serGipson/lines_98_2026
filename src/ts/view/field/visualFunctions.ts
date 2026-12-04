@@ -15,7 +15,7 @@ import {
     SequenceStep,
     tweens
 } from "../../ui/tween";
-import { BALL_RISED_SCALE, BALL_SIZE, BALL_UNRISED_SCALE, TILE_SIZE } from "./constants";
+import { BALL_RISEN_SCALE, BALL_SIZE, BALL_SMALL_SCALE, TILE_SIZE } from "./constants";
 
 export function animMoveItemByTilesPoints(item: Ball, tilesPoints: Array<Point>): Promise<void> {
     return animMoveItem(item, tilesPoints.map((tilePoint: Point) => tilePointToPosition(tilePoint)));
@@ -52,12 +52,12 @@ export function animRise(item: Container): Promise<boolean> {
     if(!item)return Promise.resolve(false);
     tweens.stop(item.scale);
 
-    const squashed: Point = { x: BALL_UNRISED_SCALE * 1.2, y: BALL_UNRISED_SCALE * .8 };
+    const squashed: Point = { x: BALL_SMALL_SCALE * 1.2, y: BALL_SMALL_SCALE * .8 };
 
-    item.scale.set(BALL_UNRISED_SCALE);
+    item.scale.set(BALL_SMALL_SCALE);
     return sequence(item.scale, [
         [squashed, { duration: SECOND * .15, ease: easeOutQuad }],
-        [{ x: BALL_RISED_SCALE, y: BALL_RISED_SCALE }, { duration: SECOND * 1.2, ease: easeOutElastic }]
+        [{ x: BALL_RISEN_SCALE, y: BALL_RISEN_SCALE }, { duration: SECOND * 1.2, ease: easeOutElastic }]
     ]);
 };
 
@@ -66,7 +66,7 @@ export function animBorn(item: Container): Promise<boolean> {
     tweens.stop(item.scale);
     item.scale.set(0);
     return sequence(item.scale, [
-        [{ x: BALL_UNRISED_SCALE, y: BALL_UNRISED_SCALE }, { duration: SECOND * 1.2, ease: easeOutElastic }]
+        [{ x: BALL_SMALL_SCALE, y: BALL_SMALL_SCALE }, { duration: SECOND * 1.2, ease: easeOutElastic }]
     ]);
 };
 

@@ -62,7 +62,7 @@ export class FieldController {
     constructor(private readonly handlers: FieldControllerHandlers) {
         const view: FieldView = handlers.view;
         this.selection = new FieldSelection({
-            hasRisenBall: (point: Point) => this.logic.isThereRaisedBall(point),
+            hasRisenBall: (point: Point) => this.logic.isThereRisenBall(point),
             tryMove: (from: Point, to: Point) => this.move(from, to),
             clearHighlight: () => view.clearHighlight(),
             highlight: (point: Point) => view.highlight(point),

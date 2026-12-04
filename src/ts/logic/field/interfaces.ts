@@ -1,5 +1,11 @@
 import { Point } from "../../interfaces";
 
+/** A step of the history: the board and the score before a move. */
+export interface HistoryStep {
+    matrix: number[][];
+    score: number;
+};
+
 export interface FieldData {
     score: number;
     matrix: number[][];

@@ -1,6 +1,7 @@
 import { getRndInteger, isBetween } from "../../pureFunctions";
 import { Point } from "../../interfaces";
 import { BALL_TYPES, EMPTY_CELL } from "./constants";
+import { HistoryStep } from "./interfaces";
 
 export function getEmptyMatrix(rows: number, cols: number, emptyValue: number = 0): number[][] {
     return Array.from({ length: rows }, () => Array(cols).fill(emptyValue));
@@ -26,11 +27,11 @@ export function findPointsByCondition(matrix: any[][], condition: (cell: any, x:
     return points;
 };
 
-export function isThereRaisedBall(matrix: number[][], point: Point): boolean {
-    return isRisedBall(getMatrixValueByPoint(matrix, point));
+export function isThereRisenBall(matrix: number[][], point: Point): boolean {
+    return isRisenBall(getMatrixValueByPoint(matrix, point));
 };
 
-export function isRisedBall(cell: number): boolean {
+export function isRisenBall(cell: number): boolean {
     return cell > EMPTY_CELL;
 };
 
@@ -63,10 +64,18 @@ export function findEmptyCellsPoints(matrix: number[][]): Array<Point> {
     return findPointsByCondition(matrix, (cell: number) => isEmptyCell(cell));
 };
 
-export function fieldCacheToFieldMatrix(history: string): number[][] {
-    return JSON.parse(history);
+/** Points for the collected lines: one per ball. */
+export function scoreForLines(lines: Array<Array<Point>>): number {
+    return lines.reduce((sum: number, line: Array<Point>) => sum + line.length, 0);
 };
 
-export function fieldMatrixToFieldCache(fieldMatrix: number[][]): string {
-    return JSON.stringify(fieldMatrix);
+export function historyStepToString(step: HistoryStep): string {
+    return JSON.stringify(step);
+};
+
+export function historyStepFromString(text: string): HistoryStep {
+    const parsed: HistoryStep | number[][] = JSON.parse(text);
+    // Older saves kept only the board; no points were counted then.
+    if(Array.isArray(parsed))return { matrix: parsed, score: 0 };
+    return parsed;
 };

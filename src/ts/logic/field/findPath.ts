@@ -1,6 +1,6 @@
 import { addPoints, equalsPoints } from "../../pureFunctions";
 import { Point } from "../../interfaces";
-import { doesPointExistInMatrix, getMatrixValueByPoint, isRisedBall } from "./logicFunctions";
+import { doesPointExistInMatrix, getMatrixValueByPoint, isRisenBall } from "./logicFunctions";
 
 /** A ball moves one cell right, down, left or up at a time. */
 const DIRECTIONS: Point[] = [
@@ -47,5 +47,5 @@ function pointKey(point: Point): string {
 }
 
 function canStepOnCell(matrix: number[][], point: Point): boolean {
-    return doesPointExistInMatrix(matrix, point) && !isRisedBall(getMatrixValueByPoint(matrix, point));
+    return doesPointExistInMatrix(matrix, point) && !isRisenBall(getMatrixValueByPoint(matrix, point));
 };
