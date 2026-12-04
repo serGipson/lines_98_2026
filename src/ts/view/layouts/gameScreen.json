@@ -1,7 +1,8 @@
 {
     "type": "container",
-    "layout": { "flexDirection": "column" },
+    "layout": { "flexDirection": "column", "alignItems": "center", "justifyContent": "center" },
     "children": [
+        { "id": "TopBar", "type": "container", "preset": "BarHorizontal" },
         {
             "id": "infoPanel",
             "type": "container",
@@ -74,8 +75,8 @@
         {
             "id": "field",
             "type": "field",
-            "layout": { "width": "100%", "flexGrow": 1, "flexBasis": 0 }
+            "layout": { "width": "100%", "objectFit": "contain", "aspectRatio": 1, "alignSelf": "center" }
         },
-        { "id": "BarHorizontal1", "type": "container", "preset": "BarHorizontal" }
+        { "id": "BottomBar", "type": "container", "preset": "BarHorizontal" }
     ]
 }
