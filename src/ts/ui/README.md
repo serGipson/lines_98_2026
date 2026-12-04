@@ -41,8 +41,10 @@ Example: `src/ts/view/layouts/infoPanel.json` (used by `field/InfoPanel.ts`).
 | `rect`       | `color`, `alpha`, `radius`, `borderColor`, `borderWidth`; can hold children, so it is also a panel |
 | `scroll`     | — ; children scroll (drag, wheel) when they don't fit; needs `"overflow": "scroll"` and a size (in a column give it `"flexGrow": 1, "flexBasis": 0`) |
 | `label`      | `text`/`textKey`, `style`, `wrap` (break lines at the box width), `align`; plain PixiJS text, shrinks to fit; `"objectPosition": "center"` centers it |
-| `button`     | `text`/`textKey`, `icon`, `color`, `textColor`, `radius`, `maxFontSize`, `texture`; fills its box (`widgets/UiButton.ts`) |
-| `iconButton` | `icon`, `iconRotation` (degrees), `background`                 |
+| `button`     | `text`/`textKey`, `icon`, `iconRotation` (degrees), `color`, `textColor`, `radius`, `maxFontSize`, `texture`; fills its box (`widgets/UiButton.ts`) |
+
+A round icon button is the base `iconButton` (`presets/iconButton.json`: a `button` with the
+`ui/icon_btn_back` texture, square): `{ "type": "button", "preset": "iconButton", "props": { "icon": "ui/arrow" } }`.
 
 Add a component for every tree with `registerUiComponent(type, factory)`
 (uiComponents.ts) or for one tree with `components` in the options of `buildUi()`.
@@ -144,7 +146,7 @@ pauseOverlay.show();
   format, so git diffs show only what changed; the page isn't reloaded. Closing the page
   with unsaved changes asks first.
 - "+ Add" in the element list adds a component: into the selected container, otherwise right
-  after the selected element. New elements get a free id (`iconButton1`) and the component's
+  after the selected element. New elements get a free id (`button1`) and the component's
   `defaults` (size, props).
 - Drag rows in the list: upper / lower part of a row puts the element before / after it,
   the middle of a container puts it inside. Alt+↑/↓ moves the selected element among its siblings.

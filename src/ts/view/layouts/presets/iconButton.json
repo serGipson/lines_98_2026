@@ -1,0 +1,5 @@
+{
+    "type": "button",
+    "layout": { "aspectRatio": 1 },
+    "props": { "texture": "ui/icon_btn_back" }
+}

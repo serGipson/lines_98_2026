@@ -121,14 +121,8 @@ function updateButton(view: Container, props: UiProps): void {
     });
     button.setBackgroundTexture(readTexture(props.texture));
     button.setIcon(readTexture(props.icon));
-    button.setText(readText(props));
-}
-
-function updateIconButton(view: Container, props: UiProps): void {
-    const button: UiButton = view as UiButton;
-    button.setBackgroundTexture(readTexture(props.background) ?? findTextureByPath("ui/icon_btn_back"));
-    button.setIcon(readTexture(props.icon));
     button.setIconRotation(readNumber(props.iconRotation, 0) * PI / 180);
+    button.setText(readText(props));
 }
 
 const builtInComponents: Record<string, UiComponent> = {
@@ -208,6 +202,7 @@ const builtInComponents: Record<string, UiComponent> = {
         props: [
             ...TEXT_PROPS,
             { name: "icon", kind: "texture", hint: "Icon before the text (alone when there is no text)" },
+            { name: "iconRotation", kind: "angle", hint: "Turn of the icon in degrees" },
             { name: "color", kind: "color", hint: "Background, default #2A92E7" },
             { name: "textColor", kind: "color", hint: "Default #ffffff" },
             { name: "radius", kind: "number", hint: "Corners: 0 square .. .5 round ends; default .3" },
@@ -215,22 +210,6 @@ const builtInComponents: Record<string, UiComponent> = {
             { name: "texture", kind: "texture", hint: "Stretched background image instead of the drawn one" }
         ],
         defaults: { props: { text: "Play" }, layout: { width: 160, height: 56 } }
-    },
-
-    /** Button with only an icon on a background image (a UiButton). */
-    iconButton: {
-        create: (props) => {
-            const button: UiButton = new UiButton();
-            updateIconButton(button, props);
-            return button;
-        },
-        update: updateIconButton,
-        props: [
-            { name: "icon", kind: "texture", hint: "\"ui/arrow\"" },
-            { name: "iconRotation", kind: "angle", hint: "Degrees" },
-            { name: "background", kind: "texture", hint: "Default \"ui/icon_btn_back\"" }
-        ],
-        defaults: { props: { icon: "ui/close" }, layout: { width: 48, height: 48 } }
     }
 };
 

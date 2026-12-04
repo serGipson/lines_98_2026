@@ -21,15 +21,17 @@
             "children": [
                 {
                     "id": "settingsButton",
-                    "type": "iconButton",
+                    "type": "button",
+                    "preset": "iconButton",
                     "props": { "icon": "ui/setting_icon" },
-                    "layout": { "height": "100%", "aspectRatio": 1 }
+                    "layout": { "height": "100%" }
                 },
                 {
                     "id": "cancelButton",
-                    "type": "iconButton",
+                    "type": "button",
+                    "preset": "iconButton",
                     "props": { "icon": "ui/plus", "iconRotation": 45 },
-                    "layout": { "height": "100%", "aspectRatio": 1 }
+                    "layout": { "height": "100%" }
                 }
             ]
         },
@@ -51,9 +53,10 @@
             "children": [
                 {
                     "id": "backStepButton",
-                    "type": "iconButton",
+                    "type": "button",
+                    "preset": "iconButton",
                     "props": { "icon": "ui/arrow" },
-                    "layout": { "height": "100%", "aspectRatio": 1 }
+                    "layout": { "height": "100%" }
                 }
             ]
         }

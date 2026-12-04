@@ -4,7 +4,7 @@ import { cloneWithNewIds, collectIds, contains, findPlace, insertChild, removeCh
 
 function sampleTree(): { root: UiNodeData, bar: UiNodeData, play: UiNodeData, back: UiNodeData } {
     const play: UiNodeData = { id: "play", type: "button" },
-        back: UiNodeData = { id: "back1", type: "iconButton" },
+        back: UiNodeData = { id: "back1", type: "button" },
         bar: UiNodeData = { id: "bar", type: "container", children: [play, back] },
         root: UiNodeData = { type: "container", children: [bar] };
     return { root, bar, play, back };
