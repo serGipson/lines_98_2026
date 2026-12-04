@@ -3,13 +3,14 @@ import adapter from "../../../adapter";
 import { Entry } from "../../../adapterInterfaces";
 import { SECOND } from "../../constants";
 import { analytics } from "../../logic/analytics";
+import { leaderboardRequests } from "../../logic/leaderboardRequests";
 import { LeaderboardDefinition, LEADERBOARDS } from "../../logic/leaderboards";
 import { localization } from "../../logic/localization";
 import { storage } from "../../logic/storages/storage";
 import { getTestLeaderboardEntries, getTestPlayerId } from "../../logic/testLeaderboardEntries";
 import { buildUi, UiTree } from "../../ui/buildUi";
 import { screens, Screen, WINDOWS_LAYER } from "../../ui/screens";
-import { findTextureByPath, scrollToStart } from "../../ui/uiComponents";
+import { findTextureByPath, scrollToItem, scrollToStart } from "../../ui/uiComponents";
 import type { UiNodeData } from "../../ui/uiData";
 import { UiButton } from "../../ui/widgets/UiButton";
 import { sound } from "../audio/sound";
@@ -44,6 +45,8 @@ export class LeaderboardScreen extends Screen {
     protected readonly data: UiNodeData = leaderboardScreenUi as UiNodeData;
 
     private rows: Array<UiTree> = [];
+    /** The player's row among them, if the entries have it. */
+    private playerRow: UiTree | null = null;
     private tabs: Array<LeaderboardTab> = [];
     private selected: LeaderboardDefinition = LEADERBOARDS[0];
     /** The player's id in the entries shown: their row is highlighted. */
@@ -94,10 +97,23 @@ export class LeaderboardScreen extends Screen {
             if(request !== this.request)return;
             this.setStatus(entries.length ? "" : "—");
             entries.forEach((entry: Entry) => this.addRow(entry));
+            this.scrollToPlayer(request);
         } catch(error) {
             if(request !== this.request)return;
             this.setStatus(localization.get("error"));
         }
+    }
+
+    /** The list shows the player's row (in the middle) as soon as the rows have their places. */
+    private scrollToPlayer(request: number): void {
+        const playerRow: UiTree | null = this.playerRow;
+        if(!playerRow)return;
+        // The row's layout event comes in the middle of the layout pass, before the rows under it
+        // have their places; the list's height is known once the pass is over.
+        playerRow.root.once("layout", () => queueMicrotask(() => {
+            if(request !== this.request)return;
+            scrollToItem(this.ui.get<Container>("list"), playerRow.root);
+        }));
     }
 
     /** Where the platform has no leaderboards, dev builds show made-up entries. */
@@ -107,7 +123,7 @@ export class LeaderboardScreen extends Screen {
             return Promise.resolve(getTestLeaderboardEntries(leaderboard));
         }
         this.playerId = adapter.player.getId();
-        return adapter.leaderboards.getEntries(leaderboard.id);
+        return leaderboardRequests.getEntries(leaderboard.id);
     }
 
     private setStatus(text: string): void {
@@ -131,6 +147,7 @@ export class LeaderboardScreen extends Screen {
         row.get<Text>("score").text = String(entry.score);
         if(this.playerId && entry.id === this.playerId) {
             row.get<Sprite>("plate").texture = findTextureByPath("leaderboard/plate_active");
+            this.playerRow = row;
         }
         loadAvatar(row.get<Sprite>("avatar"), entry.avatar);
 
@@ -139,6 +156,7 @@ export class LeaderboardScreen extends Screen {
     }
 
     private clearRows(): void {
+        this.playerRow = null;
         this.rows.splice(0).forEach((row: UiTree) => row.destroy());
     }
 }

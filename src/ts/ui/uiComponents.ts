@@ -54,15 +54,44 @@ export function sizeFromLayout<T extends ResizableView>(view: T): T {
 }
 
 /**
- * Scrolls a "scroll" element back to its start. @pixi/layout keeps the offset in the container's
- * trackpad, which it doesn't expose; its x / y setters stop any running fling too.
+ * The scroll offset of a "scroll" element. @pixi/layout keeps it in the container's trackpad,
+ * which it doesn't expose; its x / y setters stop any running fling too.
  */
+function getScrollTrackpad(view: Container): { x: number, y: number } | null {
+    if(!(view instanceof LayoutContainer))return null;
+    return (view as unknown as { _trackpad?: { x: number, y: number } })._trackpad ?? null;
+}
+
+/** Scrolls a "scroll" element back to its start. */
 export function scrollToStart(view: Container): void {
-    if(!(view instanceof LayoutContainer))return;
-    const trackpad = (view as unknown as { _trackpad?: { x: number, y: number } })._trackpad;
+    const trackpad = getScrollTrackpad(view);
     if(!trackpad)return;
     trackpad.x = 0;
     trackpad.y = 0;
+}
+
+/**
+ * Scrolls a vertical "scroll" element so its item stands in the middle, as far as the content
+ * allows (the first items stay at the top, the last ones at the bottom).
+ * Call it once the whole list has its layout (after the layout pass that placed the item).
+ */
+export function scrollToItem(view: Container, item: Container): void {
+    const trackpad = getScrollTrackpad(view),
+        box = view.layout?.computedLayout,
+        itemBox = item.layout?.computedLayout;
+    if(!trackpad || !box || !itemBox)return;
+    const contentHeight: number = contentParentOf(view).children.reduce((bottom: number, child: Container) => {
+            const childBox = child.layout?.computedLayout;
+            return childBox ? Math.max(bottom, childBox.top + childBox.height) : bottom;
+        }, 0),
+        lowest: number = Math.min(0, box.height - contentHeight),
+        centered: number = box.height * .5 - (itemBox.top + itemBox.height * .5);
+    trackpad.y = Math.min(0, Math.max(lowest, centered));
+}
+
+/** Where the children of a view live: a LayoutContainer (scroll) keeps them in its overflowContainer. */
+export function contentParentOf(view: Container): Container {
+    return view instanceof LayoutContainer ? view.overflowContainer : view;
 }
 
 /** Texture by its path in the UI data, from what the game gave configureUi(). */

@@ -1,8 +1,8 @@
 import { Container } from "pixi.js";
 import type { LayoutStyles } from "@pixi/layout";
-import { LayoutContainer } from "@pixi/layout/components";
 import { Size } from "../interfaces";
 import {
+    contentParentOf,
     getUiComponent,
     toUiComponent,
     UiComponent,
@@ -278,11 +278,6 @@ export class UiTree {
         this.root.destroy({ children: true });
         notify();
     }
-}
-
-/** Where the children of a view live: a LayoutContainer (scroll) keeps them in its overflowContainer. */
-export function contentParentOf(view: Container): Container {
-    return view instanceof LayoutContainer ? view.overflowContainer : view;
 }
 
 /**
