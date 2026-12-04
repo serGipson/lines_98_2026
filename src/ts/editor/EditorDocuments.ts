@@ -62,6 +62,11 @@ export interface AddedElement {
 export class EditorDocuments {
     readonly history: EditHistory = new EditHistory();
     private readonly unsaved: Set<string> = new Set();
+    /**
+     * The text of each edited file as it is on disk (when it was first edited, or last saved):
+     * a file whose data reads the same again (values typed back, undo) has nothing to save.
+     */
+    private readonly savedTexts: Map<string, string> = new Map();
     /** The data of every file edited or made here, by name: saving doesn't need its tree on the stage. */
     private readonly files: Map<string, UiNodeData> = new Map();
     /** Files made here and not written yet. */
@@ -435,7 +440,8 @@ export class EditorDocuments {
         if(!data)return { name, ok: false, message: `${name}: nothing to save` };
         const create: boolean = this.newFiles.has(name),
             isPreset: boolean = name.startsWith(`${PRESET_FOLDER}/`),
-            fileName: string = isPreset ? name.slice(PRESET_FOLDER.length + 1) : name;
+            fileName: string = isPreset ? name.slice(PRESET_FOLDER.length + 1) : name,
+            text: string = formatLayoutJson(data);
 
         try {
             const response: Response = await fetch(SAVE_URL, {
@@ -444,7 +450,7 @@ export class EditorDocuments {
                 body: JSON.stringify({
                     name: fileName,
                     folder: isPreset ? PRESET_FOLDER : undefined,
-                    text: formatLayoutJson(data),
+                    text,
                     create
                 })
             });
@@ -452,6 +458,7 @@ export class EditorDocuments {
             if(!answer.ok)return { name, ok: false, message: `${name}: ${answer.error}` };
             this.unsaved.delete(name);
             this.newFiles.delete(name);
+            this.savedTexts.set(name, text);
             this.notify("save");
             return { name, ok: true, message: `${create ? "Created" : "Saved"} ${answer.file}` };
         } catch(error) {
@@ -461,15 +468,25 @@ export class EditorDocuments {
 
     // Helpers
 
-    /** Runs a command through the history; applying or reverting it marks the document unsaved. */
+    /**
+     * Runs a command through the history; applying or reverting it marks the document unsaved,
+     * unless its data is back to what the file has.
+     */
     private run(name: string, data: UiNodeData, change: DocumentsChange, command: EditCommand): void {
+        if(!this.newFiles.has(name) && !this.savedTexts.has(name))this.savedTexts.set(name, formatLayoutJson(data));
         const touch = (action: () => void) => (): void => {
             action();
             this.files.set(name, data);
-            this.unsaved.add(name);
+            this.updateUnsaved(name, data);
         };
         this.history.run({ ...command, apply: touch(command.apply), revert: touch(command.revert) });
         this.notify(change);
+    }
+
+    private updateUnsaved(name: string, data: UiNodeData): void {
+        const savedText: string | undefined = this.savedTexts.get(name);
+        if(this.newFiles.has(name) || savedText === undefined || formatLayoutJson(data) !== savedText)this.unsaved.add(name);
+        else this.unsaved.delete(name);
     }
 
     private runTree(tree: UiTree, change: DocumentsChange, command: EditCommand): void {
