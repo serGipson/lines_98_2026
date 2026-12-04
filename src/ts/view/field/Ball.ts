@@ -1,30 +1,41 @@
-import { Container, Graphics } from "pixi.js";
+import { Container, Graphics, Sprite } from "pixi.js";
 import { BLUE_ITEM, BROWN_ITEM, GRAY_ITEM, GREEN_ITEM, ORANGE_ITEM, PINK_ITEM, PURPLE_ITEM, RED_ITEM, YELLOW_ITEM } from "../../logic/field/constants";
 import { BALL_RISEN_SCALE, BALL_SIZE, BALL_SMALL_SCALE } from "./constants";
 import { Pool } from "../pool";
 import { animBorn, animCollectParts, animRiseFlash, animRipple, animRise, animShake, animWrong, animSqueeze } from "./visualFunctions";
 import { tweens, wait as waitGameTime } from "../../ui/tween";
 import { RIGHT, SECOND } from "../../constants";
+import { loader } from "../../logic/loader";
+import type { FrameName } from "../../../res/resources";
 
 let changeId: number = 0;
 
-const BALL_COLORS: Record<number, number> = {
-    [RED_ITEM]: 0xFF0000,
-    [BLUE_ITEM]: 0x0000FF,
-    [GREEN_ITEM]: 0x00FF00,
-    [YELLOW_ITEM]: 0xFFFF00,
-    [PURPLE_ITEM]: 0xFF00FF,
-    [ORANGE_ITEM]: 0xFFA500,
-    [PINK_ITEM]: 0xFFC0CB,
-    [BROWN_ITEM]: 0xA52A2A,
-    [GRAY_ITEM]: 0x808080
+interface BallArt {
+    /** Frame of the spritesheet "balls" (origins/images/balls). */
+    frame: FrameName<"balls">;
+    /** Color the frame is multiplied by, for a type that has no art of its own. */
+    tint?: number;
+}
+
+const BALL_ARTS: Record<number, BallArt> = {
+    [RED_ITEM]: { frame: "ball_red" },
+    [BLUE_ITEM]: { frame: "ball_blue" },
+    [GREEN_ITEM]: { frame: "ball_green" },
+    [YELLOW_ITEM]: { frame: "ball_yellow" },
+    [PURPLE_ITEM]: { frame: "ball_purple" },
+    [ORANGE_ITEM]: { frame: "ball_orange" },
+    [PINK_ITEM]: { frame: "ball_pink" },
+    // No brown art yet: the gray one, tinted.
+    [BROWN_ITEM]: { frame: "ball_gray", tint: 0xC08050 },
+    [GRAY_ITEM]: { frame: "ball_gray" }
 };
 
 export class Ball extends Container {
     private type: number = RED_ITEM;
 
     private wrap: Container = new Container();
-    private graphics: Graphics = new Graphics();
+    private art: Sprite = new Sprite({ anchor: .5 });
+    /** White circle over the art; collecting the ball fades it in. */
     private flash: Graphics = new Graphics();
 
     private changeId: number = 0;
@@ -34,25 +45,27 @@ export class Ball extends Container {
 
     constructor() {
         super();
-        this.wrap.addChild(this.graphics, this.flash);
+        this.wrap.addChild(this.art, this.flash);
         this.addChild(this.wrap);
         this.clean();
     }
 
     public setType(type: number): void {
         this.type = type;
-        this.redrawGraphics();
+        this.redraw();
     }
 
     /** Size of the ball when it is fully risen (the field's balls are BALL_SIZE). */
     public setDiameter(diameter: number): void {
         this.diameter = diameter;
-        this.redrawGraphics();
+        this.redraw();
     }
 
-    private redrawGraphics(): void {
-        this.graphics.clear();
-        this.graphics.circle(0, 0, .5 * this.diameter).fill({ color: BALL_COLORS[this.type], alpha: 1 });
+    private redraw(): void {
+        const art: BallArt = BALL_ARTS[this.type] ?? BALL_ARTS[RED_ITEM];
+        this.art.texture = loader.getTexture("balls", art.frame);
+        this.art.tint = art.tint ?? 0xffffff;
+        this.art.setSize(this.diameter);
 
         this.flash.clear();
         this.flash.circle(0, 0, .5 * this.diameter).fill({ color: 0xffffff, alpha: 1 });
@@ -108,7 +121,7 @@ export class Ball extends Container {
         this.unrise();
         this.diameter = BALL_SIZE;
         this.type = RED_ITEM;
-        this.redrawGraphics();
+        this.redraw();
         this.wrap.scale.set(1);
         this.wrap.position.set(0);
         this.flash.visible = false;
