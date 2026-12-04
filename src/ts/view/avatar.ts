@@ -1,31 +1,32 @@
-import { Assets, Sprite, Texture } from "pixi.js";
+import { Assets, Texture } from "pixi.js";
 import adapter from "../../adapter";
 import { DEFAULT_AVATAR, getChosenAvatar } from "../logic/playerAvatar";
 import { findTextureByPath } from "../ui/uiComponents";
+import type { UiAvatar } from "../ui/widgets/UiAvatar";
+
+/** A player's picture from the platform (a url); rejects when it can't be loaded. */
+export function loadAvatarTexture(url: string): Promise<Texture> {
+    return Assets.load<Texture>({ alias: url, src: url, loadParser: "loadTextures" });
+}
 
 /**
- * Shows a player's picture from the platform (a url) in the sprite once it loads.
- * With no url, or when it fails to load (or `isWanted` says no by then), the sprite keeps its texture.
+ * Shows a player's picture from the platform (a url) in the avatar once it loads.
+ * With no url, or when it fails to load (or `isWanted` says no by then), the avatar keeps its picture.
  */
-export function loadAvatar(sprite: Sprite, url: string, isWanted: () => boolean = () => true): void {
+export function loadAvatar(avatar: UiAvatar, url: string, isWanted: () => boolean = () => true): void {
     if(!url)return;
-    Assets.load<Texture>({ alias: url, src: url, loadParser: "loadTextures" })
+    loadAvatarTexture(url)
         .then((texture: Texture) => {
-            if(sprite.destroyed || !isWanted())return;
-            setTexture(sprite, texture);
+            if(avatar.destroyed || !isWanted())return;
+            avatar.setTexture(texture);
         })
         .catch(() => {});
 }
 
 /** The current player's avatar: the one they chose, else their platform picture, else the default one. */
-export function showPlayerAvatar(sprite: Sprite): void {
+export function showPlayerAvatar(avatar: UiAvatar): void {
     const chosen = getChosenAvatar();
-    setTexture(sprite, findTextureByPath(`avatars/${chosen ?? DEFAULT_AVATAR}`));
+    avatar.setTexture(findTextureByPath(`avatars/${chosen ?? DEFAULT_AVATAR}`));
     // A choice made while the picture loads wins over it.
-    if(!chosen)loadAvatar(sprite, adapter.player.getAvatar(), () => !getChosenAvatar());
-}
-
-function setTexture(sprite: Sprite, texture: Texture): void {
-    sprite.texture = texture;
-    sprite.layout?.forceUpdate();
+    if(!chosen)loadAvatar(avatar, adapter.player.getAvatar(), () => !getChosenAvatar());
 }

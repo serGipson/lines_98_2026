@@ -1,7 +1,7 @@
-import { Container, Sprite, Text } from "pixi.js";
+import { Container, Text, Texture } from "pixi.js";
 import adapter from "../../../adapter";
 import { localization } from "../../logic/localization";
-import { AvatarName, chooseAvatar, getChosenAvatar, PLAYER_AVATARS } from "../../logic/playerAvatar";
+import { AvatarName, chooseAvatar, DEFAULT_AVATAR, getChosenAvatar, PLAYER_AVATARS } from "../../logic/playerAvatar";
 import { getBestScore } from "../../logic/score";
 import { storage } from "../../logic/storages/storage";
 import { TOTAL_SCORE_STORAGE_KEY } from "../../logic/storages/storageItems";
@@ -10,8 +10,9 @@ import { screens, Screen, WINDOWS_LAYER } from "../../ui/screens";
 import { findTextureByPath } from "../../ui/uiComponents";
 import type { UiNodeData } from "../../ui/uiData";
 import { tween, tweens } from "../../ui/tween";
+import { UiAvatar } from "../../ui/widgets/UiAvatar";
 import { UiButton } from "../../ui/widgets/UiButton";
-import { loadAvatar, showPlayerAvatar } from "../avatar";
+import { loadAvatar, loadAvatarTexture, showPlayerAvatar } from "../avatar";
 import avatarOptionUi from "../layouts/avatarOption.json";
 import playerScreenUi from "../layouts/playerScreen.json";
 
@@ -31,14 +32,16 @@ export interface PlayerInfo {
 const SELECTED_OPTION_COLOR: number = 0x3de58b;
 
 interface AvatarOption {
-    name: AvatarName;
+    /** null: the player's picture from the platform. */
+    name: AvatarName | null;
     button: UiButton;
     color: number;
 }
 
 /**
  * A player's avatar, name, best score and total score (see layouts/playerScreen.json).
- * The current player has a button by the avatar that shows the avatars they can choose from.
+ * The current player has a button by the avatar that shows the avatars they can choose from:
+ * their platform picture first (if the platform has one), then the game's avatars.
  */
 export class PlayerScreen extends Screen<PlayerInfo> {
     public static readonly layer: string = WINDOWS_LAYER;
@@ -51,14 +54,36 @@ export class PlayerScreen extends Screen<PlayerInfo> {
     protected onCreate(): void {
         this.ui.get<UiButton>("closeButton").setCallback(() => this.close());
         this.ui.get<UiButton>("editAvatarButton").setCallback(() => this.showPicker(!this.isPickerShown()));
-        const row: Container = this.ui.get<Container>("avatarOptions");
-        this.options = PLAYER_AVATARS.map((name: AvatarName) => {
-            const button: UiButton = buildUi(avatarOptionUi as UiNodeData, { name: "avatarOption" }).root as UiButton;
-            button.setIcon(findTextureByPath(`avatars/${name}`));
-            button.setCallback(() => this.choose(name));
+        PLAYER_AVATARS.forEach((name: AvatarName) => this.addOption(name, findTextureByPath(`avatars/${name}`)));
+        this.addPlatformOption();
+    }
+
+    private addOption(name: AvatarName | null, texture: Texture, first: boolean = false): void {
+        const row: Container = this.ui.get<Container>("avatarOptions"),
+            button: UiButton = buildUi(avatarOptionUi as UiNodeData, { name: "avatarOption" }).root as UiButton,
+            option: AvatarOption = { name, button, color: button.getStyle().color };
+        button.setIcon(texture);
+        button.setCallback(() => this.choose(name));
+        if(first) {
+            row.addChildAt(button, 0);
+            this.options.unshift(option);
+        } else {
             row.addChild(button);
-            return { name, button, color: button.getStyle().color };
-        });
+            this.options.push(option);
+        }
+    }
+
+    /** The player's platform picture leads the options once it loads; without one there is no such option. */
+    private addPlatformOption(): void {
+        const url: string = adapter.player.getAvatar();
+        if(!url)return;
+        loadAvatarTexture(url)
+            .then((texture: Texture) => {
+                if(this.ui.root.destroyed)return;
+                this.addOption(null, texture, true);
+                this.showChosenOption();
+            })
+            .catch(() => {});
     }
 
     protected onOpen(player: PlayerInfo): void {
@@ -70,22 +95,26 @@ export class PlayerScreen extends Screen<PlayerInfo> {
         setShown(this.ui.get<Container>("editAvatarButton"), player.isCurrent);
         this.showPicker(false);
 
-        const avatar: Sprite = this.ui.get<Sprite>("avatar");
+        const avatar: UiAvatar = this.ui.get<UiAvatar>("avatar");
         if(player.isCurrent) {
             showPlayerAvatar(avatar);
             this.showChosenOption();
         } else {
-            avatar.texture = findTextureByPath("avatars/avatar_def");
+            avatar.setTexture(findTextureByPath(`avatars/${DEFAULT_AVATAR}`));
             loadAvatar(avatar, player.avatar);
         }
     }
 
-    private choose(name: AvatarName): void {
+    private choose(name: AvatarName | null): void {
         if(!this.isCurrent)return;
         chooseAvatar(name);
-        showPlayerAvatar(this.ui.get<Sprite>("avatar"));
+        showPlayerAvatar(this.ui.get<UiAvatar>("avatar"));
         this.showChosenOption();
         this.showPicker(false);
+    }
+
+    private hasPlatformOption(): boolean {
+        return this.options.some((option: AvatarOption) => option.name === null);
     }
 
     private isPickerShown(): boolean {
@@ -102,8 +131,9 @@ export class PlayerScreen extends Screen<PlayerInfo> {
         tween(picker, { alpha: 1 }, { duration: 200 });
     }
 
+    /** The option of the avatar shown: with no choice, the platform picture, or the default avatar without one. */
     private showChosenOption(): void {
-        const chosen: AvatarName | null = getChosenAvatar();
+        const chosen: AvatarName | null = getChosenAvatar() ?? (this.hasPlatformOption() ? null : DEFAULT_AVATAR);
         this.options.forEach((option: AvatarOption) => option.button.setStyle({
             color: option.name === chosen ? SELECTED_OPTION_COLOR : option.color
         }));

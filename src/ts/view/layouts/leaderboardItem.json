@@ -55,9 +55,9 @@
         },
         {
             "id": "avatar",
-            "type": "sprite",
+            "type": "avatar",
             "props": { "texture": "avatars/avatar_def" },
-            "layout": { "width": 48, "height": 48, "objectFit": "cover", "flexShrink": 0 }
+            "layout": { "width": 48, "height": 48, "flexShrink": 0 }
         },
         {
             "id": "name",

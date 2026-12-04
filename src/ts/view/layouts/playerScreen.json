@@ -53,9 +53,9 @@
                     "children": [
                         {
                             "id": "avatar",
-                            "type": "sprite",
+                            "type": "avatar",
                             "props": { "texture": "avatars/avatar_def" },
-                            "layout": { "width": "100%", "height": "100%", "objectFit": "contain" }
+                            "layout": { "width": "100%", "height": "100%" }
                         },
                         {
                             "id": "editAvatarButton",

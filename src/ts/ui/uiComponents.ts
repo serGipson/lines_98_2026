@@ -5,6 +5,7 @@ import { PI } from "../constants";
 import { toTextStyleOptions } from "./textStyle";
 import type { UiNodeData, UiProps } from "./uiData";
 import { UiButton } from "./widgets/UiButton";
+import { UiAvatar } from "./widgets/UiAvatar";
 import { UiRect } from "./widgets/UiRect";
 import { getUiResources } from "./uiResources";
 
@@ -163,6 +164,7 @@ function updateButton(view: Container, props: UiProps): void {
     button.setBackgroundTexture(readTexture(props.texture));
     button.setIcon(readTexture(props.icon));
     button.setIconRotation(readNumber(props.iconRotation, 0) * PI / 180);
+    button.setIconRound(props.iconRound === true);
     button.setText(readText(props));
 }
 
@@ -182,6 +184,18 @@ const builtInComponents: Record<string, UiComponent> = {
         },
         props: [{ name: "texture", kind: "texture", hint: "\"ui/frame\" (spritesheet/frame) or \"image\"; empty = set by code" }],
         defaults: { props: { texture: "ui/icon_btn_back" }, layout: { width: 64, height: 64, objectFit: "contain" } }
+    },
+
+    /** Picture cut to a circle in the middle of its box, covering it (avatars). */
+    avatar: {
+        create: (props) => {
+            const avatar: UiAvatar = new UiAvatar();
+            avatar.setTexture(readTexture(props.texture));
+            return avatar;
+        },
+        update: (view, props) => (view as UiAvatar).setTexture(readTexture(props.texture)),
+        props: [{ name: "texture", kind: "texture", hint: "\"avatars/avatar_def\"; empty = set by code" }],
+        defaults: { props: { texture: "avatars/avatar_def" }, layout: { width: 64, height: 64 } }
     },
 
     /**
@@ -244,6 +258,7 @@ const builtInComponents: Record<string, UiComponent> = {
             ...TEXT_PROPS,
             { name: "icon", kind: "texture", hint: "Icon before the text (alone when there is no text)" },
             { name: "iconRotation", kind: "angle", hint: "Turn of the icon in degrees" },
+            { name: "iconRound", kind: "json", hint: "true: the icon is cut to a circle (avatars)" },
             { name: "color", kind: "color", hint: "Background, default #2A92E7" },
             { name: "textColor", kind: "color", hint: "Default #ffffff" },
             { name: "radius", kind: "number", hint: "Corners: 0 square .. .5 round ends; default .3" },

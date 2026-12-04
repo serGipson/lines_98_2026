@@ -38,6 +38,9 @@ export class UiButton extends Container {
     private readonly background: Graphics = new Graphics();
     private readonly backgroundSprite: Sprite = new Sprite();
     private readonly icon: Sprite = new Sprite();
+    /** Cuts the icon to a circle when it is round (setIconRound). */
+    private readonly iconMask: Graphics = new Graphics();
+    private iconRound: boolean = false;
     private readonly caption: Text = new Text({ text: "", style: { fontFamily: "main", fontWeight: "bold", fill: 0xffffff } });
 
     private style: UiButtonStyle = { ...DEFAULT_STYLE };
@@ -53,7 +56,8 @@ export class UiButton extends Container {
         this.icon.anchor.set(.5);
         this.icon.visible = false;
         this.caption.anchor.set(.5);
-        this.content.addChild(this.background, this.backgroundSprite, this.icon, this.caption);
+        this.iconMask.visible = false;
+        this.content.addChild(this.background, this.backgroundSprite, this.icon, this.iconMask, this.caption);
         this.addChild(this.content);
 
         this.eventMode = "static";
@@ -85,6 +89,17 @@ export class UiButton extends Container {
     public setIcon(texture: Texture | null): void {
         this.icon.texture = texture ?? Texture.EMPTY;
         this.icon.visible = !!texture && texture !== Texture.EMPTY;
+        this.redraw();
+    }
+
+    /**
+     * A round icon fills a circle as high as the icon: a picture of any proportions is scaled
+     * to cover it and cut to it (avatars).
+     */
+    public setIconRound(round: boolean): void {
+        this.iconRound = round;
+        this.icon.mask = round ? this.iconMask : null;
+        this.iconMask.visible = round;
         this.redraw();
     }
 
@@ -183,13 +198,17 @@ export class UiButton extends Container {
             availableHeight: number = height - padding * 2,
             hasText: boolean = this.caption.text.length > 0;
 
-        let iconWidth: number = 0;
+        /** Width the icon takes (a round one: its circle); iconWidth adds the gap to the text. */
+        let iconSize: number = 0;
         if(this.icon.visible) {
-            const iconHeight: number = availableHeight * (hasText ? .9 : 1);
-            this.icon.scale.set(1);
-            this.icon.scale.set(iconHeight / Math.max(1, this.icon.texture.height));
-            iconWidth = this.icon.width;
+            const iconHeight: number = availableHeight * (hasText ? .9 : 1),
+                texture: Texture = this.icon.texture,
+                // A round icon covers its circle with the shorter side of the picture.
+                fitSide: number = this.iconRound ? Math.min(texture.width, texture.height) : texture.height;
+            this.icon.scale.set(iconHeight / Math.max(1, fitSide));
+            iconSize = this.iconRound ? iconHeight : this.icon.width;
         }
+        let iconWidth: number = iconSize;
 
         let textWidth: number = 0;
         if(hasText) {
@@ -205,7 +224,8 @@ export class UiButton extends Container {
 
         const totalWidth: number = iconWidth + textWidth,
             startX: number = -totalWidth * .5;
-        this.icon.position.set(startX + (this.icon.visible ? this.icon.width * .5 : 0), centerY);
+        this.icon.position.set(startX + iconSize * .5, centerY);
+        if(this.iconRound)this.iconMask.clear().circle(this.icon.x, this.icon.y, iconSize * .5).fill(0xffffff);
         this.caption.position.set(startX + iconWidth + textWidth * .5, centerY);
     }
 }

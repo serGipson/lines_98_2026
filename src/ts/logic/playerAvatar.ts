@@ -15,9 +15,12 @@ export function getChosenAvatar(): AvatarName | null {
     return (PLAYER_AVATARS as ReadonlyArray<string>).includes(name) ? name as AvatarName : null;
 }
 
-/** Keeps the player's choice; listeners of storage.events (PLAYER_AVATAR_STORAGE_KEY) hear about it. */
-export function chooseAvatar(name: AvatarName): void {
+/**
+ * Keeps the player's choice: one of PLAYER_AVATARS, or null for their platform picture (no choice).
+ * Listeners of storage.events (PLAYER_AVATAR_STORAGE_KEY) hear about it.
+ */
+export function chooseAvatar(name: AvatarName | null): void {
     if(getChosenAvatar() === name)return;
-    storage.set(PLAYER_AVATAR_STORAGE_KEY, name);
+    storage.set(PLAYER_AVATAR_STORAGE_KEY, name ?? "");
     storage.save();
 }

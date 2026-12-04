@@ -1,9 +1,10 @@
-import { Container, Sprite } from "pixi.js";
+import { Container } from "pixi.js";
 import { storage } from "../../logic/storages/storage";
 import { PLAYER_AVATAR_STORAGE_KEY } from "../../logic/storages/storageItems";
 import { GAME_LAYER, Screen, screens } from "../../ui/screens";
 import type { UiComponent, UiComponentFactory } from "../../ui/uiComponents";
 import type { UiNodeData } from "../../ui/uiData";
+import { UiAvatar } from "../../ui/widgets/UiAvatar";
 import { UiButton } from "../../ui/widgets/UiButton";
 import { showPlayerAvatar } from "../avatar";
 import { AchievementsScreen } from "./AchievementsScreen";
@@ -41,7 +42,7 @@ export class MainScreen extends Screen {
 
     /** The player's avatar (their choice or platform picture); a tap opens the player window. */
     private initAvatar(): void {
-        const avatar: Sprite = this.ui.get<Sprite>("avatar"),
+        const avatar: UiAvatar = this.ui.get<UiAvatar>("avatar"),
             avatarBox: Container = this.ui.get<Container>("avatarBox");
         showPlayerAvatar(avatar);
         storage.events.on(PLAYER_AVATAR_STORAGE_KEY, () => showPlayerAvatar(avatar));

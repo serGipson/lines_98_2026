@@ -11,6 +11,7 @@ import { buildUi, UiTree } from "../../ui/buildUi";
 import { screens, Screen, WINDOWS_LAYER } from "../../ui/screens";
 import { findTextureByPath, scrollToItem, scrollToStart } from "../../ui/uiComponents";
 import type { UiNodeData } from "../../ui/uiData";
+import { UiAvatar } from "../../ui/widgets/UiAvatar";
 import { UiButton } from "../../ui/widgets/UiButton";
 import { sound } from "../audio/sound";
 import { loadAvatar, showPlayerAvatar } from "../avatar";
@@ -139,7 +140,7 @@ export class LeaderboardScreen extends Screen {
         if(hasMedal)medal.texture = findTextureByPath(`leaderboard/medal_${entry.rank}`);
         row.get<Text>("name").text = entry.title || localization.get("def_player_name");
         row.get<Text>("score").text = String(entry.score);
-        const avatar: Sprite = row.get<Sprite>("avatar");
+        const avatar: UiAvatar = row.get<UiAvatar>("avatar");
         if(this.playerId && entry.id === this.playerId) {
             row.get<Sprite>("plate").texture = findTextureByPath("leaderboard/plate_active");
             this.playerRow = row;

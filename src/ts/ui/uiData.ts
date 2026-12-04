@@ -10,7 +10,7 @@ export type UiProps = Record<string, unknown>;
 export interface UiNodeData {
     /** Name the code finds the element by: tree.get("settingsButton"). */
     id?: string;
-    /** Registered component type: "container", "sprite", "rect", "label", "button", "scroll", or a custom one. */
+    /** Registered component type: "container", "sprite", "avatar", "rect", "label", "button", "scroll", or a custom one. */
     type: string;
     /**
      * Name of a component (src/ts/view/layouts/presets/<name>.json, see uiPresets.ts):
