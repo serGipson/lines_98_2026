@@ -10,9 +10,10 @@ import { getLayoutNames } from "./layoutFiles";
 import { checkNewLayoutName } from "./layoutNames";
 import { canHoldChildren, contains, DataPlace, findPlace } from "./uiDataEdits";
 import { createElement, createOption } from "./editorHost";
+import { setButtonIcon, wrapSelectWithIcon } from "./icons";
 
 const INDENT: number = 14;
-/** Values of the "+ Add" list that are components, not built-in types. */
+/** Values of the "Add element" list that are components, not built-in types. */
 const PRESET_OPTION: string = "preset:";
 
 type DropZone = "before" | "after" | "inside";
@@ -39,9 +40,9 @@ export interface TreePanelActions {
 
 /**
  * Left panel: every built UI tree with its elements. Hover and click pick elements,
- * "+ Add" puts a new one in, rows can be dragged to another place. The arrows fold
+ * "Add element" puts a new one in, rows can be dragged to another place. The arrows fold
  * an element's children (or a whole tree) away; Alt + click folds or unfolds all levels.
- * "+ File" makes a new layout file, "Open" shows a file the game isn't showing.
+ * "New" makes a new layout file, "Open file" shows a file the game isn't showing.
  */
 export class TreePanel {
     readonly element: HTMLDivElement = createElement("div");
@@ -70,7 +71,7 @@ export class TreePanel {
         this.documents = documents;
         this.actions = actions;
         this.element.className = "ui-editor-panel ui-editor-tree";
-        this.element.append(this.createTitle(), this.createFileBar(), this.createComponentBar(), this.newFileForm, this.list);
+        this.element.append(this.createHeader(), this.list);
         this.initNewFileForm();
 
         this.list.addEventListener("pointerleave", () => this.state.setHovered(null));
@@ -81,10 +82,24 @@ export class TreePanel {
         this.render();
     }
 
-    private createTitle(): HTMLElement {
-        const title: HTMLDivElement = createElement("div"),
-            add: HTMLSelectElement = this.addSelect;
+    /**
+     * Stays at the top while the list scrolls: the title, files, components, then adding
+     * an element (last, right above the list it adds to).
+     */
+    private createHeader(): HTMLElement {
+        const header: HTMLDivElement = createElement("div"),
+            title: HTMLDivElement = createElement("div");
+        header.className = "ui-editor-tree-header";
         title.className = "ui-editor-panel-title ui-editor-tree-title";
+        title.textContent = "Elements";
+        header.append(title, this.createFileBar(), this.createComponentBar(), this.newFileForm, this.createAddBar());
+        return header;
+    }
+
+    private createAddBar(): HTMLElement {
+        const bar: HTMLDivElement = createElement("div"),
+            add: HTMLSelectElement = this.addSelect;
+        bar.className = "ui-editor-file-bar ui-editor-add-bar";
 
         add.className = "ui-editor-add";
         add.title = "Add an element: into the selected container, or after the selected element";
@@ -96,8 +111,8 @@ export class TreePanel {
         });
         this.updateAddSelect();
 
-        title.append("Elements", add);
-        return title;
+        bar.append(wrapSelectWithIcon(add, "addElement"));
+        return bar;
     }
 
     /** Built-in element types, then the components (a new component shows up here at once). */
@@ -105,7 +120,7 @@ export class TreePanel {
         const add: HTMLSelectElement = this.addSelect,
             types: HTMLOptGroupElement = createElement("optgroup"),
             presets: Array<string> = getUiPresetNames();
-        add.replaceChildren(createOption("+ Add", ""));
+        add.replaceChildren(createOption("Add element…", ""));
         types.label = "Built-in";
         getUiComponentTypes().forEach((type) => types.append(createOption(type, type)));
         add.append(types);
@@ -116,7 +131,7 @@ export class TreePanel {
         add.append(components);
     }
 
-    /** "+ Component" and "Open component": components are edited alone, instead of the game. */
+    /** "New" (component) and "Open component": components are edited alone, instead of the game. */
     private createComponentBar(): HTMLElement {
         const bar: HTMLDivElement = createElement("div"),
             create: HTMLButtonElement = createElement("button");
@@ -124,7 +139,7 @@ export class TreePanel {
 
         create.type = "button";
         create.className = "ui-editor-file-button";
-        create.textContent = "+ Component";
+        setButtonIcon(create, "newComponent", "New");
         create.title = "Make a new component in src/ts/view/layouts/presets and show it alone";
         create.addEventListener("click", () => this.showNewFileForm("component"));
 
@@ -135,7 +150,7 @@ export class TreePanel {
             this.openComponentSelect.value = "";
         });
 
-        bar.append(create, this.openComponentSelect);
+        bar.append(create, wrapSelectWithIcon(this.openComponentSelect, "openComponent"));
         return bar;
     }
 
@@ -147,7 +162,7 @@ export class TreePanel {
         this.openComponentSelect.disabled = !names.length;
     }
 
-    /** "+ File" and "Open": the files, not the elements. */
+    /** "New" (file) and "Open file": the files, not the elements. */
     private createFileBar(): HTMLElement {
         const bar: HTMLDivElement = createElement("div"),
             create: HTMLButtonElement = createElement("button");
@@ -155,7 +170,7 @@ export class TreePanel {
 
         create.type = "button";
         create.className = "ui-editor-file-button";
-        create.textContent = "+ File";
+        setButtonIcon(create, "newFile", "New");
         create.title = "Make a new layout file in src/ts/view/layouts";
         create.addEventListener("click", () => this.showNewFileForm("file"));
 
@@ -166,7 +181,7 @@ export class TreePanel {
             this.openSelect.value = "";
         });
 
-        bar.append(create, this.openSelect);
+        bar.append(create, wrapSelectWithIcon(this.openSelect, "openFile"));
         return bar;
     }
 

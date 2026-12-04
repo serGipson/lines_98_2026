@@ -157,7 +157,7 @@ function createActions(
         if(selected)attempt(() => edit(selected));
     };
 
-    /** Shows a file over the game and selects its root, so "+ Add" puts elements into it. */
+    /** Shows a file over the game and selects its root, so "Add element" puts elements into it. */
     const show = (name: string, data: UiNodeData): void => {
         closeComponent();
         const tree: UiTree = preview.open(name, data);

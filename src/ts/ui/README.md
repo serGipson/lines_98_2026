@@ -159,7 +159,7 @@ Dev builds only: production builds have neither the page nor the editor's code.
 - Save (Ctrl+S / Cmd+S) writes `src/ts/view/layouts/<name>.json` in the same hand-written
   format, so git diffs show only what changed; the page isn't reloaded. Closing the page
   with unsaved changes asks first.
-- "+ Add" in the element list adds a component: into the selected container, otherwise right
+- "Add element" in the element list adds a component: into the selected container, otherwise right
   after the selected element. New elements get a free id (`button1`) and the component's
   `defaults` (size, props).
 - Drag rows in the list: upper / lower part of a row puts the element before / after it,
@@ -176,9 +176,9 @@ Dev builds only: production builds have neither the page nor the editor's code.
   top, ↺ goes back to the component. Its children are listed dimmed and are read-only there.
   "Detach" copies the component's values and children into the element. "Make component"
   turns an element (with its children) into a new component (the name is checked like a file
-  name; the code then finds the children as `element.child`). "+ Add" lists "Built-in" types
+  name; the code then finds the children as `element.child`). "Add element" lists "Built-in" types
   and "Components".
-- Component workspace: "+ Component" makes a new one, "Open component…" (or "Open" in the
+- Component workspace: "New" next to "Open component…" makes a new one, "Open component…" (or "Open" in the
   inspector) shows one alone instead of the game, in an area on a checkerboard. Set the area
   (roughly the box the component gets in a screen) in the toolbar fields or drag its handles;
   a double click on a handle resets it. Edit it like a screen: add elements and other

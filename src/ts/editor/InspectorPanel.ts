@@ -258,7 +258,7 @@ export class InspectorPanel {
                 childIds: Array<string> = [...collectIds({ type: data.type, children: data.children })];
             this.attempt(() => {
                 this.documents.makePreset(selected, name);
-                this.actions.report(`Component ${name} made: add it with "+ Add", Save writes the file`, false);
+                this.actions.report(`Component ${name} made: add it with "Add element", Save writes the file`, false);
                 if(childIds.length && data.id) {
                     this.showNotice(`The code finds its children as ${childIds.map((id) => `"${data.id}.${id}"`).join(", ")} now.`);
                 }

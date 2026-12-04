@@ -621,8 +621,8 @@ select.ui-editor-input {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding-top: 5px;
-    padding-bottom: 5px;
+    padding-top: 8px;
+    padding-bottom: 6px;
 }
 
 .ui-editor .ui-editor-add {
@@ -756,11 +756,33 @@ select.ui-editor-input {
     border-color: var(--editor-selected);
 }
 
-/* "+ File" and "Open" under the panel title. */
+/* The top of the element list: title, files, components and adding an element; stays while the list scrolls */
+.ui-editor-tree-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--editor-background);
+    border-bottom: 1px solid var(--editor-line);
+}
+
+.ui-editor-tree-header .ui-editor-panel-title {
+    position: static;
+    border-bottom: 0;
+}
+
+/* "File" and "Open file", "Component" and "Open component", "Add element" */
 .ui-editor-file-bar {
     display: flex;
     gap: 6px;
     padding: 0 12px 6px;
+}
+
+/* Adding an element goes last, a bit apart from the files and components */
+.ui-editor-add-bar {
+    margin-top: 2px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-top: 1px solid var(--editor-line);
 }
 
 .ui-editor .ui-editor-file-button {
@@ -768,9 +790,45 @@ select.ui-editor-input {
     font-size: 11px;
 }
 
-.ui-editor-file-bar .ui-editor-add {
+.ui-editor-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ui-editor button.has-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+/* A select with an icon at its left */
+.ui-editor-icon-select {
+    position: relative;
+    display: flex;
     flex: 1;
     min-width: 0;
+}
+
+.ui-editor-icon-select .ui-editor-icon {
+    position: absolute;
+    left: 7px;
+    top: 50%;
+    margin-top: -7px;
+    color: var(--editor-muted);
+    pointer-events: none;
+}
+
+.ui-editor .ui-editor-icon-select .ui-editor-add {
+    flex: 1;
+    min-width: 0;
+    padding-left: 26px;
 }
 
 .ui-editor-new-file {
