@@ -60,7 +60,7 @@ export class AchievementsScreen extends Screen {
 
         row.get<Text>("title").text = info.title;
         row.get<Text>("description").text = info.description;
-        row.get<Text>("progress").text = `${Math.min(info.progress, info.target)} / ${info.target}`;
+        this.showProgress(row, info);
 
         const coins: CountedType | undefined = info.prize.find((good) => good.type === COINS_CURRENCY_TYPE),
             prize: Container = row.get<Container>("prize");
@@ -71,6 +71,23 @@ export class AchievementsScreen extends Screen {
             canGet: boolean = info.status === ACHIVE_STATUS_COMPLETED;
         button.visible = canGet;
         button.setCallback(canGet ? () => this.receive(info.key, button) : null);
+    }
+
+    /** The bar fills to the share done; the numbers stand on it. Once the prize is taken there is no bar. */
+    private showProgress(row: UiTree, info: AchiveInfo): void {
+        const bar: Container = row.get<Container>("progressBar"),
+            shown: boolean = info.status !== ACHIVE_STATUS_CLAIMED;
+        bar.visible = shown;
+        bar.layout = { display: shown ? "flex" : "none" };
+        if(!shown)return;
+
+        const done: number = Math.max(0, Math.min(info.progress, info.target)),
+            share: number = info.target > 0 ? done / info.target : 1,
+            fill: Container = row.get<Container>("progressFill");
+        row.get<Text>("progress").text = `${done} / ${info.target}`;
+        // Nothing done shows no fill; a little shows at least a round dot (minWidth in the layout).
+        fill.visible = share > 0;
+        fill.layout = { width: `${share * 100}%` };
     }
 
     private async receive(key: string, button: UiButton): Promise<void> {

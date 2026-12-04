@@ -47,6 +47,8 @@ function setup() {
         },
         showNextBalls: (types: Array<number>) => calls.push(`nextBalls ${types.join(",")}`),
         showScore: () => {},
+        collected: (count: number, afterGrowth: boolean) =>
+            calls.push(`collected ${count}${afterGrowth ? " after growth" : ""}`),
         save: (data: FieldData | null) => saves.push(data),
         wait: (milliseconds: number) => new Promise((resolve) => waits.push({ milliseconds, resolve })),
     });
@@ -83,6 +85,37 @@ describe("FieldController", () => {
         expect(calls.some((call: string) => call.startsWith("nextBalls"))).toBe(true);
         expect(saves.length).toBe(1);
         expect(saves[0]?.history.length).toBe(1);
+        expect(calls.some((call: string) => call.startsWith("collected"))).toBe(false);
+    });
+
+    test("a move that collects lines reports its balls, the crossing one once", () => {
+        const { controller, calls, play } = setup();
+        play(save([
+            "....1....",
+            "....1....",
+            "....1....",
+            "....1....",
+            "1111.....",
+            EMPTY_ROW,
+            EMPTY_ROW,
+            EMPTY_ROW,
+            "1........"
+        ]));
+        controller.tap(p(0, 8));
+
+        controller.tap(p(4, 4));
+
+        expect(calls.filter((call: string) => call.startsWith("collected"))).toEqual(["collected 9"]);
+    });
+
+    test("a line made by the balls that grew after the move is reported as such", () => {
+        const { controller, calls, play } = setup();
+        play(save(["1111a....", ...Array(7).fill(EMPTY_ROW), "2........"]));
+        controller.tap(p(0, 8));
+
+        controller.tap(p(8, 8));
+
+        expect(calls.filter((call: string) => call.startsWith("collected"))).toEqual(["collected 5 after growth"]);
     });
 
     test("step back redraws the board and forgets the selection", () => {

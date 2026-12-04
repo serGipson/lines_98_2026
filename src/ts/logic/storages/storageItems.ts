@@ -13,6 +13,8 @@ export const LEVEL_PROGRESS_STORAGE_KEY: string = "level_progress";
 export const BEST_SCORE_STORAGE_KEY: string = "best_score";
 /** The scores of all finished games added up (the "total" leaderboard). */
 export const TOTAL_SCORE_STORAGE_KEY: string = "total_score";
+/** The most balls collected in one move, over all games. */
+export const MOST_BALLS_PER_MOVE_STORAGE_KEY: string = "most_balls_per_move";
 
 /** The avatar the player chose (a frame of the "avatars" spritesheet); "" = none chosen. */
 export const PLAYER_AVATAR_STORAGE_KEY: string = "player_avatar";
@@ -50,6 +52,7 @@ export const STORAGE_ITEMS: any = {
     [LEVEL_PROGRESS_STORAGE_KEY]: {type: OBJECT_TYPE, value: {}},
     [BEST_SCORE_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
     [TOTAL_SCORE_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
+    [MOST_BALLS_PER_MOVE_STORAGE_KEY]: {type: NUMBER_TYPE, value: 0},
 
     [PLAYER_AVATAR_STORAGE_KEY]: {type: STRING_TYPE, value: ""},
 

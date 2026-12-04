@@ -31,6 +31,12 @@ export class Achives {
         return this.achivesList[achiveKey] !== undefined;
     }
 
+    /** Checks the progress again (e.g. after a game, when the best score may have grown). */
+    public refresh(): void {
+        this.sortAchives();
+        this.update();
+    }
+
     public update(): void {
         this.getNotShownAchivesKeys().forEach((achiveKey: string) => {
             this.addShownAchiveKey(achiveKey);
@@ -45,7 +51,8 @@ export class Achives {
             title: achiveInfo.title,
             text: achiveInfo.description,
             image: {
-                texture: "achives",
+                // Achievement icons are frames of the ui spritesheet, as in the achievements window.
+                texture: "ui",
                 frame: achiveInfo.icon || "star"
             }
         });

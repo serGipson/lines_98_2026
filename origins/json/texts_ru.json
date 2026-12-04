@@ -114,6 +114,60 @@
     "mechanic_info_auto_collect": "Быстро и просто соберите\nодну случайную категорию пузырей",
 
 
+    "achive_[best_score_5]_title": "Дай пять!",
+    "achive_[best_score_5]_description": "Наберите 5 очков за одну игру.",
+
+    "achive_[best_score_50]_title": "Новичок",
+    "achive_[best_score_50]_description": "Наберите 50 очков за одну игру.",
+
+    "achive_[best_score_100]_title": "Понимаю игру",
+    "achive_[best_score_100]_description": "Наберите 100 очков за одну игру.",
+
+    "achive_[best_score_200]_title": "Уважаю игру",
+    "achive_[best_score_200]_description": "Наберите 200 очков за одну игру.",
+
+    "achive_[best_score_500]_title": "Игра уважает вас",
+    "achive_[best_score_500]_description": "Наберите 500 очков за одну игру.",
+
+    "achive_[best_score_1000]_title": "Мастер",
+    "achive_[best_score_1000]_description": "Наберите 1000 очков за одну игру.",
+
+    "achive_[best_score_2000]_title": "Профи",
+    "achive_[best_score_2000]_description": "Наберите 2000 очков за одну игру.",
+
+    "achive_[best_score_3000]_title": "Легенда",
+    "achive_[best_score_3000]_description": "Наберите 3000 очков за одну игру.",
+
+    "achive_[best_score_6000]_title": "Невероятно",
+    "achive_[best_score_6000]_description": "Наберите 6000 очков за одну игру.",
+
+    "achive_[balls_per_move_6]_title": "+1",
+    "achive_[balls_per_move_6]_description": "Соберите 6 шаров за один ход.",
+
+    "achive_[balls_per_move_7]_title": "+2",
+    "achive_[balls_per_move_7]_description": "Соберите 7 шаров за один ход.",
+
+    "achive_[balls_per_move_8]_title": "+3",
+    "achive_[balls_per_move_8]_description": "Соберите 8 шаров за один ход.",
+
+    "achive_[balls_per_move_9]_title": "+4",
+    "achive_[balls_per_move_9]_description": "Соберите 9 шаров за один ход.",
+
+    "achive_[balls_per_move_10]_title": "+5",
+    "achive_[balls_per_move_10]_description": "Соберите 10 шаров за один ход.",
+
+    "achive_[balls_per_move_11]_title": "+6",
+    "achive_[balls_per_move_11]_description": "Соберите 11 шаров за один ход.",
+
+    "achive_[balls_per_move_12]_title": "+7",
+    "achive_[balls_per_move_12]_description": "Соберите 12 шаров за один ход.",
+
+    "achive_[balls_per_move_13]_title": "Чёртова дюжина",
+    "achive_[balls_per_move_13]_description": "Соберите 13 шаров за один ход.",
+
+    "achive_[strategist]_title": "Стратег",
+    "achive_[strategist]_description": "Соберите линию из шаров, которые выросли после вашего хода.",
+
     "achive_[level_1]_title": "Начали!",
     "achive_[level_1]_description": "Пройдите первый уровень.",
 

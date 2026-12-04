@@ -1,7 +1,7 @@
 import adapter from "../../adapter";
 import { LeaderboardDefinition, LEADERBOARDS } from "./leaderboards";
 import { storage } from "./storages/storage";
-import { BEST_SCORE_STORAGE_KEY } from "./storages/storageItems";
+import { BEST_SCORE_STORAGE_KEY, MOST_BALLS_PER_MOVE_STORAGE_KEY } from "./storages/storageItems";
 
 export interface ScoreResult {
     /** The best score after this game. */
@@ -35,4 +35,13 @@ export function submitScore(score: number): ScoreResult {
     if(changed)storage.save();
 
     return score > best ? { best: score, isRecord: true } : { best, isRecord: false };
+}
+
+/** Keeps the most balls collected in one move; true when this move beat it (it is saved then). */
+export function submitBallsPerMove(count: number): boolean {
+    const most: number = Number(storage.get(MOST_BALLS_PER_MOVE_STORAGE_KEY)) || 0;
+    if(count <= most)return false;
+    storage.set(MOST_BALLS_PER_MOVE_STORAGE_KEY, count);
+    storage.save();
+    return true;
 }

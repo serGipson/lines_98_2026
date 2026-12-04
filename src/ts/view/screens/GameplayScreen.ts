@@ -9,7 +9,9 @@ import { wait } from "../../ui/tween";
 import { FieldController, GameEnd } from "../../input/field/FieldController";
 import { FieldInput } from "../../input/field/FieldInput";
 import { loadSavedGame, saveGame } from "../../logic/field/savedGame";
-import { getBestScore, ScoreResult, submitScore } from "../../logic/score";
+import { getBestScore, ScoreResult, submitBallsPerMove, submitScore } from "../../logic/score";
+import { achives } from "../../logic/achives";
+import { STRATEGIST_ACHIVE } from "../../logic/achivesList";
 import { flags } from "../../logic/flags";
 import { ads } from "../../logic/ads";
 import { VisualField } from "../field/VisualField";
@@ -33,6 +35,11 @@ export class GameplayScreen {
         view: this.visualField,
         showNextBalls: (types: Array<number>) => this.nextBalls.show(types),
         showScore: (score: number) => this.showScore(score),
+        // Achievements of a move are reached at once, not at the end of the game.
+        collected: (count: number, afterGrowth: boolean) => {
+            if(afterGrowth)achives.reach(STRATEGIST_ACHIVE);
+            if(submitBallsPerMove(count))achives.refresh();
+        },
         save: saveGame,
         wait
     });
@@ -150,6 +157,8 @@ export class GameplayScreen {
 
     private async showGameOver(score: number): Promise<void> {
         const result: ScoreResult = submitScore(score);
+        // A new best score may complete achievements: they are announced over the game over screen.
+        achives.refresh();
         await screens.open(GameOverScreen, { score, ...result });
         if(flags.getBoolean("ads_after_level"))await ads.showFullscreen().catch(() => {});
     }

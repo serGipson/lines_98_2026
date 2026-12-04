@@ -15,10 +15,10 @@ vi.mock("./storages/storage", () => ({
     }
 }));
 
-import { getBestScore, submitScore } from "./score";
+import { getBestScore, submitBallsPerMove, submitScore } from "./score";
 import { TOTAL_SCORE_LEADERBOARD_ID } from "./leaderboards";
 import { BEST_SCORE_LEADERBOARD_ID } from "../constants";
-import { BEST_SCORE_STORAGE_KEY, TOTAL_SCORE_STORAGE_KEY } from "./storages/storageItems";
+import { BEST_SCORE_STORAGE_KEY, MOST_BALLS_PER_MOVE_STORAGE_KEY, TOTAL_SCORE_STORAGE_KEY } from "./storages/storageItems";
 
 beforeEach(() => {
     state.stored = { [BEST_SCORE_STORAGE_KEY]: 100, [TOTAL_SCORE_STORAGE_KEY]: 1000 };
@@ -61,5 +61,23 @@ describe("submitScore", () => {
         expect(submitScore(0)).toEqual({ best: 0, isRecord: false });
         expect(submitScore(5)).toEqual({ best: 5, isRecord: true });
         expect(state.stored[TOTAL_SCORE_STORAGE_KEY]).toBe(5);
+    });
+});
+
+describe("submitBallsPerMove", () => {
+    test("more balls than ever in one move become the record and are saved", () => {
+        state.stored = {};
+        expect(submitBallsPerMove(5)).toBe(true);
+        expect(submitBallsPerMove(9)).toBe(true);
+        expect(state.stored[MOST_BALLS_PER_MOVE_STORAGE_KEY]).toBe(9);
+        expect(state.save).toHaveBeenCalledTimes(2);
+    });
+
+    test("as many or fewer balls keep the record", () => {
+        state.stored = { [MOST_BALLS_PER_MOVE_STORAGE_KEY]: 9 };
+        expect(submitBallsPerMove(9)).toBe(false);
+        expect(submitBallsPerMove(5)).toBe(false);
+        expect(state.stored[MOST_BALLS_PER_MOVE_STORAGE_KEY]).toBe(9);
+        expect(state.save).not.toHaveBeenCalled();
     });
 });

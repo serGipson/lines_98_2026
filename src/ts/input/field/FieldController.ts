@@ -3,7 +3,7 @@
  * the selection rules (FieldSelection) and the view, which it only knows through FieldView.
  * Has no PixiJS or DOM dependencies, so it can be unit-tested in plain Node.
  *
- *     const controller = new FieldController({ view, showNextBalls, showScore, save, wait });
+ *     const controller = new FieldController({ view, showNextBalls, showScore, collected, save, wait });
  *     input.setTapCallback((point) => controller.tap(point));
  *     const end = await controller.play(savedGame);
  */
@@ -45,6 +45,11 @@ export interface FieldControllerHandlers {
     showNextBalls(types: Array<number>): void;
     /** Shows the score of the game being played. */
     showScore(score: number): void;
+    /**
+     * A move collected this many balls (only moves that collected some).
+     * `afterGrowth`: the line was made by the balls that grew after the move, not by the moved ball.
+     */
+    collected(count: number, afterGrowth: boolean): void;
     /** Keeps the game after every change; null when it ended and there is nothing to continue. */
     save(data: FieldData | null): void;
     /** Resolves after this many milliseconds of game time (it stops while the game is paused). */
@@ -135,6 +140,10 @@ export class FieldController {
         this.handlers.showNextBalls(this.logic.getNextBallsTypes());
         this.handlers.showScore(this.logic.getScore());
         this.handlers.view.change(changes, this.logic.getCells());
+        // The collected lines share no balls (findMatches joins crossing ones).
+        const collected: number = changes.collect.flat().length;
+        // Balls grow only when the moved ball made no line, so a line collected then was made by them.
+        if(collected > 0)this.handlers.collected(collected, changes.rise.length > 0);
         this.checkGameOver();
         return true;
     }

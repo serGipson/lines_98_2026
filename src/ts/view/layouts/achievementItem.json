@@ -51,14 +51,27 @@
                     "layout": { "width": "100%", "height": "44%", "objectPosition": "left" }
                 },
                 {
-                    "id": "progress",
-                    "type": "label",
-                    "props": {
-                        "text": "0 / 1",
-                        "align": "left",
-                        "style": { "fontSize": 18, "fill": "#ffd700" }
-                    },
-                    "layout": { "width": "100%", "height": "18%", "objectPosition": "left" }
+                    "id": "progressBar",
+                    "type": "rect",
+                    "props": { "color": "#000000", "alpha": 0.3, "radius": 10 },
+                    "layout": { "alignItems": "center", "justifyContent": "center", "width": "100%", "height": "20%" },
+                    "children": [
+                        {
+                            "id": "progressFill",
+                            "type": "rect",
+                            "props": { "color": "#ffc21a", "radius": 10 },
+                            "layout": { "position": "absolute", "left": 0, "top": 0, "width": "40%", "minWidth": 20, "height": "100%" }
+                        },
+                        {
+                            "id": "progress",
+                            "type": "label",
+                            "props": {
+                                "text": "0 / 1",
+                                "style": { "fontSize": 16, "stroke": 0, "strokeThickness": 3 }
+                            },
+                            "layout": { "width": "100%", "height": "85%", "objectPosition": "center" }
+                        }
+                    ]
                 }
             ]
         },
