@@ -47,4 +47,20 @@ describe("LeaderboardRequests", () => {
         await expect(requests.getEntries("total")).rejects.toThrow("offline");
         expect(load).toHaveBeenCalledTimes(1);
     });
+
+    test("an answer found out of date is asked for again at once", async () => {
+        const { requests, load } = setup();
+        await requests.getEntries("total");
+        const hasScore = (score: number) => (entries: Array<Entry>) => entries[0].score === score;
+
+        await requests.getEntries("total", hasScore(100));
+        expect(load).toHaveBeenCalledTimes(1);
+
+        load.mockImplementationOnce(() => Promise.resolve([entry(120)]));
+        expect(await requests.getEntries("total", hasScore(120))).toEqual([entry(120)]);
+        expect(load).toHaveBeenCalledTimes(2);
+
+        await requests.getEntries("total", hasScore(120));
+        expect(load).toHaveBeenCalledTimes(2);
+    });
 });

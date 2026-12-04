@@ -117,8 +117,13 @@ export class LeaderboardScreen extends Screen {
     }
 
     private getEntries(leaderboard: LeaderboardDefinition): Promise<Array<Entry>> {
-        this.playerId = adapter.player.getId();
-        return leaderboardRequests.getEntries(leaderboard.id);
+        const playerId: string = this.playerId = adapter.player.getId(),
+            value: number = Number(storage.get(leaderboard.storageKey)) || 0;
+        // The table may not have the player's last value yet (it was sent after the last request).
+        return leaderboardRequests.getEntries(leaderboard.id, (entries: Array<Entry>) => {
+            const own: Entry | undefined = entries.find((entry: Entry) => entry.id === playerId);
+            return own ? own.score === value : value === 0;
+        });
     }
 
     private setStatus(text: string): void {
