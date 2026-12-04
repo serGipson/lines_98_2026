@@ -2,9 +2,10 @@
     "type": "container",
     "children": [
         {
-            "id": "image",
-            "type": "sprite",
-            "layout": { "width": "100%", "height": "100%", "objectFit": "cover", "objectPosition": "50% 89%" }
+            "id": "fill",
+            "type": "rect",
+            "props": { "color": "#24418f" },
+            "layout": { "width": "100%", "height": "100%" }
         }
     ]
 }

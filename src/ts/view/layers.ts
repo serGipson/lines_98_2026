@@ -32,19 +32,16 @@ export function mountLayers(): void {
 
 function resizeLayers(fullWidth: number, fullHeight: number): void {
     // The main screen keeps about the same space free for its top bar (layouts/mainScreen.json).
-    const topPanelHeight: number = Math.min(fullHeight * .095, fullWidth * .17),
-        bottomPanelHeight: number = topPanelHeight * 1.16;
+    const topPanelHeight: number = Math.min(fullHeight * .095, fullWidth * .17);
 
     [
+        background,
         screens,
         preloader,
         loaderOverlay,
         coverOverlay,
         pauseOverlay
     ].forEach((layer) => layer.setSize(fullWidth, fullHeight));
-
-    // The picture's point at 89% of its height stays at the top of the bottom panel.
-    background.setSize(fullWidth, (fullHeight - bottomPanelHeight) / .89);
 
     notifications.setSize(fullWidth * .8);
     notifications.view.position.set(fullWidth * .1, topPanelHeight);
