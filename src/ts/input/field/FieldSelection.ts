@@ -57,6 +57,11 @@ export class FieldSelection {
         }
     }
 
+    /** Forgets the selected ball and removes its highlight (a new board: new game, step back). */
+    public reset(): void {
+        this.clear();
+    }
+
     private select(point: Point): void {
         this.selected = { x: point.x, y: point.y };
         this.handlers.highlight(point);

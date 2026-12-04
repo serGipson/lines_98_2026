@@ -10,7 +10,7 @@ import panelUi from "../layouts/myPanel.json";
 const ui = buildUi(panelUi as UiNodeData, {
     name: "myPanel", // the file name in src/ts/view/layouts
     // Views used only by this panel; sizeFromLayout() hands a view its box (resizeTo).
-    components: { nextBalls: () => sizeFromLayout(this.ballsInfo) }
+    components: { nextBalls: () => sizeFromLayout(this.nextBalls) }
 });
 ui.get<UiButton>("settingsButton").setCallback(() => screens.open(SettingsScreen));
 this.addChild(ui.root);
@@ -19,7 +19,7 @@ this.addChild(ui.root);
 ui.setSize(width, height);
 ```
 
-Example: `src/ts/view/layouts/infoPanel.json` (used by `field/InfoPanel.ts`).
+Example: `src/ts/view/layouts/gameScreen.json` (used by `screens/GameScreen.ts`).
 
 ## Element
 

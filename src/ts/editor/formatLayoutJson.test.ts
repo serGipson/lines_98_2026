@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import infoPanelText from "../view/layouts/infoPanel.json?raw";
+import gameScreenText from "../view/layouts/gameScreen.json?raw";
 import { formatLayoutJson } from "./formatLayoutJson";
 
 describe("formatLayoutJson", () => {
     it("writes a hand-written layout file back unchanged", () => {
-        expect(formatLayoutJson(JSON.parse(infoPanelText))).toBe(infoPanelText);
+        expect(formatLayoutJson(JSON.parse(gameScreenText))).toBe(gameScreenText);
     });
 
     it("keeps short flat objects on one line", () => {

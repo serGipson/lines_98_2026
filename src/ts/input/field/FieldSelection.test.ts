@@ -138,4 +138,21 @@ describe("FieldSelection", () => {
         expect(selection.getSelected()).toBeNull();
         expect(tap(p(1, 0))).toEqual(["clearHighlight"]);
     });
+
+    test("reset forgets the selection: a ball in the same cell of a new board is not moved", () => {
+        const { tap, setField, selection, calls } = setup([
+            "1..",
+        ]);
+        tap(p(0, 0));
+        calls.length = 0;
+
+        selection.reset();
+        setField([
+            "2..",
+        ]);
+
+        expect(calls).toEqual(["clearHighlight"]);
+        expect(selection.getSelected()).toBeNull();
+        expect(tap(p(1, 0))).toEqual(["clearHighlight"]);
+    });
 });

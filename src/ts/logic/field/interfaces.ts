@@ -7,10 +7,19 @@ export interface FieldData {
 };
 
 export interface ItemInfo {
+    /** Ball type, always positive (see BALL_TYPES). */
     type: number;
     point: Point;
-    isRised: boolean;
 };
+
+/** A ball as the view needs it: its type and whether it has grown. */
+export interface CellBall {
+    type: number;
+    risen: boolean;
+};
+
+/** The board for the view: rows of cells, null for an empty cell. */
+export type FieldCells = Array<Array<CellBall | null>>;
 
 export interface StepChanges {
     collect: Array<Array<Point>>;

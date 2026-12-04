@@ -6,9 +6,3 @@ export interface AnimCollectData {
     wait: number;
     tile: Tile;
 };
-
-export interface InfoPanelInitData {
-    backStepCallback: () => void;
-    cancelCallback: () => void;
-    settingsCallback: () => void;
-};

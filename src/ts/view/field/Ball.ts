@@ -30,6 +30,8 @@ export class Ball extends Container {
 
     private changeId: number = 0;
     private diameter: number = BALL_SIZE;
+    /** Grows on every clean(): an animation started before it knows the ball was given out again. */
+    private cleanNumber: number = 0;
 
     constructor() {
         super();
@@ -92,8 +94,11 @@ export class Ball extends Container {
     }
 
     public async animCollect(wait: number = 0): Promise<void> {
-        const time: number = SECOND * .6;
+        const time: number = SECOND * .6,
+            cleanNumber: number = this.cleanNumber;
         await waitGameTime(wait);
+        // Cleaned while waiting: the ball may already be used elsewhere.
+        if(cleanNumber !== this.cleanNumber)return;
         const finished: Array<boolean> = await Promise.all([
             animRiseFlash(this.flash, time),
             animShake(this.wrap, time)
@@ -110,6 +115,7 @@ export class Ball extends Container {
     }
 
     public clean(): void {
+        this.cleanNumber++;
         this.setDiameter(BALL_SIZE);
         this.stopAllAnimations();
         this.unrise();

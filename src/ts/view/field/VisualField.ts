@@ -2,22 +2,30 @@ import { Container } from "pixi.js";
 import { Point } from "../../interfaces";
 import { Tile } from "./Tile";
 import { Ball, ballPool } from "./Ball";
-import { EMPTY_CELL, FIELD_SIZE } from "../../logic/field/constants";
+import { FIELD_SIZE } from "../../logic/field/constants";
 import { TILE_SIZE } from "./constants";
-import { findPointsByCondition } from "../../logic/field/logicFunctions";
-import { Changes, ItemInfo } from "../../logic/field/interfaces";
+import { CellBall, Changes, FieldCells, ItemInfo } from "../../logic/field/interfaces";
 import { AnimCollectData } from "./interfaces";
 import { animMoveItemByTilesPoints, sideByPoints, tilePointToPosition } from "./visualFunctions";
-import { matchDistance } from "../../helpingFunctiouns";
+import { matchDistance } from "../../pureFunctions";
+import type { FieldView } from "../../input/field/FieldController";
+import type { GridSize } from "../../input/field/FieldInput";
 
-/** The grid of tiles and the balls on it, scaled to fit the box it is given (resizeTo). */
-export class VisualField extends Container {
+/**
+ * The grid of tiles and the balls on it, scaled to fit the box it is given (resizeTo).
+ * It only draws what FieldController tells it to (FieldView).
+ */
+export class VisualField extends Container implements FieldView {
     private tiles: Tile[][] = [];
 
     private wrap: Container = new Container();
     private tilesContainer: Container = new Container();
     private ballsContainer: Container = new Container();
 
+    /** Balls taken off their tiles by a collected line, until their animation ends. */
+    private collectingBalls: Set<Ball> = new Set();
+    /** Grows with every redraw: the animations of a move drawn before it stop. */
+    private boardNumber: number = 0;
 
     constructor() {
         super();
@@ -26,12 +34,13 @@ export class VisualField extends Container {
         this.generTiles();
     }
 
-    public getRowCount(): number {
-        return this.tiles.length;
-    }
-
-    public getColumnCount(): number {
-        return this.tiles[0].length;
+    /** Size of the grid in cells, in the coordinates of getGridContainer(). */
+    public getGridSize(): GridSize {
+        return {
+            rows: this.tiles.length,
+            cols: this.tiles[0].length,
+            cellSize: TILE_SIZE,
+        };
     }
 
     /**
@@ -42,39 +51,48 @@ export class VisualField extends Container {
         return this.tilesContainer;
     }
 
-    public redraw(matrix: number[][]): void {
-        this.generBalls(matrix);
+    public redraw(cells: FieldCells): void {
+        this.boardNumber++;
+        this.removeAllBalls();
+        this.forEachCell(cells, (cell: CellBall | null, point: Point) => {
+            if(!cell)return;
+            const ball: Ball = this.createBall(point, cell.type);
+            if(cell.risen)ball.rise();
+        });
     }
 
-    public async change(changes: Changes, matrix: number[][]): Promise<void> {
-        console.log("change", changes);
+    public async change(changes: Changes, cells: FieldCells): Promise<void> {
+        const boardNumber: number = this.boardNumber,
+            isCurrent = (): boolean => boardNumber === this.boardNumber;
 
         const movedBall: Ball | null = this.moveBall(changes.move),
-            bornedBalls: Ball[] = this.bornBalls(changes.born),
+            bornBalls: Ball[] = this.bornBalls(changes.born),
             risenBalls: Ball[] = this.riseBalls(changes.rise),
             collectedLines: AnimCollectData[][] = this.collectLines(changes.collect);
 
-        this.checkUnrisedBalls(matrix);
+        this.addMissingBalls(cells);
 
-        if(movedBall) await this.animMoveBall(movedBall, changes.move);
+        if(movedBall)await this.animMoveBall(movedBall, changes.move);
+        // A step back or a new game drew another board meanwhile: these balls may be on it now.
+        if(!isCurrent())return;
         await Promise.all([
-            this.animBornBalls(bornedBalls),
+            this.animBornBalls(bornBalls),
             this.animRiseBalls(risenBalls)
         ]);
+        if(!isCurrent())return;
         await this.animCollectLines(collectedLines);
     }
 
-    private checkUnrisedBalls(matrix: number[][]): void {
-        matrix.forEach((row: number[], i: number) => {
-            row.forEach((value: number, j: number) => {
-                if(value >= EMPTY_CELL)return;
-                const type: number = Math.abs(value),
-                    tile: Tile | null = this.getTileByPoint({ x: j, y: i });
-                if(!tile)return;
-                const ball: Ball | null = tile.getBall();
-                if(ball)return;
-                this.createBall(tile, type);
-            });
+    /**
+     * Balls the move gave no animation, e.g. the small ball pushed aside by the moved one:
+     * they appear where the logic has them.
+     */
+    private addMissingBalls(cells: FieldCells): void {
+        this.forEachCell(cells, (cell: CellBall | null, point: Point) => {
+            const tile: Tile | null = this.getTileByPoint(point);
+            if(!cell || !tile || tile.getBall())return;
+            const ball: Ball = this.createBall(point, cell.type);
+            if(cell.risen)ball.rise();
         });
     }
 
@@ -102,7 +120,8 @@ export class VisualField extends Container {
     }
 
     private collectBalls(line: Array<Point>): AnimCollectData[] {
-        const centerPoint: Point = line.sort((a: Point, b: Point) => {
+        // The wave starts at the ball changed last (the moved one).
+        const centerPoint: Point = [...line].sort((a: Point, b: Point) => {
             const ballA: Ball | null = this.getTileByPoint(a)?.getBall() || null;
             const ballB: Ball | null = this.getTileByPoint(b)?.getBall() || null;
             if(!ballA || !ballB)return 0;
@@ -116,6 +135,7 @@ export class VisualField extends Container {
             if(!ball)return null;
             const wait: number = Math.pow(matchDistance(centerPoint, point), .75) * 120;
             tile.removeBall();
+            this.collectingBalls.add(ball);
             return {
                 ball,
                 wait,
@@ -135,7 +155,8 @@ export class VisualField extends Container {
             tile.animFlash(wait * .5);
             return ball.animCollect(wait)
                 .then(() => {
-                    this.putBallInStorage(ball);
+                    // A redraw may have put the ball back already (and given it out again).
+                    if(this.collectingBalls.delete(ball))this.putBallInStorage(ball);
                 });
         }));
     }
@@ -144,8 +165,8 @@ export class VisualField extends Container {
         return rise.map((item: ItemInfo) => {
             const tile: Tile | null = this.getTileByPoint(item.point);
             if(!tile)return null;
-            const ball: Ball | null = tile.getBall() || this.createBall(tile, item.type);
-            ball?.rise(false);
+            const ball: Ball = tile.getBall() || this.createBall(item.point, item.type);
+            ball.rise(false);
             return ball;
         }).filter((ball: Ball | null) => ball !== null);
     }
@@ -161,8 +182,7 @@ export class VisualField extends Container {
             const tile: Tile | null = this.getTileByPoint(item.point);
             if(!tile)return null;
             this.removeBallFromTile(tile);
-            const ball: Ball = this.createBall(tile, item.type);
-            return ball;
+            return this.createBall(item.point, item.type);
         }).filter((ball: Ball | null) => ball !== null);
     }
 
@@ -190,7 +210,6 @@ export class VisualField extends Container {
         return tile;
     }
 
-    /** Removes the selection highlight from every tile. */
     public clearHighlight(): void {
         this.tiles.forEach((row: Tile[]) => {
             row.forEach((tile: Tile) => {
@@ -199,58 +218,46 @@ export class VisualField extends Container {
         });
     }
 
-    /** Highlights the tile of the selected ball. */
     public highlight(point: Point): void {
         this.getTileByPoint(point)?.select();
     }
 
-    /** Feedback that the ball in this cell was picked. */
     public animSelect(point: Point): void {
         this.getTileByPoint(point)?.getBall()?.animSqueeze();
     }
 
-    /** Feedback that the ball at `from` cannot be moved to `to`. */
     public animWrongMove(from: Point, to: Point): void {
         this.getTileByPoint(from)?.getBall()?.animWrong(sideByPoints(from, to));
     }
 
-    private getPointByTile(tile: Tile): Point {
-        return findPointsByCondition(this.tiles, (t: Tile) => t === tile)[0];
-    }
-
     private getTileByPoint(point: Point): Tile | null {
-        return this.tiles[point.y][point.x] || null;
+        return this.tiles[point.y]?.[point.x] ?? null;
     }
 
-    private generBalls(matrix: number[][]): void {
-        this.removeAllBalls();
-
-        matrix.forEach((row: number[], i: number) => {
-            row.forEach((value: number, j: number) => {
-                if(value === EMPTY_CELL)return;
-                const type: number = Math.abs(value);
-                const tile: Tile | null = this.getTileByPoint({ x: j, y: i });
-                if(!tile)return;
-                const ball: Ball = this.createBall(tile, type);
-                if(value > EMPTY_CELL)ball.rise();
-            });
+    private forEachCell(cells: FieldCells, callback: (cell: CellBall | null, point: Point) => void): void {
+        cells.forEach((row: Array<CellBall | null>, y: number) => {
+            row.forEach((cell: CellBall | null, x: number) => callback(cell, { x, y }));
         });
     }
 
-    private createBall(tile: Tile, type: number): Ball {
+    /** A small ball of this type on the tile of the point. */
+    private createBall(point: Point, type: number): Ball {
         const ball: Ball = ballPool.get(),
-            position: Point = tilePointToPosition(this.getPointByTile(tile));
-        tile.setBall(ball);
+            position: Point = tilePointToPosition(point);
+        this.getTileByPoint(point)?.setBall(ball);
         ball.position.set(position.x, position.y);
-        ball.setType(Math.abs(type));
+        ball.setType(type);
         this.ballsContainer.addChild(ball);
         return ball;
     }
 
+    /** Puts every ball back in the pool, those still being collected included. */
     private removeAllBalls(): void {
         this.tiles.flat().forEach((tile: Tile) => {
             this.removeBallFromTile(tile);
         });
+        this.collectingBalls.forEach((ball: Ball) => this.putBallInStorage(ball));
+        this.collectingBalls.clear();
     }
 
     private removeBallFromTile(tile: Tile): void {
@@ -265,20 +272,13 @@ export class VisualField extends Container {
     }
 
     /** Scales the grid to fit the box and centers it there. */
-    public resizeTo(fullWidth: number, fullHeight: number): void {
-        const row: number = this.getRowCount(),
-            col: number = this.getColumnCount(),
-            width: number = row * TILE_SIZE,
-            height: number = col * TILE_SIZE,
-            scale: number = Math.min(fullWidth / width, fullHeight / height),
-            x0: number = fullWidth * .5,
-            y0: number = fullHeight * .5,
-            dx: number = -(width * .5) * scale,
-            dy: number = -(height * .5) * scale,
-            x: number = x0 + dx,
-            y: number = y0 + dy;
+    public resizeTo(boxWidth: number, boxHeight: number): void {
+        const { rows, cols, cellSize }: GridSize = this.getGridSize(),
+            gridWidth: number = cols * cellSize,
+            gridHeight: number = rows * cellSize,
+            scale: number = Math.min(boxWidth / gridWidth, boxHeight / gridHeight);
 
         this.wrap.scale.set(scale);
-        this.wrap.position.set(x, y);
+        this.wrap.position.set((boxWidth - gridWidth * scale) * .5, (boxHeight - gridHeight * scale) * .5);
     }
 };
