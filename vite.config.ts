@@ -23,8 +23,10 @@ const LOCALE_FILES = [
 
 // Static folders served in dev and copied to dist as-is: [from (relative to src), to (in dist)].
 const STATIC_DIRS: [string, string][] = [
-    // Files with fixed urls (index.html icon, css background, iOS silence hack, ...).
-    ["../origins/static", "."],
+    // Files with fixed urls (index.html icon, css background, iOS silence hack, ...), next to
+    // the built resources: one res/images and res/sounds in dist. Their names have no hash,
+    // so they never clash with AssetPack's files.
+    ["../origins/static", "res"],
     // Game resources built by AssetPack from origins/ (see scripts/assetpack). Dev serves src/res directly.
     ["res", "res"],
 ];
@@ -145,7 +147,9 @@ export default defineConfig(({ command, mode }) => {
     }
     // The generated resource types live next to the resources but aren't shipped.
     excluded.push(path.resolve(SRC, "res/resources.ts"));
-    const isExcluded = (file: string) => excluded.some((entry) => path.resolve(file).startsWith(entry));
+    // Dotfiles (.DS_Store, ...) are never shipped, like AssetPack ignores them in origins/.
+    const isExcluded = (file: string) =>
+        path.basename(file).startsWith(".") || excluded.some((entry) => path.resolve(file).startsWith(entry));
 
     // Only the current platform's adapter is bundled (replaces webpack's require.context).
     const adapterPlatform: string = adapterParams?.platform || platform;

@@ -5,7 +5,7 @@ import { easeBackOut, easeInCubic, easeInOutCubic, easeOutCubic, tween, tweens }
 import type { UiNodeData } from "../../ui/uiData";
 import loaderOverlayUi from "../layouts/loaderOverlay.json";
 
-const SPINNER_URL: string = "./images/loader.png";
+const SPINNER_URL: string = "./res/images/loader.png";
 /** Quick operations end before this, so the screen doesn't blink. */
 const APPEAR_DELAY: number = 100;
 /** How high the spinner jumps, of its size. */

@@ -166,7 +166,7 @@ export class Loader extends LazyModule {
         return Assets.load(aliases, onProgress);
     }
 
-    /** Loads arbitrary urls that are not part of the manifest (e.g. ./images/loader.png). */
+    /** Loads arbitrary urls that are not part of the manifest (e.g. ./res/images/loader.png). */
     public async load(urls: Array<string>, onProgress?: (progress: number) => void): Promise<any> {
         await this.init();
         return Assets.load(urls.map((url: string) => this.generAbsoluteUrl(url)), onProgress);

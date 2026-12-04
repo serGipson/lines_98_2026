@@ -33,7 +33,7 @@ export function unmuteAllSounds(): void {
     update();
 }
 
-antiMuteIOS("./sounds/silence.mp3");
+antiMuteIOS("./res/sounds/silence.mp3");
 
 export interface SoundUnitData {
     /** A single sound or an audio sprite clip (available once it is loaded). */

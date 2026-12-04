@@ -7,7 +7,7 @@
  *   origins/sounds/<folder>/  -> audio sprite         (tag sprite)
  *   origins/json/**           -> json (config, texts; subfolders become part of the name)
  *   origins/fonts/<file>      -> web font (woff2)     (tag wf)
- *   origins/static/           -> not built, copied to the site root as is (vite.config.ts)
+ *   origins/static/           -> not built, copied to res/ as is (vite.config.ts)
  *
  * Files that don't fit (wrong type for the folder, unknown top-level folders, subfolders where
  * they aren't supported) are skipped with a warning instead of being built as something odd.

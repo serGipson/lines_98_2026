@@ -23,8 +23,8 @@ origins/
     texts_en.json      localization texts, loaded as texts_<lang>
   fonts/
     main.ttf           web font, family "main"
-  static/              NOT built: copied to the site root as is, for fixed urls
-    images/icon.png    -> ./images/icon.png (index.html, css, ...)
+  static/              NOT built: copied to res/ as is, for fixed urls
+    images/icon.png    -> ./res/images/icon.png (index.html, css, ...)
 ```
 
 - A sprite folder must hold only files of its type (only images / only sounds).
