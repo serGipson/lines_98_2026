@@ -16,40 +16,29 @@
             "children": [
                 {
                     "id": "scoreBox",
-                    "type": "rect",
-                    "props": { "color": "#000000", "alpha": 0.5, "radius": 16 },
-                    "layout": {
-                        "flexDirection": "row",
-                        "alignItems": "center",
-                        "paddingLeft": "4%",
-                        "paddingRight": "4%",
-                        "width": "42%",
-                        "height": "70%"
-                    },
+                    "type": "container",
+                    "layout": { "flexDirection": "row", "alignItems": "center", "width": "50%", "height": "75%" },
                     "children": [
                         {
                             "id": "score",
                             "type": "label",
                             "props": {
                                 "text": "0",
-                                "style": { "fontSize": 64, "fill": "#ffd700", "stroke": 0, "strokeThickness": 4 }
+                                "style": {
+                                    "fontSize": 72,
+                                    "fill": "#ffffff",
+                                    "dropShadow": { "color": "#000000", "alpha": 0.35, "blur": 6, "distance": 3, "angle": 1.57 }
+                                },
+                                "align": "left"
                             },
-                            "layout": { "width": "100%", "height": "80%", "objectPosition": "center" }
+                            "layout": { "flexGrow": 1, "flexBasis": 0, "height": "85%", "objectPosition": "left" }
                         }
                     ]
                 },
                 {
-                    "id": "nextBallsBox",
-                    "type": "rect",
-                    "props": { "color": "#000000", "alpha": 0.5, "radius": 16 },
-                    "layout": { "width": "42%", "height": "70%" },
-                    "children": [
-                        {
-                            "id": "nextBalls",
-                            "type": "nextBalls",
-                            "layout": { "width": "100%", "height": "100%" }
-                        }
-                    ]
+                    "id": "nextBalls",
+                    "type": "nextBalls",
+                    "layout": { "width": "36%", "height": "75%" }
                 }
             ]
         },
@@ -82,7 +71,7 @@
                     "id": "backStepButton",
                     "type": "button",
                     "preset": "iconButton",
-                    "props": { "icon": "ui/arrow" },
+                    "props": { "icon": "ui/back_icon" },
                     "layout": { "height": "70%" }
                 }
             ]

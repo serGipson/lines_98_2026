@@ -18,17 +18,32 @@
             },
             "children": [
                 {
-                    "id": "background",
-                    "type": "rect",
-                    "props": { "color": "#000000", "alpha": 0.6 },
-                    "layout": { "position": "absolute", "left": 0, "top": 0, "width": "100%", "height": "100%" }
-                },
-                {
-                    "id": "settingsButton",
-                    "type": "button",
-                    "preset": "iconButton",
-                    "props": { "icon": "ui/setting_icon" },
-                    "layout": { "height": "80%" }
+                    "id": "menuButtons",
+                    "type": "container",
+                    "layout": { "flexDirection": "row", "alignItems": "center", "gap": 8, "height": "80%" },
+                    "children": [
+                        {
+                            "id": "settingsButton",
+                            "type": "button",
+                            "preset": "iconButton",
+                            "props": { "icon": "ui/setting_icon" },
+                            "layout": { "height": "100%" }
+                        },
+                        {
+                            "id": "leaderboardButton",
+                            "type": "button",
+                            "preset": "iconButton",
+                            "props": { "icon": "ui/goblet" },
+                            "layout": { "height": "100%" }
+                        },
+                        {
+                            "id": "achievementsButton",
+                            "type": "button",
+                            "preset": "iconButton",
+                            "props": { "icon": "ui/star" },
+                            "layout": { "height": "100%" }
+                        }
+                    ]
                 },
                 {
                     "id": "avatarBox",

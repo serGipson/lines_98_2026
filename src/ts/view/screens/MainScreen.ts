@@ -5,14 +5,16 @@ import type { UiComponent, UiComponentFactory } from "../../ui/uiComponents";
 import type { UiNodeData } from "../../ui/uiData";
 import { UiButton } from "../../ui/widgets/UiButton";
 import { loadAvatar } from "../avatar";
+import { AchievementsScreen } from "./AchievementsScreen";
 import { ConfirmScreen } from "./ConfirmScreen";
 import { GameplayScreen } from "./GameplayScreen";
+import { isLeaderboardButtonShown, openLeaderboard } from "./LeaderboardScreen";
 import { SettingsResult, SettingsScreen } from "./SettingsScreen";
 import mainScreenUi from "../layouts/mainScreen.json";
 
 /**
- * The screen the game lives on (see layouts/mainScreen.json): the top bar (settings, the
- * player's avatar) and, in the space left under it, the game (GameplayScreen), kept in the middle.
+ * The screen the game lives on (see layouts/mainScreen.json): the top bar (settings,
+ * leaderboard, achievements, the player's avatar) and, in the space left under it, the game (GameplayScreen), kept in the middle.
  * Never closes.
  */
 export class MainScreen extends Screen {
@@ -30,10 +32,16 @@ export class MainScreen extends Screen {
 
     protected onCreate(): void {
         this.ui.get<UiButton>("settingsButton").setCallback(() => this.openSettings());
+        this.ui.get<UiButton>("leaderboardButton").setCallback(() => this.gameplay.pauseWhile(() => openLeaderboard()));
+        this.ui.get<UiButton>("achievementsButton").setCallback(() => this.gameplay.pauseWhile(() => screens.open(AchievementsScreen)));
         loadAvatar(this.ui.get<Sprite>("avatar"), adapter.player.getAvatar());
     }
 
     protected onOpen(): void {
+        const leaderboardButton: UiButton = this.ui.get<UiButton>("leaderboardButton"),
+            hasLeaderboard: boolean = isLeaderboardButtonShown();
+        leaderboardButton.visible = hasLeaderboard;
+        leaderboardButton.layout = { display: hasLeaderboard ? "flex" : "none" };
         this.gameplay.start();
     }
 

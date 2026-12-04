@@ -129,3 +129,11 @@ async function signInPlayer(): Promise<boolean> {
 export function isLeaderboardAvailable(): boolean {
     return adapter.leaderboards.isAvailable();
 }
+
+/**
+ * Whether buttons that open the leaderboard are shown: where the platform has one, and always
+ * in dev builds, so they can be seen and edited (the screen then shows its error status).
+ */
+export function isLeaderboardButtonShown(): boolean {
+    return import.meta.env.DEV || isLeaderboardAvailable();
+}
