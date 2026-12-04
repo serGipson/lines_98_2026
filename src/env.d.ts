@@ -6,6 +6,8 @@ declare const process: {
         MODE: "development" | "production";
         PLATFORM: string;
         ONLY_ONE_LOCALE: string | undefined;
+        /** The game's code for this platform, made in vite.config.ts (createGameCode). */
+        GAME_CODE: string;
         ADAPTER_PARAMS: any;
     };
 };

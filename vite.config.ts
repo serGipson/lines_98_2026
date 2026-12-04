@@ -29,9 +29,24 @@ const STATIC_DIRS: [string, string][] = [
     ["res", "res"],
 ];
 
+const PACKAGE = JSON.parse(readFileSync(path.resolve(ROOT, "package.json"), "utf-8"));
+
+/**
+ * The game's code for a platform: package.json "name" + "_" + platform, upper case
+ * (e.g. "LINES98_YANDEX"). The only place it is made: the adapter gets it as `game_code`
+ * (server saves, leaderboards) and the game as process.env.GAME_CODE (local save prefix).
+ */
+function createGameCode(platform: string): string {
+    return `${PACKAGE.name}_${platform}`.toUpperCase();
+}
+
 function getAdapterParams(platform: string) {
     const config = JSON.parse(readFileSync(path.resolve(SRC, "adapter.config.json"), "utf-8"));
-    return { ...(config.default || {}), ...(config[platform] || {}) };
+    const params = { ...(config.default || {}), ...(config[platform] || {}) };
+    params.game_code = createGameCode(platform);
+    // The Vk build also runs inside OK and uses OK's own code there (see VkAdapter.getGameCode).
+    if ((params.platform || platform) === "Vk") params.ok_game_code = createGameCode("Ok");
+    return params;
 }
 
 /**
@@ -64,12 +79,11 @@ function buildStamp(date: Date): string {
 
 /** Version info shown in the console at startup (see src/buildInfo.ts). */
 function createBuildInfo(platform: string, mode: string) {
-    const pkg = JSON.parse(readFileSync(path.resolve(ROOT, "package.json"), "utf-8"));
     const hash = git("rev-parse --short HEAD");
     const dirty = hash !== undefined && git("status --porcelain") !== "";
     return {
         title: GAME_TITLE,
-        version: String(pkg.version),
+        version: String(PACKAGE.version),
         build: buildStamp(new Date()),
         commit: hash ? `${hash}${dirty ? "-dirty" : ""}` : "unknown",
         platform,
@@ -145,6 +159,7 @@ export default defineConfig(({ command, mode }) => {
         MODE: buildMode,
         PLATFORM: adapterPlatform,
         ONLY_ONE_LOCALE: onlyOneLocale,
+        GAME_CODE: adapterParams.game_code,
         ADAPTER_PARAMS: adapterParams,
     };
 

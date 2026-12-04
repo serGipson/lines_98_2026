@@ -1,4 +1,5 @@
-export const GAME_CODE: string = "bubbles_words";
+// Made at build time from package.json "name" and the platform (see createGameCode in vite.config.ts).
+export const GAME_CODE: string = process.env.GAME_CODE;
 
 export const MIN_FPS: number = 30;
 export const MAX_FPS: number = 60;
