@@ -1,4 +1,4 @@
-import { Assets, Container, Sprite, Text, Texture } from "pixi.js";
+import { Container, Sprite, Text } from "pixi.js";
 import adapter from "../../../adapter";
 import { Entry } from "../../../adapterInterfaces";
 import { MAIN_LEADERBOARD_ID, SECOND } from "../../constants";
@@ -11,6 +11,7 @@ import type { UiNodeData } from "../../ui/uiData";
 import { UiButton } from "../../ui/widgets/UiButton";
 import { UiRect } from "../../ui/widgets/UiRect";
 import { sound } from "../audio/sound";
+import { loadAvatar } from "../avatar";
 import leaderboardItemUi from "../layouts/leaderboardItem.json";
 import leaderboardScreenUi from "../layouts/leaderboardScreen.json";
 import { loaderOverlay } from "../overlays/LoaderOverlay";
@@ -79,21 +80,10 @@ export class LeaderboardScreen extends Screen {
         if(entry.id && entry.id === adapter.player.getId()) {
             (row.root as UiRect).setStyle({ color: PLAYER_ROW_COLOR, alpha: .35 });
         }
-        this.loadAvatar(row.get<Sprite>("avatar"), entry.avatar);
+        loadAvatar(row.get<Sprite>("avatar"), entry.avatar);
 
         this.ui.get<Container>("list").addChild(row.root);
         this.rows.push(row);
-    }
-
-    private loadAvatar(sprite: Sprite, url: string): void {
-        if(!url)return;
-        Assets.load<Texture>({ alias: url, src: url, loadParser: "loadTextures" })
-            .then((texture: Texture) => {
-                if(sprite.destroyed)return;
-                sprite.texture = texture;
-                sprite.layout?.forceUpdate();
-            })
-            .catch(() => {});
     }
 
     private clearRows(): void {

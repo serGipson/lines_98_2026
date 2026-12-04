@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checkNewLayoutName } from "./layoutNames";
 
 describe("checkNewLayoutName", () => {
-    const taken: Array<string> = ["infoPanel", "gameScreen"];
+    const taken: Array<string> = ["infoPanel", "gameplayScreen"];
 
     it("accepts a free name", () => {
         expect(checkNewLayoutName("shopScreen", taken)).toBeNull();

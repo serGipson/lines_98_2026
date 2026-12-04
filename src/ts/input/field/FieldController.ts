@@ -3,7 +3,7 @@
  * the selection rules (FieldSelection) and the view, which it only knows through FieldView.
  * Has no PixiJS or DOM dependencies, so it can be unit-tested in plain Node.
  *
- *     const controller = new FieldController({ view, showNextBalls, save, wait });
+ *     const controller = new FieldController({ view, showNextBalls, showScore, save, wait });
  *     input.setTapCallback((point) => controller.tap(point));
  *     const end = await controller.play(savedGame);
  */
@@ -43,6 +43,8 @@ export interface FieldControllerHandlers {
     view: FieldView;
     /** Shows the balls that grow on the next move. */
     showNextBalls(types: Array<number>): void;
+    /** Shows the score of the game being played. */
+    showScore(score: number): void;
     /** Keeps the game after every change; null when it ended and there is nothing to continue. */
     save(data: FieldData | null): void;
     /** Resolves after this many milliseconds of game time (it stops while the game is paused). */
@@ -131,6 +133,7 @@ export class FieldController {
         if(!changes)return false;
         this.save();
         this.handlers.showNextBalls(this.logic.getNextBallsTypes());
+        this.handlers.showScore(this.logic.getScore());
         this.handlers.view.change(changes, this.logic.getCells());
         this.checkGameOver();
         return true;
@@ -141,6 +144,7 @@ export class FieldController {
         this.selection.reset();
         this.handlers.view.redraw(this.logic.getCells());
         this.handlers.showNextBalls(this.logic.getNextBallsTypes());
+        this.handlers.showScore(this.logic.getScore());
     }
 
     private save(): void {

@@ -7,7 +7,7 @@ import { preloader } from "./view/preloader";
 import { lazyAdsShowPreroll, lazyLoadStartResources } from "./lazyLoaders";
 import { mountLayers } from "./view/layers";
 import { screens } from "./ui/screens";
-import { GameScreen } from "./view/screens/GameScreen";
+import { MainScreen } from "./view/screens/MainScreen";
 import { listenForScreenRequests } from "./view/screens/screenRequests";
 import { daysCounter } from "./logic/daysCounter";
 import { lazyCheckScore } from "./logic/checkScore";
@@ -25,8 +25,8 @@ function gameReady(): void {
 }
 
 function start(): void {
-    // The game screen never closes, so its promise isn't waited for.
-    screens.open(GameScreen);
+    // The main screen never closes, so its promise isn't waited for.
+    screens.open(MainScreen);
     purchases.receiveAndConsumePurchases();
 }
 

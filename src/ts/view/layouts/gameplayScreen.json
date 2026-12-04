@@ -1,0 +1,91 @@
+{
+    "type": "container",
+    "layout": { "flexDirection": "column", "alignItems": "center", "justifyContent": "center" },
+    "children": [
+        {
+            "id": "infoPanel",
+            "type": "container",
+            "layout": {
+                "flexDirection": "row",
+                "alignItems": "center",
+                "justifyContent": "space-between",
+                "width": "100%",
+                "aspectRatio": 5,
+                "flexShrink": 0
+            },
+            "children": [
+                {
+                    "id": "scoreBox",
+                    "type": "rect",
+                    "props": { "color": "#000000", "alpha": 0.5, "radius": 16 },
+                    "layout": {
+                        "flexDirection": "row",
+                        "alignItems": "center",
+                        "paddingLeft": "4%",
+                        "paddingRight": "4%",
+                        "width": "42%",
+                        "height": "70%"
+                    },
+                    "children": [
+                        {
+                            "id": "score",
+                            "type": "label",
+                            "props": {
+                                "text": "0",
+                                "style": { "fontSize": 64, "fill": "#ffd700", "stroke": 0, "strokeThickness": 4 }
+                            },
+                            "layout": { "width": "100%", "height": "80%", "objectPosition": "center" }
+                        }
+                    ]
+                },
+                {
+                    "id": "nextBallsBox",
+                    "type": "rect",
+                    "props": { "color": "#000000", "alpha": 0.5, "radius": 16 },
+                    "layout": { "width": "42%", "height": "70%" },
+                    "children": [
+                        {
+                            "id": "nextBalls",
+                            "type": "nextBalls",
+                            "layout": { "width": "100%", "height": "100%" }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "field",
+            "type": "field",
+            "layout": { "width": "100%", "aspectRatio": 1, "flexShrink": 0 }
+        },
+        {
+            "id": "actionsPanel",
+            "type": "container",
+            "layout": {
+                "flexDirection": "row",
+                "alignItems": "center",
+                "justifyContent": "center",
+                "gap": "12%",
+                "width": "100%",
+                "aspectRatio": 5,
+                "flexShrink": 0
+            },
+            "children": [
+                {
+                    "id": "newGameButton",
+                    "type": "button",
+                    "preset": "iconButton",
+                    "props": { "icon": "ui/refresh" },
+                    "layout": { "height": "70%" }
+                },
+                {
+                    "id": "backStepButton",
+                    "type": "button",
+                    "preset": "iconButton",
+                    "props": { "icon": "ui/arrow" },
+                    "layout": { "height": "70%" }
+                }
+            ]
+        }
+    ]
+}

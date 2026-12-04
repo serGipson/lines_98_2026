@@ -10,6 +10,7 @@
             "first": [
                 "main",
                 "ui",
+                "avatars",
                 "sfx",
                 "dark_gradient"
             ]

@@ -46,6 +46,7 @@ function setup() {
             animWrongMove: (from: Point, to: Point) => calls.push(`animWrongMove ${str(from)} -> ${str(to)}`),
         },
         showNextBalls: (types: Array<number>) => calls.push(`nextBalls ${types.join(",")}`),
+        showScore: () => {},
         save: (data: FieldData | null) => saves.push(data),
         wait: (milliseconds: number) => new Promise((resolve) => waits.push({ milliseconds, resolve })),
     });

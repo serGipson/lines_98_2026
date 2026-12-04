@@ -31,7 +31,7 @@ export function mountLayers(): void {
 }
 
 function resizeLayers(fullWidth: number, fullHeight: number): void {
-    // The game screen keeps the same space free (layouts/gameScreen.json).
+    // The main screen keeps about the same space free for its top bar (layouts/mainScreen.json).
     const topPanelHeight: number = Math.min(fullHeight * .095, fullWidth * .17),
         bottomPanelHeight: number = topPanelHeight * 1.16;
 

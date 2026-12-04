@@ -19,7 +19,13 @@ this.addChild(ui.root);
 ui.setSize(width, height);
 ```
 
-Example: `src/ts/view/layouts/gameScreen.json` (used by `screens/GameScreen.ts`).
+Example: `src/ts/view/layouts/gameplayScreen.json` (used by `screens/GameplayScreen.ts`).
+
+One layout can hold another: build the inner tree yourself and give its root as a component of
+the outer one. `mainScreen.json` has the element `{ "type": "gameplayScreen" }`, and `MainScreen`
+passes `components: { gameplayScreen: () => gameplay.build() }`. The inner tree is a tree of its
+own (its own file, its own ids, its own entry in the editor); the outer element's `layout` places
+it (size, position), the inner root's `layout` arranges its children.
 
 ## Element
 

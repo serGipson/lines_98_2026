@@ -1,0 +1,69 @@
+{
+    "type": "container",
+    "layout": { "flexDirection": "column", "alignItems": "center" },
+    "children": [
+        {
+            "id": "topBar",
+            "type": "container",
+            "layout": {
+                "flexDirection": "row",
+                "alignItems": "center",
+                "justifyContent": "space-between",
+                "paddingLeft": "2.5%",
+                "paddingRight": "2.5%",
+                "width": "100%",
+                "height": "9%",
+                "maxHeight": 100,
+                "flexShrink": 0
+            },
+            "children": [
+                {
+                    "id": "background",
+                    "type": "rect",
+                    "props": { "color": "#000000", "alpha": 0.6 },
+                    "layout": { "position": "absolute", "left": 0, "top": 0, "width": "100%", "height": "100%" }
+                },
+                {
+                    "id": "settingsButton",
+                    "type": "button",
+                    "preset": "iconButton",
+                    "props": { "icon": "ui/setting_icon" },
+                    "layout": { "height": "80%" }
+                },
+                {
+                    "id": "avatarBox",
+                    "type": "container",
+                    "layout": { "height": "80%", "aspectRatio": 1 },
+                    "children": [
+                        {
+                            "id": "avatar",
+                            "type": "sprite",
+                            "props": { "texture": "avatars/avatar_def" },
+                            "layout": { "width": "100%", "height": "100%", "objectFit": "contain" }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "gameplayArea",
+            "type": "container",
+            "layout": {
+                "flexDirection": "column",
+                "alignItems": "center",
+                "justifyContent": "center",
+                "padding": "2%",
+                "width": "100%",
+                "flexGrow": 1,
+                "flexBasis": 0
+            },
+            "children": [
+                {
+                    "id": "gameplayScreen",
+                    "type": "gameplayScreen",
+                    "layout": { "height": "100%", "maxWidth": "100%", "aspectRatio": 0.714 }
+                }
+            ]
+        }
+    ]
+}
