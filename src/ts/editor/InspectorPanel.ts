@@ -19,6 +19,16 @@ import { checkNewLayoutName } from "./layoutNames";
 import { createTextureField } from "./TexturePicker";
 import { collectIds, findPlace } from "./uiDataEdits";
 import { createElement, hostDocument } from "./editorHost";
+import { createIcon, IconName } from "./icons";
+
+/** Which sections of the inspector are open (all start folded); kept after a reload. */
+const OPEN_SECTIONS_KEY: string = "lines98-ui-editor-sections";
+
+/** How many values a section's fields have: set by the element, or only by its component. */
+interface SectionCount {
+    own: number;
+    inherited: number;
+}
 
 export interface InspectorActions {
     duplicate(): void;
@@ -58,6 +68,11 @@ export class InspectorPanel {
     private boxValues: { x: HTMLElement, y: HTMLElement, width: HTMLElement, height: HTMLElement } | null = null;
     private notice: HTMLDivElement | null = null;
     private shown: EditorElement | null = null;
+    private readonly openSections: Set<string> = readOpenSections();
+    /** The sections shown now, by key. */
+    private sections: Map<string, HTMLElement> = new Map();
+    /** Refresh the counts in the sections' titles (plain edits don't build the panel again). */
+    private countUpdaters: Array<() => void> = [];
 
     constructor(state: EditorState, documents: EditorDocuments, actions: InspectorActions) {
         this.state = state;
@@ -77,6 +92,7 @@ export class InspectorPanel {
         // fields as they are, so the one being typed in keeps its focus.
         documents.onChange((change) => {
             if(change === "history" || change === "structure")this.render();
+            else this.countUpdaters.forEach((update) => update());
         });
         this.render();
     }
@@ -93,6 +109,8 @@ export class InspectorPanel {
         this.shown = this.state.getSelected();
         this.content.replaceChildren();
         this.boxValues = null;
+        this.sections = new Map();
+        this.countUpdaters = [];
 
         const selected: EditorElement | null = this.shown,
             data: UiNodeData | undefined = selected?.tree.getData(selected.view);
@@ -118,10 +136,10 @@ export class InspectorPanel {
 
         this.content.append(this.renderHeading(selected, data));
         this.appendNotice();
-        this.content.append(section("Component", this.renderComponentLink(selected, data)));
-        this.content.append(section("Box", this.renderBox()));
+        this.content.append(this.section("component", "Component", this.renderComponentLink(selected, data)));
+        this.content.append(this.section("box", "Box", this.renderBox()));
         this.appendFields(target, data.type);
-        this.content.append(section("Source", renderValues({
+        this.content.append(this.section("source", "Source", renderValues({
             file: `src/ts/view/layouts/${selected.tree.name}.json`
         })));
     }
@@ -146,9 +164,9 @@ export class InspectorPanel {
             textElement("span", "ui-editor-preset-name", `◆ ${name}`),
             textButton("Open component", "Show the component alone and change it", () => this.actions.openComponent(name))
         );
-        this.content.append(section("Component", row));
-        this.content.append(section("Box", this.renderBox()));
-        this.content.append(section("Source", renderValues({
+        this.content.append(this.section("component", "Component", row));
+        this.content.append(this.section("box", "Box", this.renderBox()));
+        this.content.append(this.section("source", "Source", renderValues({
             file: `src/ts/view/layouts/${presetDocumentName(name)}.json`,
             id: data.id ? `${this.findCodeId(selected)}` : "—"
         })));
@@ -173,10 +191,69 @@ export class InspectorPanel {
 
     private appendFields(target: EditTarget, type: string): void {
         LAYOUT_GROUPS.forEach((group) => {
-            this.content.append(section(group.title, this.renderLayoutFields(target, group.fields)));
+            const keys: Set<string> = new Set(group.fields.map((field) => field.key));
+            this.content.append(this.section(sectionKeyOf(group.title), group.title, this.renderLayoutFields(target, group.fields),
+                () => countValues(target.own.layout, target.base?.layout, (key) => keys.has(key))));
         });
-        this.content.append(section("Other layout", this.renderOtherLayout(target)));
-        this.content.append(section(`Props · ${type}`, this.renderProps(target)));
+        this.content.append(this.section("otherLayout", "Other layout", this.renderOtherLayout(target),
+            () => countValues(target.own.layout, target.base?.layout, (key) => !KNOWN_LAYOUT_KEYS.has(key))));
+        this.content.append(this.section("props", `Props · ${type}`, this.renderProps(target),
+            () => countValues(target.own.props, target.base?.props, () => true)));
+    }
+
+    /**
+     * A block of the inspector with a title that folds and unfolds it (Alt: every block).
+     * All start folded; which are open is kept for every element and after a reload.
+     *
+     * @param count - Values set in it, shown in the title (so a folded block tells it has some).
+     */
+    private section(key: string, title: string, body: HTMLElement, count?: () => SectionCount): HTMLElement {
+        const element: HTMLDivElement = createElement("div"),
+            header: HTMLButtonElement = createElement("button"),
+            badges: HTMLSpanElement = createElement("span");
+        element.className = "ui-editor-section";
+        header.type = "button";
+        header.className = "ui-editor-section-title";
+        badges.className = "ui-editor-section-counts";
+        header.append(
+            createIcon("chevron"),
+            createIcon(SECTION_ICONS[key] ?? "otherLayout"),
+            textElement("span", "ui-editor-section-name", title),
+            badges
+        );
+        header.addEventListener("click", (event: MouseEvent) => {
+            const open: boolean = !this.openSections.has(key);
+            (event.altKey ? [...this.sections.keys()] : [key]).forEach((sectionKey) => this.setSectionOpen(sectionKey, open));
+            storeOpenSections(this.openSections);
+        });
+        element.append(header, body);
+        this.sections.set(key, element);
+        this.setSectionOpen(key, this.openSections.has(key));
+
+        if(count) {
+            const update = (): void => {
+                const { own, inherited } = count();
+                badges.replaceChildren();
+                if(own)badges.append(textElement("span", "ui-editor-section-count", String(own)));
+                if(inherited)badges.append(textElement("span", "ui-editor-section-count is-inherited", String(inherited)));
+                badges.title = [
+                    own ? `${own} set here` : "",
+                    inherited ? `${inherited} from the component` : ""
+                ].filter(Boolean).join(", ");
+            };
+            update();
+            this.countUpdaters.push(update);
+        }
+        return element;
+    }
+
+    private setSectionOpen(key: string, open: boolean): void {
+        if(open)this.openSections.add(key);
+        else this.openSections.delete(key);
+        const element: HTMLElement | undefined = this.sections.get(key);
+        if(!element)return;
+        element.classList.toggle("is-folded", !open);
+        element.querySelector(".ui-editor-section-title")?.setAttribute("aria-expanded", String(open));
     }
 
     /**
@@ -559,11 +636,52 @@ function renderValues(values: object): HTMLElement {
     return table;
 }
 
-function section(title: string, body: HTMLElement): HTMLElement {
-    const element: HTMLDivElement = createElement("div");
-    element.className = "ui-editor-section";
-    element.append(textElement("div", "ui-editor-section-title", title), body);
-    return element;
+/** The icon of each section, by its key. */
+const SECTION_ICONS: Record<string, IconName> = {
+    component: "component",
+    box: "box",
+    size: "size",
+    children: "children",
+    inTheParent: "inTheParent",
+    padding: "padding",
+    margin: "margin",
+    position: "position",
+    content: "content",
+    otherLayout: "otherLayout",
+    props: "props",
+    source: "source"
+};
+
+/** "In the parent" -> "inTheParent". */
+function sectionKeyOf(title: string): string {
+    return title.toLowerCase().replace(/ (\w)/g, (_match: string, letter: string) => letter.toUpperCase());
+}
+
+/** Keys the element sets, and keys only its component sets, among those that pass the filter. */
+function countValues(own: object | undefined, base: object | undefined, accepts: (key: string) => boolean): SectionCount {
+    const ownKeys: Array<string> = Object.keys(own ?? {}).filter(accepts),
+        ownSet: Set<string> = new Set(ownKeys);
+    return {
+        own: ownKeys.length,
+        inherited: Object.keys(base ?? {}).filter((key) => accepts(key) && !ownSet.has(key)).length
+    };
+}
+
+function readOpenSections(): Set<string> {
+    try {
+        const stored: unknown = JSON.parse(localStorage.getItem(OPEN_SECTIONS_KEY) ?? "[]");
+        return new Set(Array.isArray(stored) ? stored.filter((key) => typeof key === "string") : []);
+    } catch {
+        return new Set();
+    }
+}
+
+function storeOpenSections(keys: Set<string>): void {
+    try {
+        localStorage.setItem(OPEN_SECTIONS_KEY, JSON.stringify([...keys]));
+    } catch {
+        // Private mode or no room: folding still works, it just isn't kept.
+    }
 }
 
 function textElement(tag: keyof HTMLElementTagNameMap, className: string, text: string): HTMLElement {

@@ -155,7 +155,9 @@ Dev builds only: production builds have neither the page nor the editor's code.
   A double click on a handle (or choosing "Fit the area" again) fills the area.
 - Select mode (S): hover and click elements on the canvas or in the list.
 - Inspector: id, layout styles (grouped, with hints on the names) and props change live.
-  Empty field = not set. In number fields ↑/↓ step by 1 (Shift 10, Alt 0.1) and keep `%`.
+  The blocks start folded: a click on a title unfolds it (Alt: every block), and which are
+  open is kept for every element and after a reload. A folded title counts the values set in
+  it (violet: only from the component). Empty field = not set. In number fields ↑/↓ step by 1 (Shift 10, Alt 0.1) and keep `%`.
 - Save (Ctrl+S / Cmd+S) writes `src/ts/view/layouts/<name>.json` in the same hand-written
   format, so git diffs show only what changed; the page isn't reloaded. Closing the page
   with unsaved changes asks first.

@@ -204,16 +204,91 @@
 }
 
 .ui-editor-section {
-    padding: 4px 12px 12px;
+    padding: 0 12px 12px;
+    border-bottom: 1px solid var(--editor-line);
 }
 
-.ui-editor-section-title {
-    margin-bottom: 6px;
+/* A folded section shows only its title */
+.ui-editor-section.is-folded {
+    padding-bottom: 0;
+}
+
+.ui-editor-section.is-folded > :not(.ui-editor-section-title) {
+    display: none;
+}
+
+/* The title folds and unfolds its section */
+.ui-editor .ui-editor-section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: calc(100% + 24px);
+    margin: 0 -12px 6px;
+    padding: 8px 12px;
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: .05em;
+    text-align: left;
     color: var(--editor-muted);
+    background: none;
+    border: 0;
+    border-radius: 0;
+}
+
+.ui-editor-section.is-folded > .ui-editor-section-title {
+    margin-bottom: 0;
+}
+
+.ui-editor .ui-editor-section-title:hover {
+    color: var(--editor-text);
+    background: var(--editor-panel);
+}
+
+.ui-editor-section-title .ui-editor-icon {
+    width: 14px;
+    height: 14px;
+}
+
+.ui-editor-section-title .ui-editor-icon:first-child {
+    width: 12px;
+    height: 12px;
+    transition: transform .12s;
+}
+
+.ui-editor-section:not(.is-folded) > .ui-editor-section-title .ui-editor-icon:first-child {
+    transform: rotate(90deg);
+}
+
+.ui-editor-section-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* How many values the section has: set here, and (violet) only from the component */
+.ui-editor-section-counts {
+    display: flex;
+    gap: 4px;
+}
+
+.ui-editor-section-count {
+    min-width: 16px;
+    padding: 0 5px;
+    font-size: 10px;
+    line-height: 16px;
+    text-align: center;
+    letter-spacing: 0;
+    color: var(--editor-text);
+    background: var(--editor-line);
+    border-radius: 8px;
+}
+
+.ui-editor-section-count.is-inherited {
+    color: var(--editor-base);
+    background: rgba(177, 140, 255, .15);
 }
 
 .ui-editor-values {
