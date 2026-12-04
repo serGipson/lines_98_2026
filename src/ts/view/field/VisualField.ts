@@ -2,6 +2,7 @@ import { Container } from "pixi.js";
 import { Point } from "../../interfaces";
 import { Tile } from "./Tile";
 import { Ball, ballPool } from "./Ball";
+import { fieldSounds } from "./fieldSounds";
 import { FIELD_SIZE } from "../../logic/field/constants";
 import { TILE_SIZE } from "./constants";
 import { CellBall, Changes, FieldCells, ItemInfo } from "../../logic/field/interfaces";
@@ -140,6 +141,7 @@ export class VisualField extends Container implements FieldView {
     }
 
     private animMoveBall(ball: Ball, move: Array<Point>): Promise<void> {
+        fieldSounds.move();
         return animMoveItemByTilesPoints(ball, move);
     }
 
@@ -175,6 +177,7 @@ export class VisualField extends Container implements FieldView {
     }
 
     private animCollectLines(lines: AnimCollectData[][]): Promise<any> {
+        if(lines.length > 0)fieldSounds.line();
         return Promise.all(lines.map((line: AnimCollectData[]) => {
             return this.animCollectBalls(line);
         }));
@@ -252,10 +255,12 @@ export class VisualField extends Container implements FieldView {
     }
 
     public animSelect(point: Point): void {
+        fieldSounds.select();
         this.getTileByPoint(point)?.getBall()?.animSqueeze();
     }
 
     public animWrongMove(from: Point, to: Point): void {
+        fieldSounds.wrong();
         this.getTileByPoint(from)?.getBall()?.animWrong(sideByPoints(from, to));
     }
 

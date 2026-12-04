@@ -3,6 +3,7 @@ import type { LayoutStyles } from "@pixi/layout";
 import { localization } from "../../logic/localization";
 import { easeBackOut, easeOutQuad, tween, tweens } from "../../ui/tween";
 import { burstConfetti } from "../confetti";
+import { fieldSounds } from "./fieldSounds";
 
 /**
  * The score of the info panel (layouts/gameplayScreen.json: score, bestScore).
@@ -91,6 +92,7 @@ export class ScoreDisplay {
         if(!this.celebrated) {
             this.celebrated = true;
             burstConfetti(this.box);
+            fieldSounds.record();
         }
         // Grows into place and lightens from the best label's gray to the score's color.
         this.bestLabel.scale.set(.5);

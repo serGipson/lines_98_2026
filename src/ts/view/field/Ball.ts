@@ -6,6 +6,7 @@ import { animBorn, animCollectParts, animRiseFlash, animRipple, animRise, animSh
 import { tweens, wait as waitGameTime } from "../../ui/tween";
 import { RIGHT, SECOND } from "../../constants";
 import { loader } from "../../logic/loader";
+import { fieldSounds } from "./fieldSounds";
 import type { FrameName } from "../../../res/resources";
 
 let changeId: number = 0;
@@ -107,6 +108,7 @@ export class Ball extends Container {
         // Stopped: the ball was cleaned meanwhile.
         if(finished.includes(false))return;
 
+        fieldSounds.pop();
         animRipple(this);
         animCollectParts(this);
     }
