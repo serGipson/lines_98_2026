@@ -9,6 +9,7 @@ import { isShown } from "./layoutBox";
 import { getLayoutNames } from "./layoutFiles";
 import { checkNewLayoutName } from "./layoutNames";
 import { canHoldChildren, contains, DataPlace, findPlace } from "./uiDataEdits";
+import { createElement, createOption } from "./editorHost";
 
 const INDENT: number = 14;
 /** Values of the "+ Add" list that are base elements, not component types. */
@@ -39,14 +40,14 @@ export interface TreePanelActions {
  * "+ File" makes a new layout file, "Open" shows a file the game isn't showing.
  */
 export class TreePanel {
-    readonly element: HTMLDivElement = document.createElement("div");
+    readonly element: HTMLDivElement = createElement("div");
     private readonly state: EditorState;
     private readonly documents: EditorDocuments;
     private readonly actions: TreePanelActions;
-    private readonly list: HTMLDivElement = document.createElement("div");
-    private readonly openSelect: HTMLSelectElement = document.createElement("select");
-    private readonly addSelect: HTMLSelectElement = document.createElement("select");
-    private readonly newFileForm: HTMLFormElement = document.createElement("form");
+    private readonly list: HTMLDivElement = createElement("div");
+    private readonly openSelect: HTMLSelectElement = createElement("select");
+    private readonly addSelect: HTMLSelectElement = createElement("select");
+    private readonly newFileForm: HTMLFormElement = createElement("form");
     private rows: Map<Container, HTMLDivElement> = new Map();
     private dragged: EditorElement | null = null;
     /**
@@ -74,7 +75,7 @@ export class TreePanel {
     }
 
     private createTitle(): HTMLElement {
-        const title: HTMLDivElement = document.createElement("div"),
+        const title: HTMLDivElement = createElement("div"),
             add: HTMLSelectElement = this.addSelect;
         title.className = "ui-editor-panel-title ui-editor-tree-title";
 
@@ -95,23 +96,23 @@ export class TreePanel {
     /** Component types, then the base elements (a new base shows up here at once). */
     private updateAddSelect(): void {
         const add: HTMLSelectElement = this.addSelect,
-            types: HTMLOptGroupElement = document.createElement("optgroup"),
+            types: HTMLOptGroupElement = createElement("optgroup"),
             presets: Array<string> = getUiPresetNames();
-        add.replaceChildren(new Option("+ Add", ""));
+        add.replaceChildren(createOption("+ Add", ""));
         types.label = "Components";
-        getUiComponentTypes().forEach((type) => types.append(new Option(type, type)));
+        getUiComponentTypes().forEach((type) => types.append(createOption(type, type)));
         add.append(types);
         if(!presets.length)return;
-        const bases: HTMLOptGroupElement = document.createElement("optgroup");
+        const bases: HTMLOptGroupElement = createElement("optgroup");
         bases.label = "Bases";
-        presets.forEach((name) => bases.append(new Option(`◆ ${name} (${getUiPreset(name)?.type})`, PRESET_OPTION + name)));
+        presets.forEach((name) => bases.append(createOption(`◆ ${name} (${getUiPreset(name)?.type})`, PRESET_OPTION + name)));
         add.append(bases);
     }
 
     /** "+ File" and "Open": the files, not the elements. */
     private createFileBar(): HTMLElement {
-        const bar: HTMLDivElement = document.createElement("div"),
-            create: HTMLButtonElement = document.createElement("button");
+        const bar: HTMLDivElement = createElement("div"),
+            create: HTMLButtonElement = createElement("button");
         bar.className = "ui-editor-file-bar";
 
         create.type = "button";
@@ -135,16 +136,16 @@ export class TreePanel {
     private updateOpenSelect(): void {
         const shown: Set<string> = new Set(getBuiltUiTrees().map((tree) => tree.name)),
             names: Array<string> = getLayoutNames().filter((name) => !shown.has(name));
-        this.openSelect.replaceChildren(new Option(names.length ? "Open file…" : "All files are shown", ""));
-        names.forEach((name) => this.openSelect.add(new Option(`${name}.json`, name)));
+        this.openSelect.replaceChildren(createOption(names.length ? "Open file…" : "All files are shown", ""));
+        names.forEach((name) => this.openSelect.add(createOption(`${name}.json`, name)));
         this.openSelect.disabled = !names.length;
     }
 
     private initNewFileForm(): void {
-        const input: HTMLInputElement = document.createElement("input"),
-            create: HTMLButtonElement = document.createElement("button"),
-            cancel: HTMLButtonElement = document.createElement("button"),
-            message: HTMLDivElement = document.createElement("div"),
+        const input: HTMLInputElement = createElement("input"),
+            create: HTMLButtonElement = createElement("button"),
+            cancel: HTMLButtonElement = createElement("button"),
+            message: HTMLDivElement = createElement("div"),
             form: HTMLFormElement = this.newFileForm;
 
         form.className = "ui-editor-new-file";
@@ -184,7 +185,7 @@ export class TreePanel {
             hide();
         });
 
-        const row: HTMLDivElement = document.createElement("div");
+        const row: HTMLDivElement = createElement("div");
         row.className = "ui-editor-new-file-row";
         row.append(input, create, cancel);
         form.append(row, message);
@@ -211,7 +212,7 @@ export class TreePanel {
 
         const trees: Array<UiTree> = getBuiltUiTrees();
         if(!trees.length) {
-            const empty: HTMLDivElement = document.createElement("div");
+            const empty: HTMLDivElement = createElement("div");
             empty.className = "ui-editor-empty";
             empty.textContent = "No UI built from data yet. Elements appear here when buildUi() runs.";
             this.list.append(empty);
@@ -219,7 +220,7 @@ export class TreePanel {
         }
 
         trees.forEach((tree) => {
-            const header: HTMLDivElement = document.createElement("div"),
+            const header: HTMLDivElement = createElement("div"),
                 folded: boolean = !this.expanded.has(tree);
             header.className = "ui-editor-tree-name";
             header.append(
@@ -237,7 +238,7 @@ export class TreePanel {
         const view: Container | undefined = tree.findView(data);
         if(!view)return;
 
-        const row: HTMLDivElement = document.createElement("div"),
+        const row: HTMLDivElement = createElement("div"),
             hasChildren: boolean = !!data.children?.length,
             folded: boolean = hasChildren && !this.expanded.has(data);
         row.className = "ui-editor-row";
@@ -247,17 +248,17 @@ export class TreePanel {
             : this.createToggleSpace());
 
         if(data.id) {
-            const id: HTMLSpanElement = document.createElement("span");
+            const id: HTMLSpanElement = createElement("span");
             id.className = "ui-editor-id";
             id.textContent = `#${data.id}`;
             row.append(id);
         }
-        const type: HTMLSpanElement = document.createElement("span");
+        const type: HTMLSpanElement = createElement("span");
         type.className = "ui-editor-type";
         type.textContent = data.type;
         row.append(type);
         if(data.preset) {
-            const preset: HTMLSpanElement = document.createElement("span");
+            const preset: HTMLSpanElement = createElement("span");
             preset.className = "ui-editor-preset-name";
             preset.textContent = `◆ ${data.preset}`;
             preset.title = `Made from the base ${data.preset}`;
@@ -276,7 +277,7 @@ export class TreePanel {
 
     /** The arrow: ▸ folded, ▾ open. The click doesn't select the row. */
     private createToggle(folded: boolean, onToggle: (all: boolean) => void): HTMLSpanElement {
-        const toggle: HTMLSpanElement = document.createElement("span");
+        const toggle: HTMLSpanElement = createElement("span");
         toggle.className = "ui-editor-toggle";
         toggle.textContent = folded ? "▸" : "▾";
         toggle.title = folded ? "Show the children (Alt: all levels)" : "Hide the children (Alt: all levels)";
@@ -289,7 +290,7 @@ export class TreePanel {
 
     /** Takes the opened file off the screen (its unsaved changes stay until Save). */
     private createCloseButton(): HTMLSpanElement {
-        const close: HTMLSpanElement = document.createElement("span");
+        const close: HTMLSpanElement = createElement("span");
         close.className = "ui-editor-close-preview";
         close.textContent = "✕";
         close.title = "Close this file (unsaved changes are kept until Save)";
@@ -302,7 +303,7 @@ export class TreePanel {
 
     /** Takes the arrow's place in rows without children, so the names stay in line. */
     private createToggleSpace(): HTMLSpanElement {
-        const space: HTMLSpanElement = document.createElement("span");
+        const space: HTMLSpanElement = createElement("span");
         space.className = "ui-editor-toggle is-empty";
         return space;
     }

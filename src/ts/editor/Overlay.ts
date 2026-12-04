@@ -2,6 +2,7 @@ import { getBuiltUiTrees, UiTree } from "../ui/buildUi";
 import { EditorElement, EditorState } from "./EditorState";
 import { Box, getLayoutBox, isShown, pickElement } from "./layoutBox";
 import { StageArea } from "./StageArea";
+import { createElement, hostDocument, own } from "./editorHost";
 
 /**
  * Draws element boxes over the canvas and, in the select mode, catches the pointer
@@ -11,12 +12,12 @@ export class Overlay {
     private readonly state: EditorState;
     private readonly area: StageArea;
     /** Lies exactly over the canvas and catches the pointer. */
-    private readonly catcher: HTMLDivElement = document.createElement("div");
+    private readonly catcher: HTMLDivElement = createElement("div");
     /** Holds the boxes; covers the page and lets the pointer through. */
-    private readonly layer: HTMLDivElement = document.createElement("div");
+    private readonly layer: HTMLDivElement = createElement("div");
     private readonly hoverBox: HTMLDivElement = createBox("ui-editor-box is-hovered");
     private readonly selectedBox: HTMLDivElement = createBox("ui-editor-box is-selected");
-    private readonly selectedLabel: HTMLDivElement = document.createElement("div");
+    private readonly selectedLabel: HTMLDivElement = createElement("div");
     private readonly allBoxes: Array<HTMLDivElement> = [];
 
     /** Trees clicks can pick from (only the preview while one is open: it covers the game). */
@@ -31,7 +32,7 @@ export class Overlay {
         this.layer.className = "ui-editor-layer";
         this.selectedLabel.className = "ui-editor-box-label";
         this.layer.append(this.hoverBox, this.selectedBox, this.selectedLabel);
-        document.body.append(this.catcher, this.layer);
+        hostDocument.body.append(own(this.catcher), own(this.layer));
 
         this.initPointer();
     }
@@ -64,11 +65,10 @@ export class Overlay {
     }
 
     private updateCatcher(): void {
-        const rect: DOMRect | null = this.area.getCanvasRect(),
+        const rect: Box | null = this.area.getCanvasRect(),
             selecting: boolean = this.state.getMode() === "select";
         this.catcher.style.display = rect && selecting ? "block" : "none";
-        if(!rect)return;
-        setBoxStyle(this.catcher, { x: rect.left, y: rect.top, width: rect.width, height: rect.height });
+        if(rect)setBoxStyle(this.catcher, rect);
     }
 
     private updateAllBoxes(): void {
@@ -122,7 +122,7 @@ export class Overlay {
 }
 
 function createBox(className: string): HTMLDivElement {
-    const box: HTMLDivElement = document.createElement("div");
+    const box: HTMLDivElement = createElement("div");
     box.className = className;
     box.style.display = "none";
     return box;

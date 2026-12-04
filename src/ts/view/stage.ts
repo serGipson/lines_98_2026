@@ -38,9 +38,6 @@ class Stage {
     private ready: boolean = false;
     private readyCallbacks: Array<() => void> = [];
 
-    /** Where the size of the screen comes from; the UI editor replaces it to preview other devices. */
-    private viewportSource: () => Size = getDocumentViewport;
-
     constructor() {
         this.disableContextMenu();
     }
@@ -77,12 +74,6 @@ class Stage {
     /** The canvas, or null before init. */
     public getCanvas(): HTMLCanvasElement | null {
         return this.ready ? this.app.canvas : null;
-    }
-
-    /** Replaces the screen size the game adapts to (null: the browser window again). */
-    public setViewportSource(source: (() => Size) | null): void {
-        this.viewportSource = source || getDocumentViewport;
-        this.checkDisplaySize();
     }
 
     public pause(): void {
@@ -148,7 +139,7 @@ class Stage {
     }
 
     public checkDisplaySize(): void {
-        const viewport: Size = this.viewportSource(),
+        const viewport: Size = getDocumentViewport(),
             h: number = Math.max(viewport.height, 2),
             fullWidth: number = Math.max(viewport.width, 2),
             w: number = Math.min(fullWidth, Math.floor(h * .65));//fullWidth

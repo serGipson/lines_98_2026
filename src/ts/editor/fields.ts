@@ -3,6 +3,8 @@
  * choosing an option, or a step with the arrow keys. An empty field means "not set".
  */
 
+import { createElement, createOption } from "./editorHost";
+
 const NUMBER_WITH_UNIT: RegExp = /^(-?\d*\.?\d+)(%?)$/;
 
 /** Text of a field -> layout value: "" unsets, "80" is a number, "15%" / "auto" stay strings. */
@@ -32,7 +34,7 @@ export interface TextFieldOptions {
 }
 
 export function createTextField(options: TextFieldOptions): HTMLInputElement {
-    const input: HTMLInputElement = document.createElement("input"),
+    const input: HTMLInputElement = createElement("input"),
         parse = options.parse ?? parseLayoutValue;
     let committed: string = formatValue(options.value);
 
@@ -98,15 +100,15 @@ export interface SelectFieldOptions {
 
 /** A list of keywords; the first option "—" means not set. */
 export function createSelectField(options: SelectFieldOptions): HTMLSelectElement {
-    const select: HTMLSelectElement = document.createElement("select"),
+    const select: HTMLSelectElement = createElement("select"),
         current: string = formatValue(options.value);
 
     select.className = "ui-editor-input";
     setHint(select, options.hint);
-    select.add(new Option(options.placeholder ? `— ${options.placeholder}` : "—", ""));
-    options.choices.forEach((choice) => select.add(new Option(choice, choice)));
+    select.add(createOption(options.placeholder ? `— ${options.placeholder}` : "—", ""));
+    options.choices.forEach((choice) => select.add(createOption(choice, choice)));
     // A value from the file that the list doesn't know stays visible.
-    if(current && !options.choices.includes(current))select.add(new Option(current, current));
+    if(current && !options.choices.includes(current))select.add(createOption(current, current));
     select.value = current;
 
     select.addEventListener("change", () => options.onCommit(select.value || undefined));
@@ -122,8 +124,8 @@ export interface ColorFieldOptions {
 
 /** A swatch with the system color picker and the text of the color. */
 export function createColorField(options: ColorFieldOptions): HTMLElement {
-    const wrap: HTMLDivElement = document.createElement("div"),
-        swatch: HTMLInputElement = document.createElement("input");
+    const wrap: HTMLDivElement = createElement("div"),
+        swatch: HTMLInputElement = createElement("input");
 
     const text: HTMLInputElement = createTextField({
         value: options.value,
@@ -158,7 +160,7 @@ export interface JsonFieldOptions {
 
 /** Any JSON value, e.g. a text style. Committed when the field is left and the JSON is valid. */
 export function createJsonField(options: JsonFieldOptions): HTMLTextAreaElement {
-    const area: HTMLTextAreaElement = document.createElement("textarea");
+    const area: HTMLTextAreaElement = createElement("textarea");
     let committed: string = options.value === undefined ? "" : JSON.stringify(options.value, null, 2);
 
     area.className = "ui-editor-input ui-editor-json";

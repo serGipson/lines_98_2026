@@ -3,18 +3,19 @@ import { EditorDocuments, SaveResult } from "./EditorDocuments";
 import { EditorMode, EditorState } from "./EditorState";
 import { SCREEN_PRESETS } from "./screenPresets";
 import { StageArea } from "./StageArea";
+import { createElement, createOption } from "./editorHost";
 
 /** Top bar: screen preset, select / play mode, all boxes, size info, save. */
 export class Toolbar {
-    readonly element: HTMLDivElement = document.createElement("div");
+    readonly element: HTMLDivElement = createElement("div");
     private readonly state: EditorState;
     private readonly area: StageArea;
     private readonly modeButtons: Map<EditorMode, HTMLButtonElement> = new Map();
-    private readonly info: HTMLSpanElement = document.createElement("span");
-    private readonly status: HTMLSpanElement = document.createElement("span");
-    private readonly saveButton: HTMLButtonElement = document.createElement("button");
-    private readonly undoButton: HTMLButtonElement = document.createElement("button");
-    private readonly redoButton: HTMLButtonElement = document.createElement("button");
+    private readonly info: HTMLSpanElement = createElement("span");
+    private readonly status: HTMLSpanElement = createElement("span");
+    private readonly saveButton: HTMLButtonElement = createElement("button");
+    private readonly undoButton: HTMLButtonElement = createElement("button");
+    private readonly redoButton: HTMLButtonElement = createElement("button");
     private readonly documents: EditorDocuments;
     private readonly onSave: () => Promise<Array<SaveResult>>;
     private statusTimer: number = 0;
@@ -26,7 +27,7 @@ export class Toolbar {
         this.onSave = onSave;
         this.element.className = "ui-editor-toolbar";
 
-        const title: HTMLSpanElement = document.createElement("span");
+        const title: HTMLSpanElement = createElement("span");
         title.className = "ui-editor-title";
         title.textContent = "UI editor";
 
@@ -39,7 +40,7 @@ export class Toolbar {
         this.redoButton.textContent = "Redo";
         this.undoButton.addEventListener("click", () => this.undo());
         this.redoButton.addEventListener("click", () => this.redo());
-        const historyButtons: HTMLDivElement = document.createElement("div");
+        const historyButtons: HTMLDivElement = createElement("div");
         historyButtons.className = "ui-editor-switch";
         historyButtons.append(this.undoButton, this.redoButton);
 
@@ -119,23 +120,23 @@ export class Toolbar {
     }
 
     private createPresetSelect(): HTMLElement {
-        const select: HTMLSelectElement = document.createElement("select");
+        const select: HTMLSelectElement = createElement("select");
         select.title = "Screen to preview";
-        SCREEN_PRESETS.forEach((preset, index) => select.add(new Option(preset.name, String(index))));
+        SCREEN_PRESETS.forEach((preset, index) => select.add(createOption(preset.name, String(index))));
         select.value = String(SCREEN_PRESETS.indexOf(this.area.getPreset()));
         select.addEventListener("change", () => this.area.setPreset(SCREEN_PRESETS[Number(select.value)]));
         return select;
     }
 
     private createModeSwitch(): HTMLElement {
-        const group: HTMLDivElement = document.createElement("div");
+        const group: HTMLDivElement = createElement("div");
         group.className = "ui-editor-switch";
         const modes: Array<[EditorMode, string, string]> = [
             ["select", "Select", "Clicks pick elements (S)"],
             ["play", "Play", "Clicks go to the game (P)"]
         ];
         modes.forEach(([mode, text, hint]) => {
-            const button: HTMLButtonElement = document.createElement("button");
+            const button: HTMLButtonElement = createElement("button");
             button.textContent = text;
             button.title = hint;
             button.addEventListener("click", () => this.state.setMode(mode));
@@ -146,8 +147,8 @@ export class Toolbar {
     }
 
     private createBoxesToggle(): HTMLElement {
-        const label: HTMLLabelElement = document.createElement("label"),
-            checkbox: HTMLInputElement = document.createElement("input");
+        const label: HTMLLabelElement = createElement("label"),
+            checkbox: HTMLInputElement = createElement("input");
         checkbox.type = "checkbox";
         checkbox.addEventListener("change", () => this.state.setAllBoxesShown(checkbox.checked));
         label.append(checkbox, " All boxes (B)");

@@ -17,6 +17,7 @@ import { KNOWN_LAYOUT_KEYS, LAYOUT_GROUPS, LayoutFieldDefinition } from "./layou
 import { checkNewLayoutName } from "./layoutNames";
 import { createTextureField } from "./TexturePicker";
 import { findPlace } from "./uiDataEdits";
+import { createElement, hostDocument } from "./editorHost";
 
 export interface InspectorActions {
     duplicate(): void;
@@ -44,11 +45,11 @@ interface EditTarget {
  * "Edit base" switches it to the element's base: changes there show in every element made from it.
  */
 export class InspectorPanel {
-    readonly element: HTMLDivElement = document.createElement("div");
+    readonly element: HTMLDivElement = createElement("div");
     private readonly state: EditorState;
     private readonly documents: EditorDocuments;
     private readonly actions: InspectorActions;
-    private readonly content: HTMLDivElement = document.createElement("div");
+    private readonly content: HTMLDivElement = createElement("div");
     private boxValues: { x: HTMLElement, y: HTMLElement, width: HTMLElement, height: HTMLElement } | null = null;
     private notice: HTMLDivElement | null = null;
     private shown: EditorElement | null = null;
@@ -61,7 +62,7 @@ export class InspectorPanel {
         this.actions = actions;
         this.element.className = "ui-editor-panel ui-editor-inspector";
 
-        const title: HTMLDivElement = document.createElement("div");
+        const title: HTMLDivElement = createElement("div");
         title.className = "ui-editor-panel-title";
         title.textContent = "Inspector";
         this.element.append(title, this.content);
@@ -82,8 +83,9 @@ export class InspectorPanel {
 
     /** Commits the field being typed in (leaving a field commits it). */
     public commitActiveField(): void {
-        const active: Element | null = document.activeElement;
-        if(active instanceof HTMLElement && this.content.contains(active))active.blur();
+        // The panels are in the shell page: its focus, not the game frame's.
+        const active: Element | null = hostDocument.activeElement;
+        if(active && this.content.contains(active))(active as HTMLElement).blur();
     }
 
     private render(): void {
@@ -136,7 +138,7 @@ export class InspectorPanel {
                 setProp: (key, value) => this.documents.setPresetPropValue(name, key, value)
             };
 
-        const heading: HTMLDivElement = document.createElement("div"),
+        const heading: HTMLDivElement = createElement("div"),
             back: HTMLButtonElement = textButton(`← ${selected.view.label || "element"}`,
                 "Back to the selected element", () => {
                     this.editedPreset = null;
@@ -148,7 +150,7 @@ export class InspectorPanel {
         this.appendNotice();
         this.showNotice(`Base: changes show in every element made from it (${users.length} on the screen now).`);
 
-        const list: HTMLDivElement = document.createElement("div");
+        const list: HTMLDivElement = createElement("div");
         list.className = "ui-editor-preset-users";
         users.forEach((user) => {
             const label: string = `${user.tree.name} #${user.view.label || user.tree.getData(user.view)?.type}`;
@@ -179,11 +181,11 @@ export class InspectorPanel {
 
     /** "Base: closeButton" with Edit and Detach; or a form that makes a base from this element. */
     private renderBaseLink(selected: EditorElement, data: UiNodeData): HTMLElement {
-        const wrap: HTMLDivElement = document.createElement("div");
+        const wrap: HTMLDivElement = createElement("div");
         wrap.className = "ui-editor-base";
 
         if(data.preset) {
-            const row: HTMLDivElement = document.createElement("div");
+            const row: HTMLDivElement = createElement("div");
             row.className = "ui-editor-base-row";
             row.append(
                 textElement("span", "ui-editor-preset-name", `◆ ${data.preset}`),
@@ -200,10 +202,10 @@ export class InspectorPanel {
             return wrap;
         }
 
-        const form: HTMLFormElement = document.createElement("form"),
-            input: HTMLInputElement = document.createElement("input"),
-            create: HTMLButtonElement = document.createElement("button"),
-            message: HTMLDivElement = document.createElement("div");
+        const form: HTMLFormElement = createElement("form"),
+            input: HTMLInputElement = createElement("input"),
+            create: HTMLButtonElement = createElement("button"),
+            message: HTMLDivElement = createElement("div");
         form.className = "ui-editor-base-row";
         input.className = "ui-editor-input ui-editor-new-key";
         input.placeholder = "new base name";
@@ -256,7 +258,7 @@ export class InspectorPanel {
     }
 
     private renderHeading(selected: EditorElement, data: UiNodeData): HTMLElement {
-        const heading: HTMLDivElement = document.createElement("div");
+        const heading: HTMLDivElement = createElement("div");
         heading.className = "ui-editor-heading";
 
         const id: HTMLInputElement = createTextField({
@@ -286,7 +288,7 @@ export class InspectorPanel {
     }
 
     private renderBox(): HTMLElement {
-        const table: HTMLDivElement = document.createElement("div");
+        const table: HTMLDivElement = createElement("div");
         table.className = "ui-editor-values";
         const add = (name: string): HTMLElement => {
             const value: HTMLElement = textElement("span", "ui-editor-value", "");
@@ -299,7 +301,7 @@ export class InspectorPanel {
     }
 
     private renderLayoutFields(target: EditTarget, fields: ReadonlyArray<LayoutFieldDefinition>): HTMLElement {
-        const grid: HTMLDivElement = document.createElement("div");
+        const grid: HTMLDivElement = createElement("div");
         grid.className = "ui-editor-fields";
 
         fields.forEach((field) => {
@@ -325,7 +327,7 @@ export class InspectorPanel {
 
     /** Layout keys the groups don't list (any @pixi/layout style), plus a row to add one. */
     private renderOtherLayout(target: EditTarget): HTMLElement {
-        const grid: HTMLDivElement = document.createElement("div");
+        const grid: HTMLDivElement = createElement("div");
         grid.className = "ui-editor-fields";
 
         otherKeys(target.own.layout, target.base?.layout, KNOWN_LAYOUT_KEYS).forEach((key) => {
@@ -347,7 +349,7 @@ export class InspectorPanel {
             }), placeholder));
         });
 
-        const key: HTMLInputElement = document.createElement("input");
+        const key: HTMLInputElement = createElement("input");
         key.className = "ui-editor-input ui-editor-new-key";
         key.placeholder = "new style";
         key.title = "Any @pixi/layout style, e.g. borderRadius, display, overflow";
@@ -367,8 +369,8 @@ export class InspectorPanel {
     }
 
     private renderProps(target: EditTarget): HTMLElement {
-        const wrap: HTMLDivElement = document.createElement("div"),
-            grid: HTMLDivElement = document.createElement("div"),
+        const wrap: HTMLDivElement = createElement("div"),
+            grid: HTMLDivElement = createElement("div"),
             component: UiComponent | undefined = target.component,
             definitions: Array<UiPropDefinition> = component?.props ?? [],
             known: Set<string> = new Set(definitions.map((definition) => definition.name));
@@ -459,7 +461,7 @@ function createPropField(
 }
 
 function iconButton(text: string, title: string, onClick: () => void): HTMLButtonElement {
-    const button: HTMLButtonElement = document.createElement("button");
+    const button: HTMLButtonElement = createElement("button");
     button.className = "ui-editor-icon-button";
     button.textContent = text;
     button.title = title;
@@ -475,7 +477,7 @@ function fieldLabel(key: string, hint: string, isSet: boolean, hasBase: boolean 
     const label: HTMLElement = textElement("span", "ui-editor-key", key);
     label.title = hint;
     if(hasBase && onReset) {
-        const reset: HTMLSpanElement = document.createElement("span");
+        const reset: HTMLSpanElement = createElement("span");
         reset.className = "ui-editor-reset";
         reset.textContent = "↺";
         reset.title = "Back to the base's value";
@@ -509,7 +511,7 @@ function otherKeys(own: object | undefined, base: object | undefined, known: Rea
 }
 
 function textButton(text: string, title: string, onClick: () => void): HTMLButtonElement {
-    const button: HTMLButtonElement = document.createElement("button");
+    const button: HTMLButtonElement = createElement("button");
     button.type = "button";
     button.className = "ui-editor-text-button";
     button.textContent = text;
@@ -519,7 +521,7 @@ function textButton(text: string, title: string, onClick: () => void): HTMLButto
 }
 
 function renderValues(values: object): HTMLElement {
-    const table: HTMLDivElement = document.createElement("div");
+    const table: HTMLDivElement = createElement("div");
     table.className = "ui-editor-values";
     Object.entries(values).forEach(([key, value]) => {
         table.append(
@@ -531,14 +533,14 @@ function renderValues(values: object): HTMLElement {
 }
 
 function section(title: string, body: HTMLElement): HTMLElement {
-    const element: HTMLDivElement = document.createElement("div");
+    const element: HTMLDivElement = createElement("div");
     element.className = "ui-editor-section";
     element.append(textElement("div", "ui-editor-section-title", title), body);
     return element;
 }
 
-function textElement(tag: string, className: string, text: string): HTMLElement {
-    const element: HTMLElement = document.createElement(tag);
+function textElement(tag: keyof HTMLElementTagNameMap, className: string, text: string): HTMLElement {
+    const element: HTMLElement = createElement(tag);
     element.className = className;
     element.textContent = text;
     return element;

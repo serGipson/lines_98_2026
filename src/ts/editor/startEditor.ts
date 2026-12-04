@@ -1,14 +1,16 @@
 /**
  * UI editor: look at and change the UI built from data (buildUi) on different screens,
  * then save it back to src/ts/view/layouts/*.json; make new layout files there too.
- * Dev only: open the game with ?editor (http://localhost:8000/?editor).
+ * Dev only: open http://localhost:8000/editor.html (or the game with ?editor, which goes there).
+ * The editor runs inside the game's frame and puts its panels into that page (editorHost.ts).
  */
-import "./editor.css";
 import type { Container } from "pixi.js";
+import { Size } from "../interfaces";
 import { stage } from "../view/stage";
 import { getBuiltUiTrees, onUiTreesChange, UiTree } from "../ui/buildUi";
 import { AddedElement, EditorDocuments } from "./EditorDocuments";
 import { EditorElement, EditorMode, EditorState } from "./EditorState";
+import { getShellRoot, isInsideEditorShell, isTypingTarget, listenOnHost, own, removeOwnedElements } from "./editorHost";
 import { InspectorPanel } from "./InspectorPanel";
 import { createEmptyLayout, loadLayout, rememberLayout } from "./layoutFiles";
 import { Overlay } from "./Overlay";
@@ -23,6 +25,8 @@ const SETTINGS_KEY: string = "lines98-ui-editor";
 
 interface EditorSettings {
     preset?: string;
+    /** The window size made with the handles in "Fit the area". */
+    fitSize?: Size;
     mode?: EditorMode;
     allBoxes?: boolean;
 }
@@ -45,10 +49,14 @@ interface EditorActions {
 }
 
 export async function startEditor(): Promise<void> {
+    if(!isInsideEditorShell())throw new Error("UI editor: open editor.html, it runs the game in its frame");
+    // An editor that ran in this frame before (Vite reloaded it) may have left its panels.
+    removeOwnedElements();
+
     const state: EditorState = new EditorState(),
         documents: EditorDocuments = new EditorDocuments(),
         area: StageArea = new StageArea(),
-        root: HTMLDivElement = document.createElement("div"),
+        root: HTMLElement = getShellRoot(),
         preview: PreviewLayer = new PreviewLayer();
 
     let toolbar: Toolbar | null = null;
@@ -64,10 +72,8 @@ export async function startEditor(): Promise<void> {
         return documents.saveAll();
     });
 
-    root.className = "ui-editor";
-    root.append(toolbar.element, treePanel.element, area.element, inspector.element);
-    document.body.append(root);
-    document.body.classList.add("ui-editor-active");
+    // The area with the game's frame is the shell's own; the panels go around it.
+    root.append(own(toolbar.element), own(treePanel.element), own(inspector.element));
 
     onUiTreesChange(() => {
         state.dropUnreachable();
@@ -90,7 +96,7 @@ export async function startEditor(): Promise<void> {
     // The game creates the renderer; the editor only waits for it.
     await stage.whenReady();
     area.attach();
-    area.onPresetChange(() => storeSettings(state, area));
+    area.onViewportChange(() => storeSettings(state, area));
     // While a file is shown over the game, clicks pick from it only.
     const overlay: Overlay = new Overlay(state, area, () => {
         const tree: UiTree | null = preview.getTree();
@@ -169,13 +175,12 @@ function createActions(
     };
 }
 
+/** Keys work wherever the focus is: in the panels (the shell page) or in the game's frame. */
 function initShortcuts(state: EditorState, actions: EditorActions): void {
-    window.addEventListener("keydown", (event: KeyboardEvent) => {
+    const onKeyDown = (event: KeyboardEvent): void => {
         const key: string = event.key.toLowerCase(),
             command: boolean = event.ctrlKey || event.metaKey,
-            target: EventTarget | null = event.target,
-            typing: boolean = target instanceof HTMLInputElement || target instanceof HTMLSelectElement
-                || target instanceof HTMLTextAreaElement;
+            typing: boolean = isTypingTarget(event.target);
 
         if(command && key === "s") {
             event.preventDefault();
@@ -222,10 +227,12 @@ function initShortcuts(state: EditorState, actions: EditorActions): void {
                 state.setAllBoxesShown(!state.areAllBoxesShown());
                 break;
         }
-    });
+    };
+    window.addEventListener("keydown", onKeyDown);
+    listenOnHost("keydown", onKeyDown);
 }
 
-/** The screen, mode and boxes stay the same after a page reload. */
+/** The screen (and the size made with the handles), mode and boxes stay the same after a page reload. */
 function restoreSettings(state: EditorState, area: StageArea): void {
     let settings: EditorSettings = {};
     try {
@@ -235,6 +242,10 @@ function restoreSettings(state: EditorState, area: StageArea): void {
     }
     const preset = SCREEN_PRESETS.find((item) => item.name === settings.preset);
     if(preset)area.setPreset(preset);
+    const fitSize: Size | undefined = settings.fitSize;
+    if(!area.getPreset().size && fitSize && Number.isFinite(fitSize.width) && Number.isFinite(fitSize.height)) {
+        area.setFitSize(fitSize);
+    }
     if(settings.mode === "select" || settings.mode === "play")state.setMode(settings.mode);
     state.setAllBoxesShown(!!settings.allBoxes);
 }
@@ -242,6 +253,7 @@ function restoreSettings(state: EditorState, area: StageArea): void {
 function storeSettings(state: EditorState, area: StageArea): void {
     const settings: EditorSettings = {
         preset: area.getPreset().name,
+        fitSize: area.getFitSize() ?? undefined,
         mode: state.getMode(),
         allBoxes: state.areAllBoxesShown()
     };

@@ -1,4 +1,10 @@
-/* UI editor (dev only, ?editor). Everything is prefixed so the game's styles stay untouched. */
+/* UI editor (dev only, editor.html). The game runs in a frame, so these styles never reach it. */
+
+.ui-editor-shell {
+    margin: 0;
+    overflow: hidden;
+    background: #1c1d22;
+}
 
 .ui-editor {
     --editor-background: #1c1d22;
@@ -226,28 +232,102 @@
     word-break: break-all;
 }
 
-/* Stage area: the game canvas, centered and zoomed out when it does not fit */
+/* Stage area: the game's window (a frame of the chosen size), centered and zoomed out when it does not fit */
 
 .ui-editor-stage {
     grid-area: stage;
     position: relative;
     overflow: hidden;
     pointer-events: none;
+    background: var(--editor-background);
 }
 
-.ui-editor-game {
+/* Handles that resize the window in "Fit the area" (StageArea) */
+
+.ui-editor-resize-handle {
+    position: absolute;
+    z-index: 1;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+.ui-editor-resize-handle.is-right {
+    width: 12px;
+    cursor: ew-resize;
+}
+
+.ui-editor-resize-handle.is-bottom {
+    height: 12px;
+    cursor: ns-resize;
+}
+
+.ui-editor-resize-handle.is-corner {
+    width: 16px;
+    height: 16px;
+    cursor: nwse-resize;
+}
+
+/* A grip in the middle of each edge, brighter on hover and while dragging */
+.ui-editor-resize-handle::after {
+    content: "";
+    position: absolute;
+    border-radius: 2px;
+    background: var(--editor-line);
+}
+
+.ui-editor-resize-handle.is-right::after {
+    left: 4px;
+    top: 50%;
+    width: 4px;
+    height: 32px;
+    margin-top: -16px;
+}
+
+.ui-editor-resize-handle.is-bottom::after {
+    top: 4px;
+    left: 50%;
+    width: 32px;
+    height: 4px;
+    margin-left: -16px;
+}
+
+.ui-editor-resize-handle.is-corner::after {
+    left: 4px;
+    top: 4px;
+    width: 8px;
+    height: 8px;
+}
+
+.ui-editor-resize-handle:hover::after,
+.ui-editor-stage.is-resizing .ui-editor-resize-handle::after {
+    background: var(--editor-hover);
+}
+
+/* While a handle is dragged the frame must not take the pointer */
+.ui-editor-stage.is-resizing .ui-editor-frame {
+    pointer-events: none;
+}
+
+.ui-editor-size-label {
+    position: absolute;
+    transform: translateX(-50%);
+    padding: 2px 8px;
+    font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #ffffff;
+    background: var(--editor-hover);
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+.ui-editor-frame {
     position: absolute;
     left: 50%;
     top: 50%;
-    /* Absolutely placed at 50% it would only get half of the area and squeeze the canvas. */
-    width: max-content;
+    display: block;
+    border: 0;
     transform-origin: center;
+    box-shadow: 0 0 0 1px var(--editor-line), 0 8px 32px rgba(0, 0, 0, .5);
     pointer-events: auto;
-}
-
-/* reset.css limits canvases to their parent; the editor zooms the canvas itself. */
-.ui-editor-game canvas {
-    max-width: none;
 }
 
 /* Boxes over the canvas */

@@ -1,5 +1,6 @@
 import { Assets, Spritesheet, Texture } from "pixi.js";
 import { createTextField } from "./fields";
+import { createElement, hostDocument, hostWindow, own } from "./editorHost";
 
 /** A texture the game has loaded, by the path UI data uses: "ui/arrow" or "dark_gradient". */
 export interface TextureEntry {
@@ -54,8 +55,8 @@ export async function listTextures(): Promise<Array<TextureEntry>> {
 
 /** A small picture of a texture, cut out of its atlas. */
 function drawThumbnail(texture: Texture, size: number): HTMLCanvasElement {
-    const canvas: HTMLCanvasElement = document.createElement("canvas"),
-        ratio: number = window.devicePixelRatio || 1,
+    const canvas: HTMLCanvasElement = createElement("canvas"),
+        ratio: number = hostWindow.devicePixelRatio || 1,
         resource = texture.source.resource as CanvasImageSource | undefined,
         resolution: number = texture.source.resolution || 1,
         frame = texture.frame;
@@ -89,35 +90,35 @@ class TexturePicker {
 
     public async open(anchor: HTMLElement, current: string, onPick: (path: string) => void): Promise<void> {
         this.close();
-        const popup: HTMLDivElement = document.createElement("div"),
-            search: HTMLInputElement = document.createElement("input"),
-            grid: HTMLDivElement = document.createElement("div"),
+        const popup: HTMLDivElement = createElement("div"),
+            search: HTMLInputElement = createElement("input"),
+            grid: HTMLDivElement = createElement("div"),
             rect: DOMRect = anchor.getBoundingClientRect();
 
         this.popup = popup;
         popup.className = "ui-editor-picker";
-        popup.style.top = `${Math.min(rect.bottom + 4, window.innerHeight - 360)}px`;
-        popup.style.right = `${Math.max(window.innerWidth - rect.right, 8)}px`;
+        popup.style.top = `${Math.min(rect.bottom + 4, hostWindow.innerHeight - 360)}px`;
+        popup.style.right = `${Math.max(hostWindow.innerWidth - rect.right, 8)}px`;
         search.className = "ui-editor-input";
         search.placeholder = "Search textures";
         grid.className = "ui-editor-picker-grid";
         grid.textContent = "Loading…";
         popup.append(search, grid);
-        document.body.append(popup);
+        hostDocument.body.append(own(popup));
         search.focus();
 
         popup.addEventListener("keydown", (event: KeyboardEvent) => {
             if(event.key === "Escape")this.close();
         });
         // Added after this click, which would close it at once otherwise.
-        setTimeout(() => document.addEventListener("pointerdown", this.closeOnOutside), 0);
+        setTimeout(() => hostDocument.addEventListener("pointerdown", this.closeOnOutside), 0);
 
         const entries: Array<TextureEntry> = await listTextures();
         if(this.popup !== popup)return;
 
         const items: Array<[TextureEntry, HTMLElement]> = entries.map((entry) => {
-            const item: HTMLButtonElement = document.createElement("button"),
-                name: HTMLSpanElement = document.createElement("span");
+            const item: HTMLButtonElement = createElement("button"),
+                name: HTMLSpanElement = createElement("span");
             item.className = "ui-editor-picker-item";
             item.classList.toggle("is-current", entry.path === current);
             item.title = entry.path;
@@ -144,7 +145,7 @@ class TexturePicker {
     }
 
     public close(): void {
-        document.removeEventListener("pointerdown", this.closeOnOutside);
+        hostDocument.removeEventListener("pointerdown", this.closeOnOutside);
         this.popup?.remove();
         this.popup = null;
     }
@@ -165,8 +166,8 @@ export interface TextureFieldOptions {
  * the loaded textures (a typo, or a frame missing from the atlas).
  */
 export function createTextureField(options: TextureFieldOptions): HTMLElement {
-    const wrap: HTMLDivElement = document.createElement("div"),
-        button: HTMLButtonElement = document.createElement("button");
+    const wrap: HTMLDivElement = createElement("div"),
+        button: HTMLButtonElement = createElement("button");
 
     const checkExists = (value: unknown): void => {
         const path: string = typeof value === "string" ? value : "";

@@ -136,9 +136,17 @@ pauseOverlay.show();
 
 ## Editor
 
-`npm run dev`, then open http://localhost:8000/?editor (dev builds only, not in production).
+`npm run dev`, then open http://localhost:8000/editor.html (`/?editor` goes there too).
+Dev builds only: production builds have neither the page nor the editor's code.
 
-- Screen presets in the toolbar: the game adapts to that window size; big screens are zoomed out.
+- The game runs in a frame of the chosen screen size: a real window of that size for it, with
+  the page's background around the canvas, resize events and media queries. The editor's code
+  runs inside that frame (the game's own modules) and puts its panels into the page around it
+  (`editor/editorHost.ts`, `editor/shell.ts`). After a code change Vite reloads only the frame.
+- Screen presets in the toolbar set the frame's size; big screens are zoomed out.
+  In "Fit the area" drag the handles on the window's right and bottom edges (or its corner)
+  to resize it like a browser window; the size is shown while dragging and kept after a reload.
+  A double click on a handle (or choosing "Fit the area" again) fills the area.
 - Select mode (S): hover and click elements on the canvas or in the list.
 - Inspector: id, layout styles (grouped, with hints on the names) and props change live.
   Empty field = not set. In number fields ↑/↓ step by 1 (Shift 10, Alt 0.1) and keep `%`.

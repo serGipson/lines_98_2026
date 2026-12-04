@@ -4,6 +4,7 @@ import { getUiComponent, UiComponent } from "../ui/uiComponents";
 import type { UiNodeData } from "../ui/uiData";
 import { getUiPreset, registerUiPreset, unregisterUiPreset, UiPresetData } from "../ui/uiPresets";
 import { EditCommand, EditHistory } from "./EditHistory";
+import { listenOnHost } from "./editorHost";
 import type { EditorElement } from "./EditorState";
 import { formatLayoutJson } from "./formatLayoutJson";
 import {
@@ -65,10 +66,13 @@ export class EditorDocuments {
     private nextNodeKey: number = 1;
 
     constructor() {
-        window.addEventListener("beforeunload", (event: BeforeUnloadEvent) => {
+        const warnUnsaved = (event: BeforeUnloadEvent): void => {
             if(!this.unsaved.size)return;
             event.preventDefault();
-        });
+        };
+        // Closing or reloading the editor's page, or a reload of the game's frame alone.
+        listenOnHost("beforeunload", warnUnsaved);
+        window.addEventListener("beforeunload", warnUnsaved);
     }
 
     public getUnsavedNames(): Array<string> {

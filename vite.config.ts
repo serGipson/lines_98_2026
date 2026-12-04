@@ -94,8 +94,10 @@ function platformHtml(platform: string, info: ReturnType<typeof createBuildInfo>
         name: "platform-html",
         transformIndexHtml: {
             order: "pre",
-            handler(html) {
+            handler(html, context) {
                 html = html.replaceAll("%GAME_TITLE%", info.title).replaceAll("%GAME_VERSION%", info.version);
+                // The UI editor's page (dev only) runs the game in a frame of index.html: no platform lines.
+                if (path.basename(context.filename) !== "index.html") return html;
                 if (headPrepend.length) {
                     // Right after <meta charset> (it must stay first), otherwise right after <head>.
                     const anchor =
@@ -192,7 +194,7 @@ export default defineConfig(({ command, mode }) => {
             // First: builds src/res before the static copy picks it up.
             assetpackPlugin(),
             platformHtml(platform, buildInfo),
-            // Dev server only: lets the UI editor (?editor) save src/ts/view/layouts/*.json.
+            // Dev server only: lets the UI editor (editor.html) save src/ts/view/layouts/*.json.
             uiEditorPlugin({ layoutsDir: path.resolve(SRC, "ts/view/layouts") }),
             viteStaticCopy({
                 targets: STATIC_DIRS.map(([from, to]) => ({
