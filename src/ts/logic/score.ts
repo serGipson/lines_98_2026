@@ -1,7 +1,7 @@
 import adapter from "../../adapter";
-import { MAIN_LEADERBOARD_ID } from "../constants";
+import { LeaderboardDefinition, LEADERBOARDS } from "./leaderboards";
 import { storage } from "./storages/storage";
-import { SCORE_STORAGE_KEY } from "./storages/storageItems";
+import { BEST_SCORE_STORAGE_KEY } from "./storages/storageItems";
 
 export interface ScoreResult {
     /** The best score after this game. */
@@ -10,19 +10,29 @@ export interface ScoreResult {
     isRecord: boolean;
 }
 
-/** The best score of all games (also what the leaderboard shows). */
+/** The best score of all games (also what the "best" leaderboard shows). */
 export function getBestScore(): number {
-    return Number(storage.get(SCORE_STORAGE_KEY)) || 0;
+    return Number(storage.get(BEST_SCORE_STORAGE_KEY)) || 0;
 }
 
-/** Records the score of a finished game: a new best is saved and sent to the leaderboard. */
+/**
+ * Records the score of a finished game (the end of a level): every leaderboard's value is
+ * updated (the total grows, the best may be beaten), saved and sent to the platform.
+ */
 export function submitScore(score: number): ScoreResult {
     const best: number = getBestScore();
-    if(score <= best)return { best, isRecord: false };
+    let changed: boolean = false;
 
-    storage.set(SCORE_STORAGE_KEY, score);
-    storage.save();
-    adapter.leaderboards.setScore(MAIN_LEADERBOARD_ID, score)
-        .catch(() => {});
-    return { best: score, isRecord: true };
+    LEADERBOARDS.forEach((leaderboard: LeaderboardDefinition) => {
+        const value: number = Number(storage.get(leaderboard.storageKey)) || 0,
+            next: number = leaderboard.afterGame(value, score);
+        if(next === value)return;
+        changed = true;
+        storage.set(leaderboard.storageKey, next);
+        adapter.leaderboards.setScore(leaderboard.id, next)
+            .catch(() => {});
+    });
+    if(changed)storage.save();
+
+    return score > best ? { best: score, isRecord: true } : { best, isRecord: false };
 }

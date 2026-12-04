@@ -16,10 +16,12 @@ vi.mock("./storages/storage", () => ({
 }));
 
 import { getBestScore, submitScore } from "./score";
-import { SCORE_STORAGE_KEY } from "./storages/storageItems";
+import { TOTAL_SCORE_LEADERBOARD_ID } from "./leaderboards";
+import { BEST_SCORE_LEADERBOARD_ID } from "../constants";
+import { BEST_SCORE_STORAGE_KEY, TOTAL_SCORE_STORAGE_KEY } from "./storages/storageItems";
 
 beforeEach(() => {
-    state.stored = { [SCORE_STORAGE_KEY]: 100 };
+    state.stored = { [BEST_SCORE_STORAGE_KEY]: 100, [TOTAL_SCORE_STORAGE_KEY]: 1000 };
     state.setScore.mockClear();
     state.save.mockClear();
 });
@@ -29,19 +31,35 @@ describe("submitScore", () => {
         expect(submitScore(150)).toEqual({ best: 150, isRecord: true });
         expect(getBestScore()).toBe(150);
         expect(state.save).toHaveBeenCalledTimes(1);
-        expect(state.setScore).toHaveBeenCalledWith(expect.any(String), 150);
+        expect(state.setScore).toHaveBeenCalledWith(BEST_SCORE_LEADERBOARD_ID, 150);
     });
 
-    test("an equal or lower score changes nothing", () => {
+    test("an equal or lower score keeps the best one", () => {
         expect(submitScore(100)).toEqual({ best: 100, isRecord: false });
         expect(submitScore(20)).toEqual({ best: 100, isRecord: false });
+        expect(getBestScore()).toBe(100);
+        expect(state.setScore).not.toHaveBeenCalledWith(BEST_SCORE_LEADERBOARD_ID, expect.anything());
+    });
+
+    test("every game's score is added to the total", () => {
+        submitScore(150);
+        submitScore(20);
+        expect(state.stored[TOTAL_SCORE_STORAGE_KEY]).toBe(1170);
+        expect(state.setScore).toHaveBeenCalledWith(TOTAL_SCORE_LEADERBOARD_ID, 1150);
+        expect(state.setScore).toHaveBeenLastCalledWith(TOTAL_SCORE_LEADERBOARD_ID, 1170);
+        expect(state.save).toHaveBeenCalledTimes(2);
+    });
+
+    test("a game without points changes nothing", () => {
+        submitScore(0);
         expect(state.save).not.toHaveBeenCalled();
         expect(state.setScore).not.toHaveBeenCalled();
     });
 
-    test("no stored best counts as 0", () => {
+    test("nothing stored counts as 0", () => {
         state.stored = {};
         expect(submitScore(0)).toEqual({ best: 0, isRecord: false });
         expect(submitScore(5)).toEqual({ best: 5, isRecord: true });
+        expect(state.stored[TOTAL_SCORE_STORAGE_KEY]).toBe(5);
     });
 });

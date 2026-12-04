@@ -16,4 +16,4 @@ export const RIGHT: string = "right";
 export const TOP: string = "top";
 export const BOTTOM: string = "bottom";
 
-export const MAIN_LEADERBOARD_ID: string = "main";
+export const BEST_SCORE_LEADERBOARD_ID: string = "main";

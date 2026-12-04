@@ -1,7 +1,7 @@
 import { cloneObject, formatDataTo } from "../../helpingFunctiouns";
 import { Empty } from "../../interfaces";
 import { serverTime } from "../serverTime";
-import { TIME_IN_GAME_STORAGE_KEY } from "./storageItems";
+import { RENAMED_STORAGE_KEYS, TIME_IN_GAME_STORAGE_KEY } from "./storageItems";
 import { Item } from "./interfaces";
 import { ARRAY_TYPE, NUMBER_TYPE, OBJECT_TYPE, STRING_TYPE, BOOLEAN_TYPE, TIME_OF_SAVING_KEY } from "./constants";
 
@@ -83,7 +83,7 @@ export class VirtualStorage {
         this.getKeys().forEach((key: string) => {
             const item: Item | Empty = this.getItem(key);
             if(!item)return;
-            const preValue: any = save[key],
+            const preValue: any = readSavedValue(save, key),
                 isEmpty: boolean = preValue === undefined || preValue === null;
             item.value = (isEmpty ? item.value : formatDataTo(preValue, item.type)) || this.getDefValue(item.type);
         });
@@ -104,8 +104,9 @@ export class VirtualStorage {
         return Object.keys(this.storage);
     }
 
+    /** The keys to ask saves for; old names of renamed keys too, so older saves still load. */
     public getKeysForLoad(): Array<string> {
-        return this.getKeys().concat(TIME_OF_SAVING_KEY);
+        return this.getKeys().concat(Object.values(RENAMED_STORAGE_KEYS), TIME_OF_SAVING_KEY);
     }
     
     private initStorage(obj: any): void {
@@ -152,3 +153,11 @@ export class VirtualStorage {
         }
     }
 };
+
+/** A key's value in a save; a save older than the key's rename has it under the old name. */
+function readSavedValue(save: any, key: string): any {
+    const value: any = save[key],
+        oldKey: string | undefined = RENAMED_STORAGE_KEYS[key];
+    if((value === undefined || value === null) && oldKey)return save[oldKey];
+    return value;
+}

@@ -102,6 +102,10 @@ export class UiButton extends Container {
         this.redraw();
     }
 
+    public getStyle(): Readonly<UiButtonStyle> {
+        return this.style;
+    }
+
     public setStyle(style: Partial<UiButtonStyle>): void {
         this.style = { ...this.style, ...style };
         this.caption.style.fill = this.style.textColor;

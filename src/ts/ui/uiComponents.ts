@@ -53,6 +53,18 @@ export function sizeFromLayout<T extends ResizableView>(view: T): T {
     return view;
 }
 
+/**
+ * Scrolls a "scroll" element back to its start. @pixi/layout keeps the offset in the container's
+ * trackpad, which it doesn't expose; its x / y setters stop any running fling too.
+ */
+export function scrollToStart(view: Container): void {
+    if(!(view instanceof LayoutContainer))return;
+    const trackpad = (view as unknown as { _trackpad?: { x: number, y: number } })._trackpad;
+    if(!trackpad)return;
+    trackpad.x = 0;
+    trackpad.y = 0;
+}
+
 /** Texture by its path in the UI data, from what the game gave configureUi(). */
 export function findTextureByPath(path: string): Texture {
     return getUiResources().findTexture(path);

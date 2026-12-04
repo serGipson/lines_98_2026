@@ -25,6 +25,19 @@
             },
             "children": [
                 {
+                    "id": "drape",
+                    "type": "sprite",
+                    "props": { "texture": "leaderboard/top" },
+                    "layout": {
+                        "position": "absolute",
+                        "left": 0,
+                        "top": 0,
+                        "width": "100%",
+                        "aspectRatio": 5.8,
+                        "objectFit": "fill"
+                    }
+                },
+                {
                     "id": "header",
                     "type": "container",
                     "layout": {
@@ -47,6 +60,11 @@
                         },
                         { "id": "closeButton", "type": "button", "preset": "closeButton" }
                     ]
+                },
+                {
+                    "id": "tabs",
+                    "type": "container",
+                    "layout": { "flexDirection": "row", "gap": 8, "width": "100%", "height": 48, "flexShrink": 0 }
                 },
                 {
                     "id": "status",

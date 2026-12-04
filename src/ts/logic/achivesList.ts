@@ -2,13 +2,13 @@ import { uniqueArray } from "../helpingFunctiouns";
 import { Achive } from "../interfaces";
 import { COINS_CURRENCY_TYPE } from "./currencies";
 import { storage } from "./storages/storage";
-import { ACHIVES_STORAGE_KEY, SCORE_STORAGE_KEY, GAIN_COINS_STORAGE_KEY, SPEND_COINS_STORAGE_KEY } from "./storages/storageItems";
+import { ACHIVES_STORAGE_KEY, BEST_SCORE_STORAGE_KEY, GAIN_COINS_STORAGE_KEY, SPEND_COINS_STORAGE_KEY } from "./storages/storageItems";
 
 export const ACHIVES_LIST: Record<string, Achive> = {
     "score_100": {
         target: 100,
         getProgress: () => {
-            return storage.get(SCORE_STORAGE_KEY);
+            return storage.get(BEST_SCORE_STORAGE_KEY);
         },
         prize: [
             {
@@ -21,7 +21,7 @@ export const ACHIVES_LIST: Record<string, Achive> = {
     "score_1000": {
         target: 1000,
         getProgress: () => {
-            return storage.get(SCORE_STORAGE_KEY);
+            return storage.get(BEST_SCORE_STORAGE_KEY);
         },
         prize: [
             {
@@ -34,7 +34,7 @@ export const ACHIVES_LIST: Record<string, Achive> = {
     "score_10000": {
         target: 10000,
         getProgress: () => {
-            return storage.get(SCORE_STORAGE_KEY);
+            return storage.get(BEST_SCORE_STORAGE_KEY);
         },
         prize: [
             {
@@ -47,7 +47,7 @@ export const ACHIVES_LIST: Record<string, Achive> = {
     "score_100000": {
         target: 100000,
         getProgress: () => {
-            return storage.get(SCORE_STORAGE_KEY);
+            return storage.get(BEST_SCORE_STORAGE_KEY);
         },
         prize: [
             {
@@ -60,7 +60,7 @@ export const ACHIVES_LIST: Record<string, Achive> = {
     "score_1000000": {
         target: 1000000,
         getProgress: () => {
-            return storage.get(SCORE_STORAGE_KEY);
+            return storage.get(BEST_SCORE_STORAGE_KEY);
         },
         prize: [
             {

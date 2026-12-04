@@ -1,0 +1,5 @@
+{
+    "type": "button",
+    "props": { "text": "Tab", "color": "#0a3f28", "textColor": "#a8d5bd", "radius": 0.5, "maxFontSize": 26 },
+    "layout": { "flexGrow": 1, "flexBasis": 0, "height": "100%" }
+}

@@ -1,44 +1,83 @@
 import { Container, Sprite, Text } from "pixi.js";
 import adapter from "../../../adapter";
 import { Entry } from "../../../adapterInterfaces";
-import { MAIN_LEADERBOARD_ID, SECOND } from "../../constants";
+import { SECOND } from "../../constants";
 import { analytics } from "../../logic/analytics";
+import { LeaderboardDefinition, LEADERBOARDS } from "../../logic/leaderboards";
 import { localization } from "../../logic/localization";
 import { storage } from "../../logic/storages/storage";
+import { getTestLeaderboardEntries, getTestPlayerId } from "../../logic/testLeaderboardEntries";
 import { buildUi, UiTree } from "../../ui/buildUi";
 import { screens, Screen, WINDOWS_LAYER } from "../../ui/screens";
+import { findTextureByPath, scrollToStart } from "../../ui/uiComponents";
 import type { UiNodeData } from "../../ui/uiData";
 import { UiButton } from "../../ui/widgets/UiButton";
-import { UiRect } from "../../ui/widgets/UiRect";
 import { sound } from "../audio/sound";
 import { loadAvatar } from "../avatar";
 import leaderboardItemUi from "../layouts/leaderboardItem.json";
 import leaderboardScreenUi from "../layouts/leaderboardScreen.json";
+import leaderboardTabUi from "../layouts/leaderboardTab.json";
+import { loader } from "../../logic/loader";
 import { loaderOverlay } from "../overlays/LoaderOverlay";
 import { notifications } from "../notifications";
 import { ConfirmScreen } from "./ConfirmScreen";
 
-/** Rank colors of the first three places. */
-const MEDAL_COLORS: Record<number, number> = { 1: 0xFFD700, 2: 0xD7DCE0, 3: 0xE0975B };
-const PLAYER_ROW_COLOR: number = 0x3DE58B;
+/** Places that get a medal (leaderboard/medal_<place>) instead of their number. */
+const MEDAL_PLACES: number = 3;
+/** The tab of the leaderboard shown; the others keep the look of layouts/leaderboardTab.json. */
+const SELECTED_TAB_STYLE = { color: 0x23a86a, textColor: 0xffffff };
 
-/** The main leaderboard: top players and the ones around the player (see layouts/leaderboardScreen.json). */
+interface LeaderboardTab {
+    leaderboard: LeaderboardDefinition;
+    button: UiButton;
+    /** The button's own look from its layout, to go back to. */
+    style: { color: number, textColor: number };
+}
+
+/**
+ * The leaderboards: a tab for each (LEADERBOARDS, the first one opens by default), top players
+ * and the ones around the player (see layouts/leaderboardScreen.json).
+ */
 export class LeaderboardScreen extends Screen {
     public static readonly layer: string = WINDOWS_LAYER;
     protected readonly name: string = "leaderboardScreen";
     protected readonly data: UiNodeData = leaderboardScreenUi as UiNodeData;
 
     private rows: Array<UiTree> = [];
-    /** Entries that arrive after the screen was closed and opened again are dropped. */
+    private tabs: Array<LeaderboardTab> = [];
+    private selected: LeaderboardDefinition = LEADERBOARDS[0];
+    /** The player's id in the entries shown: their row is highlighted. */
+    private playerId: string = "";
+    /** Entries of an older request (another tab, or the screen closed meanwhile) are dropped. */
     private request: number = 0;
 
     protected onCreate(): void {
         this.ui.get<UiButton>("closeButton").setCallback(() => this.close());
+        const tabsRow: Container = this.ui.get<Container>("tabs");
+        this.tabs = LEADERBOARDS.map((leaderboard: LeaderboardDefinition) => {
+            const tree: UiTree = buildUi(leaderboardTabUi as UiNodeData, { name: "leaderboardTab" }),
+                button: UiButton = tree.root as UiButton;
+            button.setText(localization.get(leaderboard.titleKey));
+            button.setCallback(() => this.select(leaderboard));
+            tabsRow.addChild(button);
+            const { color, textColor } = button.getStyle();
+            return { leaderboard, button, style: { color, textColor } };
+        });
     }
 
     protected onOpen(): void {
         analytics.openLeaderboard();
+        this.select(LEADERBOARDS[0], true);
+    }
+
+    /** Shows a leaderboard; `force` loads it again when it is the one shown. */
+    private select(leaderboard: LeaderboardDefinition, force: boolean = false): void {
+        if(leaderboard === this.selected && !force)return;
+        this.selected = leaderboard;
+        this.tabs.forEach((tab: LeaderboardTab) => tab.button.setStyle(
+            tab.leaderboard === leaderboard ? SELECTED_TAB_STYLE : tab.style));
         this.clearRows();
+        scrollToStart(this.ui.get<Container>("list"));
         this.setStatus("...");
         this.load();
     }
@@ -51,7 +90,7 @@ export class LeaderboardScreen extends Screen {
     private async load(): Promise<void> {
         const request: number = ++this.request;
         try {
-            const entries: Array<Entry> = await adapter.leaderboards.getEntries(MAIN_LEADERBOARD_ID);
+            const entries: Array<Entry> = await this.getEntries(this.selected);
             if(request !== this.request)return;
             this.setStatus(entries.length ? "" : "—");
             entries.forEach((entry: Entry) => this.addRow(entry));
@@ -59,6 +98,16 @@ export class LeaderboardScreen extends Screen {
             if(request !== this.request)return;
             this.setStatus(localization.get("error"));
         }
+    }
+
+    /** Where the platform has no leaderboards, dev builds show made-up entries. */
+    private getEntries(leaderboard: LeaderboardDefinition): Promise<Array<Entry>> {
+        if(import.meta.env.DEV && !isLeaderboardAvailable()) {
+            this.playerId = getTestPlayerId();
+            return Promise.resolve(getTestLeaderboardEntries(leaderboard));
+        }
+        this.playerId = adapter.player.getId();
+        return adapter.leaderboards.getEntries(leaderboard.id);
     }
 
     private setStatus(text: string): void {
@@ -72,13 +121,16 @@ export class LeaderboardScreen extends Screen {
         const row: UiTree = buildUi(leaderboardItemUi as UiNodeData, { name: "leaderboardItem" }),
             rank: Text = row.get<Text>("rank");
 
+        const hasMedal: boolean = entry.rank >= 1 && entry.rank <= MEDAL_PLACES,
+            medal: Sprite = row.get<Sprite>("medal");
         rank.text = String(entry.rank);
-        const medal: number | undefined = MEDAL_COLORS[entry.rank];
-        if(medal !== undefined)rank.style.fill = medal;
+        rank.visible = !hasMedal;
+        medal.visible = hasMedal;
+        if(hasMedal)medal.texture = findTextureByPath(`leaderboard/medal_${entry.rank}`);
         row.get<Text>("name").text = entry.title || localization.get("def_player_name");
         row.get<Text>("score").text = String(entry.score);
-        if(entry.id && entry.id === adapter.player.getId()) {
-            (row.root as UiRect).setStyle({ color: PLAYER_ROW_COLOR, alpha: .35 });
+        if(this.playerId && entry.id === this.playerId) {
+            row.get<Sprite>("plate").texture = findTextureByPath("leaderboard/plate_active");
         }
         loadAvatar(row.get<Sprite>("avatar"), entry.avatar);
 
@@ -109,7 +161,20 @@ export async function openLeaderboard(): Promise<void> {
             return;
         }
     }
+    await loadLeaderboardArt();
     await screens.open(LeaderboardScreen);
+}
+
+/** The window's art (origins/images/leaderboard) loads when it is first opened, not at the start. */
+async function loadLeaderboardArt(): Promise<void> {
+    loaderOverlay.show();
+    try {
+        await loader.loadResources(["leaderboard"]);
+    } catch(error) {
+        // The window still opens, only without its pictures.
+    } finally {
+        loaderOverlay.hide();
+    }
 }
 
 /** True when the player signed in; their saved progress is loaded then. */

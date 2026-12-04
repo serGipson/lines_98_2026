@@ -8,6 +8,8 @@
     "level_$_failed": "Level $ failed",
     "play": "Play",
     "leaderboard": "Leaderboard",
+    "leaderboard_total": "Total score",
+    "leaderboard_best": "Best score",
     "shop": "Shop",
     "auth_title": "Authorization",
     "auth_text": "- reliable saving of progress\n- access to the leaderboard",

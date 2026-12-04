@@ -1,5 +1,5 @@
 import adapter from "../../adapter";
-import { MAIN_LEADERBOARD_ID } from "../constants";
+import { BEST_SCORE_LEADERBOARD_ID } from "../constants";
 import { uniqueArray } from "../helpingFunctiouns";
 import { Achive, AchiveInfo, CountedType } from "../interfaces";
 import { COINS_CURRENCY_TYPE } from "./currencies";
@@ -125,7 +125,7 @@ export class Achives {
         storage.set(ACHIVES_STORAGE_KEY, uniqueArray([...storage.get(ACHIVES_STORAGE_KEY), achiveKey]));
         storage.localSave();
 
-        adapter.leaderboards.setExtraData(MAIN_LEADERBOARD_ID, {
+        adapter.leaderboards.setExtraData(BEST_SCORE_LEADERBOARD_ID, {
             achives: this.getReceivedAchivesCount()
         });
 

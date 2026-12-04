@@ -8,7 +8,7 @@ import { localization } from "./localization";
 import { notifications } from "../view/notifications";
 import { muteAllSounds, sound, unmuteAllSounds } from "../view/audio/sound";
 import { storage } from "./storages/storage";
-import { SCORE_STORAGE_KEY } from "./storages/storageItems";
+import { BEST_SCORE_STORAGE_KEY } from "./storages/storageItems";
 
 let lastTimeOfError: number = 0;
 const ERROR_DELAY: number = SECOND;
@@ -27,7 +27,7 @@ export class Ads {
     }
 
     public isNewUser(): boolean {
-        return storage.get(SCORE_STORAGE_KEY) <= 1;
+        return storage.get(BEST_SCORE_STORAGE_KEY) <= 1;
     }
 
     public showPreroll(): Promise<void> {
@@ -63,7 +63,7 @@ export class Ads {
     }
 
     public isBeginner(): boolean {
-        return storage.get(SCORE_STORAGE_KEY) <= BEGGINER_SCORE;
+        return storage.get(BEST_SCORE_STORAGE_KEY) <= BEGGINER_SCORE;
     }
 
     public showFullscreen(): Promise<void> {
