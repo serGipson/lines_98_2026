@@ -144,6 +144,12 @@
     font-weight: 600;
 }
 
+.ui-editor-tree-copies {
+    margin-left: 6px;
+    font-weight: 400;
+    opacity: .7;
+}
+
 /* Fold arrow of a tree or of an element with children. */
 .ui-editor-toggle {
     flex: 0 0 16px;

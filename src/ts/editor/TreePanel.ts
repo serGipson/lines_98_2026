@@ -260,6 +260,38 @@ export class TreePanel {
         return [...getLayoutNames(), ...this.documents.getNewFileNames()];
     }
 
+    /**
+     * One tree per file: a layout built many times (rows of a list) is listed once, by its first
+     * copy. Edits go to every copy anyway (EditorDocuments changes all trees with the same data).
+     */
+    private getListedTrees(): Array<UiTree> {
+        const seen: Set<UiNodeData> = new Set();
+        return getBuiltUiTrees().filter((tree) => {
+            if(seen.has(tree.data))return false;
+            seen.add(tree.data);
+            return true;
+        });
+    }
+
+    /** Every built tree made from the same file as this one, the listed one first. */
+    private copiesOf(tree: UiTree): Array<UiTree> {
+        return getBuiltUiTrees().filter((item) => item.data === tree.data);
+    }
+
+    /**
+     * The element of the listed copy that stands for this one (picked on the stage in another
+     * copy of the same file): the same data, and among views of that data the same position.
+     */
+    private toListed(element: EditorElement): EditorElement {
+        const listed: UiTree | undefined = this.copiesOf(element.tree)[0],
+            data: UiNodeData | undefined = element.tree.getData(element.view);
+        if(!listed || listed === element.tree || !data)return element;
+        const index: number = element.tree.findViews(data).indexOf(element.view),
+            views: Array<Container> = listed.findViews(data),
+            view: Container | undefined = views[index] ?? views[0];
+        return view ? { tree: listed, view } : element;
+    }
+
     /** Builds the list again; called when trees or their elements change. */
     public render(): void {
         this.list.replaceChildren();
@@ -268,7 +300,7 @@ export class TreePanel {
         this.updateOpenComponentSelect();
         this.updateAddSelect();
 
-        const trees: Array<UiTree> = getBuiltUiTrees();
+        const trees: Array<UiTree> = this.getListedTrees();
         if(!trees.length) {
             const empty: HTMLDivElement = createElement("div");
             empty.className = "ui-editor-empty";
@@ -285,6 +317,14 @@ export class TreePanel {
                 this.createToggle(folded, (all) => this.toggle(tree, all ? [tree, ...foldableData(tree, tree.root)] : [tree])),
                 `${tree.name}.json`
             );
+            const copies: number = this.copiesOf(tree).length;
+            if(copies > 1) {
+                const count: HTMLSpanElement = createElement("span");
+                count.className = "ui-editor-tree-copies";
+                count.textContent = `×${copies}`;
+                count.title = `Built ${copies} times (e.g. rows of a list); a change goes to every copy`;
+                header.append(count);
+            }
             if(tree === this.actions.getPreviewTree())header.append(this.createCloseButton());
             this.list.append(header);
             if(!folded && tree.contains(tree.root))this.renderElement(tree, tree.root, 0, false);
@@ -463,7 +503,9 @@ export class TreePanel {
     }
 
     private updateHighlight(): void {
-        const selectedElement: EditorElement | null = this.state.getSelected();
+        const picked: EditorElement | null = this.state.getSelected(),
+            selectedElement: EditorElement | null = picked && this.toListed(picked),
+            hoveredElement: EditorElement | null = this.state.getHovered();
         // A new selection inside a folded element (picked on the stage): open the way to it once.
         if(selectedElement?.view !== this.revealedFor) {
             this.revealedFor = selectedElement?.view ?? null;
@@ -474,7 +516,7 @@ export class TreePanel {
             }
         }
 
-        const hovered: Container | undefined = this.state.getHovered()?.view,
+        const hovered: Container | undefined = hoveredElement ? this.toListed(hoveredElement).view : undefined,
             selected: Container | undefined = selectedElement?.view;
         this.rows.forEach((row, view) => {
             row.classList.toggle("is-hovered", view === hovered);
