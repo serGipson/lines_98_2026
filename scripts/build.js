@@ -1,10 +1,14 @@
 /**
  * Builds the game for one or more platforms.
  *
- *   npm run build                 -> Base, into dist/
- *   npm run build Yandex          -> Yandex, into dist/
- *   npm run build Yandex Vk       -> each platform into dist/<Platform>/
- *   npm run build all             -> every platform into dist/<Platform>/
+ *   npm run build                 -> Base, into dist/build/
+ *   npm run build Yandex          -> Yandex, into dist/build/
+ *   npm run build Yandex Vk       -> each platform into dist/<Platform>/build/
+ *   npm run build all             -> every platform into dist/<Platform>/build/
+ *
+ * Next to every build/ folder lies its zip, ready to upload: "<GAME_TITLE>[<Platform>].zip"
+ * (e.g. "dist/Lines 98[Yandex].zip"), with the build's files at the root of the archive.
+ * dist/ is emptied first.
  *
  * The platform list comes from src/adapter.config.json, so a new platform
  * only needs an entry there (and its adapter in src/adapters).
@@ -13,6 +17,8 @@ import { readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
+import { GAME_TITLE } from "../build.config.ts";
+import { zipFolder } from "./zip.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.resolve(ROOT, "dist");
@@ -33,19 +39,22 @@ if (unknown.length) {
 
 // One platform goes straight to dist/, several go to dist/<Platform>/ so they don't overwrite each other.
 const separateDirs = requested.length > 1;
-if (separateDirs) {
-    rmSync(DIST, { recursive: true, force: true });
-}
+rmSync(DIST, { recursive: true, force: true });
 
 const failed = [];
 for (const platform of requested) {
     console.log(`\n=== ${platform} ===`);
+    const platformDir = separateDirs ? path.resolve(DIST, platform) : DIST;
+    const outDir = path.resolve(platformDir, "build");
     try {
         await build({
             configFile: path.resolve(ROOT, "vite.config.ts"),
             mode: platform,
-            build: separateDirs ? { outDir: path.resolve(DIST, platform) } : {},
+            build: { outDir },
         });
+        const zip = path.resolve(platformDir, `${GAME_TITLE}[${platform}].zip`);
+        const count = zipFolder(outDir, zip);
+        console.log(`${path.relative(ROOT, zip)}: ${count} files`);
     } catch (error) {
         console.error(error);
         failed.push(platform);

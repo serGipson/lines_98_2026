@@ -197,7 +197,8 @@ export default defineConfig(({ command, mode }) => {
             port: 8000,
         },
         build: {
-            outDir: path.resolve(ROOT, "dist"),
+            // scripts/build.js (npm run build) builds into dist/build or dist/<Platform>/build.
+            outDir: path.resolve(ROOT, "dist/build"),
             emptyOutDir: true,
             // Keep js/css at the dist root (as with webpack) so relative url()s in CSS keep working.
             assetsDir: "",
