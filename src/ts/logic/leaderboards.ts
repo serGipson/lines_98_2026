@@ -13,8 +13,8 @@ export interface LeaderboardDefinition {
 }
 
 /** Leaderboard ids on the platforms: the scores of all games added up, and the best score of a game. */
-export const SUM_SCORE_LEADERBOARD_ID: string = "sum_score";
-export const BEST_SCORE_LEADERBOARD_ID: string = "best_score";
+export const SUM_SCORE_LEADERBOARD_ID: string = "sumscore";
+export const BEST_SCORE_LEADERBOARD_ID: string = "bestscore";
 
 /**
  * Every leaderboard, in the order of the window's tabs; the first one opens by default.
