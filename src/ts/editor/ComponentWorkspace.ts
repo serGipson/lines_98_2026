@@ -19,7 +19,9 @@ const CHECKER_CELL: number = 12;
  * so editing the tree edits the component (the document "presets/<name>"), and every element
  * made from it changes too.
  *
- * While it is open the canvas takes the whole window and the game stays underneath, covered.
+ * While it is open the canvas takes the whole window and the game stays underneath, covered:
+ * it stays the stage's top child even when the game adds layers later (after a reload the
+ * component is opened again before the game has built its screens).
  */
 export class ComponentWorkspace {
     private readonly view: Container = new Container({ label: "editorComponent" });
@@ -32,6 +34,12 @@ export class ComponentWorkspace {
     private name: string | null = null;
     private areaSize: Size = { ...DEFAULT_AREA_SIZE };
     private readonly listeners: Set<() => void> = new Set();
+    /** Puts the view back on top when something else is added to the stage. */
+    private readonly keepOnTop = (child: Container): void => {
+        const parent: Container | null = this.view.parent;
+        if(child === this.view || !parent)return;
+        if(parent.getChildIndex(this.view) !== parent.children.length - 1)parent.addChild(this.view);
+    };
 
     constructor() {
         // Takes the clicks that miss the component, so the game underneath gets none.
@@ -66,6 +74,7 @@ export class ComponentWorkspace {
         stage.setWholeWindow(true);
         // On top of the game's layers and of a file shown over the game.
         stage.getStage().addChild(this.view);
+        stage.getStage().on("childAdded", this.keepOnTop);
         this.resize();
         this.notify();
         return tree;
@@ -77,6 +86,7 @@ export class ComponentWorkspace {
         this.tree.destroy();
         this.tree = null;
         this.name = null;
+        stage.getStage().off("childAdded", this.keepOnTop);
         this.view.removeFromParent();
         stage.setWholeWindow(false);
         if(notify)this.notify();

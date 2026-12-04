@@ -1,7 +1,7 @@
 import { Size } from "../interfaces";
 import { stage } from "../view/stage";
 import type { ComponentWorkspace } from "./ComponentWorkspace";
-import { createElement, getGameFrame, getShellRoot, observeHostSize, own } from "./editorHost";
+import { createElement, getGameFrame, getShellRoot, hostDocument, observeHostSize, own } from "./editorHost";
 import type { Box } from "./layoutBox";
 import { ScreenPreset, SCREEN_PRESETS } from "./screenPresets";
 
@@ -105,6 +105,11 @@ export class StageArea {
         this.frame.style.visibility = "visible";
     }
 
+    /**
+     * The handles live in the page's body, next to the overlay that catches clicks on the canvas
+     * (Overlay): inside the shell's root (a stacking context of its own) they would be under it,
+     * and a component's area has its handles over the canvas.
+     */
     private createHandles(): void {
         (["right", "bottom", "corner"] as Array<HandleSide>).forEach((side) => {
             const handle: HTMLDivElement = createElement("div");
@@ -115,10 +120,10 @@ export class StageArea {
             handle.addEventListener("pointercancel", (event: PointerEvent) => this.endResize(handle, event));
             handle.addEventListener("dblclick", () => this.getResizeTarget()?.reset());
             this.handles.set(side, handle);
-            this.element.append(own(handle));
+            hostDocument.body.append(own(handle));
         });
         this.sizeLabel.className = "ui-editor-size-label";
-        this.element.append(own(this.sizeLabel));
+        hostDocument.body.append(own(this.sizeLabel));
     }
 
     /** What the handles resize now; null when there is nothing to resize (a fixed preset). */
@@ -144,6 +149,7 @@ export class StageArea {
         };
         // The frame would take the pointer moves that go over it.
         this.element.classList.add("is-resizing");
+        this.handles.forEach((other) => other.classList.add("is-resizing"));
         this.updateHandles();
     }
 
@@ -165,6 +171,7 @@ export class StageArea {
         if(handle.hasPointerCapture(event.pointerId))handle.releasePointerCapture(event.pointerId);
         this.resizing = null;
         this.element.classList.remove("is-resizing");
+        this.handles.forEach((other) => other.classList.remove("is-resizing"));
         this.update();
         this.notifyViewport();
     }
@@ -263,13 +270,13 @@ export class StageArea {
      */
     public updateHandles(): void {
         const target: ResizeTarget | null = this.getResizeTarget(),
-            box: Box | null = target?.getPageBox() ?? null,
-            areaRect: DOMRect = this.element.getBoundingClientRect();
+            box: Box | null = target?.getPageBox() ?? null;
         this.handles.forEach((handle, side) => {
             handle.style.display = box ? "block" : "none";
             if(!box || !target)return;
-            const left: number = box.x - areaRect.left,
-                top: number = box.y - areaRect.top,
+            // Page coordinates: the handles are fixed in the page's body.
+            const left: number = box.x,
+                top: number = box.y,
                 right: number = left + box.width,
                 bottom: number = top + box.height,
                 title: string = side === "right" ? "width" : side === "bottom" ? "height" : "size";
@@ -285,8 +292,8 @@ export class StageArea {
         if(!shown || !box || !target)return;
         const size: Size = target.getSize();
         this.sizeLabel.textContent = `${size.width} × ${size.height}`;
-        this.sizeLabel.style.left = `${box.x - areaRect.left + box.width * .5}px`;
-        this.sizeLabel.style.top = `${box.y - areaRect.top + box.height + 14}px`;
+        this.sizeLabel.style.left = `${box.x + box.width * .5}px`;
+        this.sizeLabel.style.top = `${box.y + box.height + 14}px`;
     }
 
     /** A box of the stage in page pixels (what the user sees, zoom included). */
