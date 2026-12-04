@@ -78,7 +78,11 @@ export function audioSprite(options = {}) {
         },
         async transform(asset, opts) {
             asset.skipChildren();
-            const files = findAssets((child) => !child.isFolder && SOUND_EXT.includes(child.extension.toLowerCase()), asset, true)
+            // A removed clip stays in the tree as a "deleted" child (AssetPack re-adds it from the cache
+            // so the folder gets rebuilt); its file is gone, so it must not go into the sprite.
+            const isClip = (child) =>
+                !child.isFolder && child.state !== "deleted" && SOUND_EXT.includes(child.extension.toLowerCase());
+            const files = findAssets(isClip, asset, true)
                 .map((child) => child.path)
                 .sort();
             if (!files.length) return [];
