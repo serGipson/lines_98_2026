@@ -35,6 +35,8 @@ export class GameScreen extends Screen {
         wait
     });
     private running: boolean = false;
+    /** What the platform was told last (adapter.gameplayStart / gameplayStop). */
+    private gameplay: boolean = false;
 
     protected components(): Record<string, UiComponent | UiComponentFactory> {
         return {
@@ -48,18 +50,17 @@ export class GameScreen extends Screen {
         input.setTapCallback((point) => this.controller.tap(point));
 
         this.ui.get<UiButton>("backStepButton").setCallback(() => this.controller.backStep());
-        this.ui.get<UiButton>("cancelButton").setCallback(() => this.controller.giveUp());
+        this.ui.get<UiButton>("cancelButton").setCallback(() => this.confirmGiveUp());
         this.ui.get<UiButton>("settingsButton").setCallback(() => this.openSettings());
     }
 
     protected onOpen(): void {
-        adapter.gameplayStart();
         // playGames() never ends, so nothing waits for it.
         this.playGames();
     }
 
     protected onClosed(): void {
-        adapter.gameplayStop();
+        this.setGameplay(false);
     }
 
     /** The field is there at once, under the loading screen. */
@@ -70,9 +71,50 @@ export class GameScreen extends Screen {
         if(this.running)return;
         this.running = true;
         for(;;) {
+            this.setGameplay(true);
             const end: GameEnd = await this.controller.play(loadSavedGame() ?? undefined);
-            if(end === "finished")await this.showGameOver(this.controller.getScore());
+            if(end === "finished") {
+                this.setGameplay(false);
+                await this.showGameOver(this.controller.getScore());
+            }
         }
+    }
+
+    /**
+     * Tells the platform whether the player is playing; menus, the game over screen
+     * and ads are not gameplay. Repeated calls with the same value are ignored.
+     */
+    private setGameplay(playing: boolean): void {
+        if(playing === this.gameplay)return;
+        this.gameplay = playing;
+        if(playing) {
+            adapter.gameplayStart();
+        } else {
+            adapter.gameplayStop();
+        }
+    }
+
+    /** Opens a screen over the field; gameplay stops while it is open. */
+    private async openOverField<Result>(open: () => Promise<Result>): Promise<Result> {
+        const wasPlaying: boolean = this.gameplay;
+        this.setGameplay(false);
+        try {
+            return await open();
+        } finally {
+            // Not when the game ended meanwhile: playGames() starts gameplay with the next game.
+            if(wasPlaying && this.controller.isPlaying())this.setGameplay(true);
+        }
+    }
+
+    /** The cancel button: the game ends and counts, so the player is asked first. */
+    private async confirmGiveUp(): Promise<void> {
+        if(!this.controller.isPlaying())return;
+        const confirmed: boolean = await this.openOverField(() => screens.open(ConfirmScreen, {
+            messageKey: "restart_confirm_message",
+            confirmKey: "give_up",
+            confirmIcon: "ui/close"
+        }));
+        if(confirmed)this.controller.giveUp();
     }
 
     private async showGameOver(score: number): Promise<void> {
@@ -82,12 +124,14 @@ export class GameScreen extends Screen {
     }
 
     private async openSettings(): Promise<void> {
-        const result: SettingsResult = await screens.open(SettingsScreen);
-        if(result !== "restart")return;
-        const confirmed: boolean = await screens.open(ConfirmScreen, {
-            messageKey: "restart_confirm_message",
-            confirmKey: "restart",
-            confirmIcon: "ui/refresh"
+        const confirmed: boolean = await this.openOverField(async () => {
+            const result: SettingsResult = await screens.open(SettingsScreen);
+            if(result !== "restart")return false;
+            return screens.open(ConfirmScreen, {
+                messageKey: "restart_confirm_message",
+                confirmKey: "restart",
+                confirmIcon: "ui/refresh"
+            });
         });
         // Drops the game and its save; playGames() starts a new one without the game over screen.
         if(confirmed)this.controller.restart();

@@ -29,6 +29,7 @@ describe("LogicalField.move onto a small ball", () => {
         const changes: Changes | null = field.move(p(8, 8), p(4, 0));
 
         expect(changes?.collect.flat()).toContainEqual(p(4, 0));
+        expect(changes?.pushed).toEqual([]);
         const matrix: number[][] = field.getMatrix();
         expect(matrix[0][4]).toBe(-2);
         expect(matrix[0][5]).toBe(0);
@@ -53,6 +54,7 @@ describe("LogicalField.move onto a small ball", () => {
 
         expect(changes?.collect.flat()).toContainEqual(p(4, 0));
         expect(changes?.rise).toContainEqual({ type: 2, point: p(5, 0) });
+        expect(changes?.pushed).toEqual([p(4, 0), p(5, 0)]);
         const matrix: number[][] = field.getMatrix();
         expect(matrix[0][4]).toBe(0);
         expect(matrix[0][5]).toBe(2);

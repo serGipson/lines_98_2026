@@ -2,7 +2,7 @@ import { matchDistance, mixArray } from "../../pureFunctions";
 import { Point } from "../../interfaces";
 import { EMPTY_CELL, FIELD_SIZE, HISTORY_MAX_LENGTH, NEW_BALLS_COUNT } from "./constants";
 import { findMatches } from "./findMatches";
-import { cleanPathCache, findPath } from "./findPath";
+import { findPath } from "./findPath";
 import { CellBall, Changes, FieldCells, FieldData, ItemInfo, StepChanges } from "./interfaces";
 import { cloneMatrix, fieldCacheToFieldMatrix, fieldMatrixToFieldCache, findEmptyCellsPoints, findPointsByCondition, getEmptyMatrix, getMatrixValueByPoint, getRandomBallType, isEmptyCell, isRisedBall, isThereRaisedBall, setMatrixValueByPoint } from "./logicFunctions";
 
@@ -13,15 +13,10 @@ export class LogicalField {
     private history: Array<string> = [];
 
     public load(data: FieldData): void {
-        if(!data) {
-            this.gener();
-            return;
-        }
         this.score = data.score ?? 0;
         this.matrix = cloneMatrix(data.matrix);
         // Saves of older versions may have no history.
         this.history = data.history?.slice(0) ?? [];
-        this.match();
     }
 
     public gener(): void {
@@ -58,6 +53,7 @@ export class LogicalField {
         const stepChanges: StepChanges = this.step();
 
         const isToEmpty: boolean = isEmptyCell(getMatrixValueByPoint(this.matrix, to));
+        let pushedBack: boolean = false;
 
         // The moved ball was collected at once: the small ball it pushed aside goes back.
         // Only while it is still small: a ball that has grown since stays where it grew.
@@ -66,13 +62,15 @@ export class LogicalField {
             if(!isEmptyCell(replacedToNearValue) && !isRisedBall(replacedToNearValue)) {
                 setMatrixValueByPoint(this.matrix, to, replacedToNearValue);
                 setMatrixValueByPoint(this.matrix, replacedToNear, EMPTY_CELL);
+                pushedBack = true;
             }
         }
 
         return {
             ...stepChanges,
             score: this.score - oldScore,
-            move: path
+            move: path,
+            pushed: replacedToNear && !pushedBack ? [to, replacedToNear] : []
         };
     }
 
@@ -130,8 +128,6 @@ export class LogicalField {
     }
 
     private step(): StepChanges {
-        cleanPathCache();
-
         const firstMatches: Array<Array<Point>> = this.match();
         if(firstMatches.length > 0)return {
             rise: [],

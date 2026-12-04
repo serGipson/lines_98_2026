@@ -6,10 +6,6 @@ export function getEmptyMatrix(rows: number, cols: number, emptyValue: number = 
     return Array.from({ length: rows }, () => Array(cols).fill(emptyValue));
 };
 
-export function equalsMatrix(matrix1: number[][], matrix2: number[][]): boolean {
-    return matrix1.every((row: number[], y: number) => row.every((cell: number, x: number) => cell === matrix2[y][x]));
-};
-
 export function cloneMatrix(matrix: number[][]): number[][] {
     return matrix.map((row: number[]) => row.slice());
 };

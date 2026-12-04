@@ -8,6 +8,8 @@ import { CellBall, Changes, FieldCells, ItemInfo } from "../../logic/field/inter
 import { AnimCollectData } from "./interfaces";
 import { animMoveItemByTilesPoints, sideByPoints, tilePointToPosition } from "./visualFunctions";
 import { matchDistance } from "../../pureFunctions";
+import { easeOutQuad, tween } from "../../ui/tween";
+import { SECOND } from "../../constants";
 import type { FieldView } from "../../input/field/FieldController";
 import type { GridSize } from "../../input/field/FieldInput";
 
@@ -22,6 +24,8 @@ export class VisualField extends Container implements FieldView {
     private tilesContainer: Container = new Container();
     private ballsContainer: Container = new Container();
 
+    /** The tile of the selected ball. */
+    private highlightedTile: Tile | null = null;
     /** Balls taken off their tiles by a collected line, until their animation ends. */
     private collectingBalls: Set<Ball> = new Set();
     /** Grows with every redraw: the animations of a move drawn before it stop. */
@@ -54,6 +58,7 @@ export class VisualField extends Container implements FieldView {
     public redraw(cells: FieldCells): void {
         this.boardNumber++;
         this.removeAllBalls();
+        this.tiles.flat().forEach((tile: Tile) => tile.stopFlash());
         this.forEachCell(cells, (cell: CellBall | null, point: Point) => {
             if(!cell)return;
             const ball: Ball = this.createBall(point, cell.type);
@@ -65,7 +70,7 @@ export class VisualField extends Container implements FieldView {
         const boardNumber: number = this.boardNumber,
             isCurrent = (): boolean => boardNumber === this.boardNumber;
 
-        const movedBall: Ball | null = this.moveBall(changes.move),
+        const { movedBall, pushedBall } = this.moveBall(changes.move, changes.pushed),
             bornBalls: Ball[] = this.bornBalls(changes.born),
             risenBalls: Ball[] = this.riseBalls(changes.rise),
             collectedLines: AnimCollectData[][] = this.collectLines(changes.collect);
@@ -76,6 +81,7 @@ export class VisualField extends Container implements FieldView {
         // A step back or a new game drew another board meanwhile: these balls may be on it now.
         if(!isCurrent())return;
         await Promise.all([
+            pushedBall ? this.animPushBall(pushedBall, changes.pushed) : null,
             this.animBornBalls(bornBalls),
             this.animRiseBalls(risenBalls)
         ]);
@@ -84,8 +90,8 @@ export class VisualField extends Container implements FieldView {
     }
 
     /**
-     * Balls the move gave no animation, e.g. the small ball pushed aside by the moved one:
-     * they appear where the logic has them.
+     * Balls the move gave no animation, e.g. the small ball pushed aside and put back
+     * when the moved ball was collected at once: they appear where the logic has them.
      */
     private addMissingBalls(cells: FieldCells): void {
         this.forEachCell(cells, (cell: CellBall | null, point: Point) => {
@@ -96,17 +102,41 @@ export class VisualField extends Container implements FieldView {
         });
     }
 
-    private moveBall(move: Array<Point>): Ball | null {
+    /**
+     * Puts the moved ball on its target tile, and the small ball it pushes aside on its new tile
+     * (it may be the tile the moved ball left). Both stay drawn where they were until animated.
+     */
+    private moveBall(move: Array<Point>, pushed: Array<Point>): { movedBall: Ball | null, pushedBall: Ball | null } {
         const fromTile: Tile | null = this.getTileByPoint(move[0]),
-            toTile: Tile | null = this.getTileByPoint(move[move.length - 1]);
-        if(!fromTile || !toTile)return null;
-        const ball: Ball | null = fromTile.getBall();
-        if(!ball)return null;
-        this.removeBallFromTile(toTile);
+            toTile: Tile | null = this.getTileByPoint(move[move.length - 1]),
+            ball: Ball | null = fromTile?.getBall() ?? null;
+        if(!fromTile || !toTile || !ball)return { movedBall: null, pushedBall: null };
+
         fromTile.removeBall();
+        const pushedBall: Ball | null = this.pushBall(pushed);
+        // A small ball still here was put back where it was: it is drawn anew (addMissingBalls).
+        this.removeBallFromTile(toTile);
         toTile.setBall(ball);
         ball.change();
+        return { movedBall: ball, pushedBall };
+    }
+
+    private pushBall(pushed: Array<Point>): Ball | null {
+        if(pushed.length < 2)return null;
+        const fromTile: Tile | null = this.getTileByPoint(pushed[0]),
+            toTile: Tile | null = this.getTileByPoint(pushed[pushed.length - 1]),
+            ball: Ball | null = fromTile?.getBall() ?? null;
+        if(!fromTile || !toTile || !ball)return null;
+        fromTile.removeBall();
+        this.removeBallFromTile(toTile);
+        toTile.setBall(ball);
         return ball;
+    }
+
+    /** The pushed ball slides to its new cell when the moved ball has arrived. */
+    private animPushBall(ball: Ball, pushed: Array<Point>): Promise<boolean> {
+        const target: Point = tilePointToPosition(pushed[pushed.length - 1]);
+        return tween(ball.position, target, { duration: SECOND * .2, ease: easeOutQuad });
     }
 
     private animMoveBall(ball: Ball, move: Array<Point>): Promise<void> {
@@ -211,15 +241,14 @@ export class VisualField extends Container implements FieldView {
     }
 
     public clearHighlight(): void {
-        this.tiles.forEach((row: Tile[]) => {
-            row.forEach((tile: Tile) => {
-                tile.unselect();
-            });
-        });
+        this.highlightedTile?.setHighlighted(false);
+        this.highlightedTile = null;
     }
 
     public highlight(point: Point): void {
-        this.getTileByPoint(point)?.select();
+        this.clearHighlight();
+        this.highlightedTile = this.getTileByPoint(point);
+        this.highlightedTile?.setHighlighted(true);
     }
 
     public animSelect(point: Point): void {

@@ -38,7 +38,7 @@ export async function animMoveItem(item: Ball, points: Array<Point>): Promise<vo
         ]);
 
     if(!await sequence(item.position, steps))return;
-    animSqueeze(item, undefined, true);
+    item.animSqueeze(true);
 };
 
 export function tilePointToPosition(point: Point): Point {
@@ -52,15 +52,12 @@ export function animRise(item: Container): Promise<boolean> {
     if(!item)return Promise.resolve(false);
     tweens.stop(item.scale);
 
-    const scale0: number = BALL_UNRISED_SCALE,
-        scale1y: number = BALL_UNRISED_SCALE * .8,
-        scale1x: number = BALL_UNRISED_SCALE * 1.2,
-        scale2: number = BALL_RISED_SCALE;
+    const squashed: Point = { x: BALL_UNRISED_SCALE * 1.2, y: BALL_UNRISED_SCALE * .8 };
 
-    item.scale.set(scale0);
+    item.scale.set(BALL_UNRISED_SCALE);
     return sequence(item.scale, [
-        [{ x: scale1x, y: scale1y }, { duration: SECOND * .15, ease: easeOutQuad }],
-        [{ x: scale2, y: scale2 }, { duration: SECOND * 1.2, ease: easeOutElastic }]
+        [squashed, { duration: SECOND * .15, ease: easeOutQuad }],
+        [{ x: BALL_RISED_SCALE, y: BALL_RISED_SCALE }, { duration: SECOND * 1.2, ease: easeOutElastic }]
     ]);
 };
 
@@ -77,28 +74,28 @@ export function animBorn(item: Container): Promise<boolean> {
 export function animWrong(item: Container, side: string = RIGHT): Promise<boolean> {
     const isVertical: boolean = side === BOTTOM || side === TOP,
         distance: number = BALL_SIZE * .36 * (side === LEFT || side === TOP ? -1 : 1),
-        t1: number = SECOND * .2,
-        t2: number = SECOND * .9,
+        jumpTime: number = SECOND * .2,
+        wobbleTime: number = SECOND * .9,
         squeezed: Point = isVertical ? { x: 1.3, y: .7 } : { x: .7, y: 1.3 };
 
     tweens.stop(item.position);
     tweens.stop(item.scale);
     sequence(item.scale, [
-        [squeezed, { delay: t1 * .5, duration: t1 * .5, ease: easeOutQuad }],
-        [{ x: 1, y: 1 }, { duration: t2, ease: easeOutElastic }]
+        [squeezed, { delay: jumpTime * .5, duration: jumpTime * .5, ease: easeOutQuad }],
+        [{ x: 1, y: 1 }, { duration: wobbleTime, ease: easeOutElastic }]
     ]);
     return sequence(item.position, [
-        [isVertical ? { y: distance } : { x: distance }, { duration: t1, ease: easeLinear }],
-        [{ x: 0, y: 0 }, { duration: t2, ease: easeOutElastic }]
+        [isVertical ? { y: distance } : { x: distance }, { duration: jumpTime, ease: easeLinear }],
+        [{ x: 0, y: 0 }, { duration: wobbleTime, ease: easeOutElastic }]
     ]);
 };
 
 export function sideByPoints(from: Point, to: Point): string {
-    const L: number = absAngle(matchAngle(from, to));
-    if(L < PI * .25)return RIGHT;
-    if(L < PI * .75)return BOTTOM;
-    if(L < PI * 1.25)return LEFT;
-    if(L < PI * 1.75)return TOP;
+    const angle: number = absAngle(matchAngle(from, to));
+    if(angle < PI * .25)return RIGHT;
+    if(angle < PI * .75)return BOTTOM;
+    if(angle < PI * 1.25)return LEFT;
+    if(angle < PI * 1.75)return TOP;
     return RIGHT;
 };
 
@@ -116,13 +113,13 @@ export function animSqueeze(item: Container, time: number = SECOND, vertical: bo
     if(!item)return Promise.resolve(false);
     tweens.stop(item.scale);
     item.scale.set(1);
-    const ds: number = .15,
-        t1: number = time * .1,
-        t2: number = time - t1,
-        squeezed: Point = vertical ? { x: 1 - ds, y: 1 + ds } : { x: 1 + ds, y: 1 - ds };
+    const squeeze: number = .15,
+        squeezeTime: number = time * .1,
+        wobbleTime: number = time - squeezeTime,
+        squeezed: Point = vertical ? { x: 1 - squeeze, y: 1 + squeeze } : { x: 1 + squeeze, y: 1 - squeeze };
     return sequence(item.scale, [
-        [squeezed, { duration: t1, ease: easeOutQuad }],
-        [{ x: 1, y: 1 }, { duration: t2, ease: easeOutElastic }]
+        [squeezed, { duration: squeezeTime, ease: easeOutQuad }],
+        [{ x: 1, y: 1 }, { duration: wobbleTime, ease: easeOutElastic }]
     ]);
 };
 
@@ -137,14 +134,14 @@ export async function animRiseFlash(item: Container, time: number = SECOND): Pro
 
 export async function animFlash(item: Container, time: number = SECOND): Promise<boolean> {
     if(!item)return false;
-    const t1: number = time * .15,
-        t2: number = time * .1,
-        t3: number = time - t1 - t2;
+    const showTime: number = time * .15,
+        holdTime: number = time * .1,
+        fadeTime: number = time - showTime - holdTime;
     item.visible = true;
     item.alpha = 0;
     const finished: boolean = await sequence(item, [
-        [{ alpha: 1 }, { duration: t1, ease: easeLinear }],
-        [{ alpha: 0 }, { delay: t2, duration: t3, ease: easeInOutQuad }]
+        [{ alpha: 1 }, { duration: showTime, ease: easeLinear }],
+        [{ alpha: 0 }, { delay: holdTime, duration: fadeTime, ease: easeInOutQuad }]
     ]);
     if(finished)item.visible = false;
     return finished;
@@ -163,18 +160,18 @@ export async function animRipple(item: Container): Promise<void> {
     ripple.destroy({ children: true });
 };
 
-export function animCollectParts(item: any): Promise<void> {
-    const tr: WorldTransform = particles.getWorldTransform(item),
-        r: number = BALL_SIZE * tr.s * .1;
+export function animCollectParts(item: Container): Promise<void> {
+    const transform: WorldTransform = particles.getWorldTransform(item),
+        partSize: number = BALL_SIZE * transform.s * .1;
     particles.anim({
-        x: tr.x,
-        y: tr.y,
+        x: transform.x,
+        y: transform.y,
         count: 15,
         alpha: 1,
-        size: {min: r, max: r * 2},
+        size: {min: partSize, max: partSize * 2},
         time: {min: SECOND * .7, max: SECOND * 1.2},
         radius: 0,
-        speed: {min: r * 5, max: r * 27},
+        speed: {min: partSize * 5, max: partSize * 27},
         slowdown: 1.5,
         end: {
             alpha: 1,

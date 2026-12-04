@@ -29,5 +29,7 @@ export interface StepChanges {
 
 export interface Changes extends StepChanges {
     move: Array<Point>;
+    /** The small ball the moved one pushed aside: [where it was, where it went], or [] when none was. */
+    pushed: Array<Point>;
     score: number;
 };

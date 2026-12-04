@@ -50,8 +50,14 @@ export function matchAngle(p1: Point, p2: Point): number {
     return Math.atan2(p2.y - p1.y, p2.x - p1.x);
 };
 
-export function mixArray(arr: Array<any>): Array<any> {
-    return arr.slice(0).sort(function(a, b){return 0.5 - Math.random()});
+/** A shuffled copy: every order is equally likely (Fisher–Yates). */
+export function mixArray<T>(array: Array<T>): Array<T> {
+    const result: Array<T> = array.slice(0);
+    for(let index = result.length - 1; index > 0; index--) {
+        const other: number = Math.floor(Math.random() * (index + 1));
+        [result[index], result[other]] = [result[other], result[index]];
+    }
+    return result;
 };
 
 export function uniqueArray(arr: Array<any>): Array<any> {

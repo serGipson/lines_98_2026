@@ -1,66 +1,50 @@
-import { addPoints, equalsPoints, multiplePoints } from "../../pureFunctions";
+import { addPoints, equalsPoints } from "../../pureFunctions";
 import { Point } from "../../interfaces";
-import { HORIZONTAL_DIRECTION, VERTICAL_DIRECTION } from "./constants";
-import { doesPointExistInMatrix, equalsMatrix, getMatrixValueByPoint, isRisedBall } from "./logicFunctions";
+import { doesPointExistInMatrix, getMatrixValueByPoint, isRisedBall } from "./logicFunctions";
 
-const ANTI_VECTOR: Point = { x: -1, y: -1 };
-
+/** A ball moves one cell right, down, left or up at a time. */
 const DIRECTIONS: Point[] = [
-    HORIZONTAL_DIRECTION,
-    VERTICAL_DIRECTION,
-    multiplePoints(HORIZONTAL_DIRECTION, ANTI_VECTOR),
-    multiplePoints(VERTICAL_DIRECTION, ANTI_VECTOR),
+    { x: 1, y: 0 },
+    { x: 0, y: 1 },
+    { x: -1, y: 0 },
+    { x: 0, y: -1 },
 ];
 
-export interface PathCache {
-    matrix: number[][],
-    from: Point,
-    to: Point,
-    path: Array<Point>
-};
-
-const pathCache: PathCache[] = [];
-
-export function cleanPathCache(): void {
-    pathCache.length = 0;
-};
-
-export function getFromPathCache(matrix: number[][], from: Point, to: Point): Array<Point> | null {
-    return pathCache.find((path: PathCache) => equalsPoints(path.from, from) && equalsPoints(path.to, to) && equalsMatrix(path.matrix, matrix))?.path || null;
-};
-
+/**
+ * The shortest way from `from` to `to` over cells without grown balls (breadth-first search),
+ * both ends included; [] when there is none.
+ */
 export function findPath(matrix: number[][], from: Point, to: Point): Array<Point> {
-    const cached: Array<Point> | null = getFromPathCache(matrix, from, to);
-    if(cached)return cached;
+    // For every cell reached: the cell it was reached from (null for the start).
+    const cameFrom: Map<string, Point | null> = new Map([[pointKey(from), null]]),
+        queue: Array<Point> = [from];
 
-    let pool: Point[][] = [ [ from ] ];
+    for(let index: number = 0; index < queue.length; index++) {
+        const point: Point = queue[index];
+        if(equalsPoints(point, to))return pathTo(point, cameFrom);
 
-    while(pool.length > 0) {
-        const nextPool: Point[][] = [];
-
-        const result: Point[] | undefined = pool.find((path: Point[]) => {
-            const lastPoint: Point = path[path.length - 1];
-            if(equalsPoints(lastPoint, to))return path;
-
-            DIRECTIONS.forEach((direction: Point) => {
-                const nextPoint: Point = addPoints(lastPoint, direction);
-
-                if(!canStepOnCell(matrix, nextPoint))return;
-
-                const cache: Point[] = [...pool, ...nextPool].flat();
-                if(cache.some((p: Point) => equalsPoints(p, nextPoint)))return;
-
-                nextPool.push([...path, nextPoint]);
-            });
+        DIRECTIONS.forEach((direction: Point) => {
+            const next: Point = addPoints(point, direction);
+            if(cameFrom.has(pointKey(next)) || !canStepOnCell(matrix, next))return;
+            cameFrom.set(pointKey(next), point);
+            queue.push(next);
         });
-
-        if(result)return result;
-
-        pool = nextPool;
     }
 
     return [];
 };
+
+function pathTo(end: Point, cameFrom: Map<string, Point | null>): Array<Point> {
+    const path: Array<Point> = [];
+    for(let point: Point | null = end; point; point = cameFrom.get(pointKey(point)) ?? null) {
+        path.unshift(point);
+    }
+    return path;
+}
+
+function pointKey(point: Point): string {
+    return `${point.x},${point.y}`;
+}
 
 function canStepOnCell(matrix: number[][], point: Point): boolean {
     return doesPointExistInMatrix(matrix, point) && !isRisedBall(getMatrixValueByPoint(matrix, point));

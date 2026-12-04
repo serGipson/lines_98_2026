@@ -8,7 +8,7 @@ import { RIGHT, SECOND } from "../../constants";
 
 let changeId: number = 0;
 
-const BALL_COLORS: any = {
+const BALL_COLORS: Record<number, number> = {
     [RED_ITEM]: 0xFF0000,
     [BLUE_ITEM]: 0x0000FF,
     [GREEN_ITEM]: 0x00FF00,
@@ -22,7 +22,6 @@ const BALL_COLORS: any = {
 
 export class Ball extends Container {
     private type: number = RED_ITEM;
-    private rised: boolean = false;
 
     private wrap: Container = new Container();
     private graphics: Graphics = new Graphics();
@@ -42,7 +41,7 @@ export class Ball extends Container {
 
     public setType(type: number): void {
         this.type = type;
-        this.updateTexture();
+        this.redrawGraphics();
     }
 
     /** Size of the ball when it is fully risen (the field's balls are BALL_SIZE). */
@@ -51,34 +50,24 @@ export class Ball extends Container {
         this.redrawGraphics();
     }
 
-    private updateTexture(): void {
-        this.redrawGraphics();
-    }
-
     private redrawGraphics(): void {
-        if(!this.graphics)return;
         this.graphics.clear();
         this.graphics.circle(0, 0, .5 * this.diameter).fill({ color: BALL_COLORS[this.type], alpha: 1 });
 
-        if(!this.flash)return;
         this.flash.clear();
         this.flash.circle(0, 0, .5 * this.diameter).fill({ color: 0xffffff, alpha: 1 });
     }
 
-    public animSqueeze(): Promise<boolean> {
-        return animSqueeze(this);
+    /** Squeezes and wobbles back: picked (across), or landed after a move (`vertical`). */
+    public animSqueeze(vertical: boolean = false): Promise<boolean> {
+        return animSqueeze(this.wrap, undefined, vertical);
     }
 
     public animBorn(): Promise<boolean> {
         return animBorn(this);
     }
 
-    public isRised(): boolean {
-        return this.rised;
-    }
-
     public rise(visible: boolean = true): void {
-        this.rised = true;
         this.change();
         if(visible)this.scale.set(BALL_RISED_SCALE);
     }
@@ -88,7 +77,6 @@ export class Ball extends Container {
     }
 
     public unrise(): void {
-        this.rised = false;
         tweens.stop(this.scale);
         this.scale.set(BALL_UNRISED_SCALE);
     }
@@ -116,10 +104,11 @@ export class Ball extends Container {
 
     public clean(): void {
         this.cleanNumber++;
-        this.setDiameter(BALL_SIZE);
         this.stopAllAnimations();
         this.unrise();
-        this.setType(RED_ITEM);
+        this.diameter = BALL_SIZE;
+        this.type = RED_ITEM;
+        this.redrawGraphics();
         this.wrap.scale.set(1);
         this.wrap.position.set(0);
         this.flash.visible = false;

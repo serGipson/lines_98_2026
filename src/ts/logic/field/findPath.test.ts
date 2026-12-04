@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { Point } from "../../interfaces";
-import { cleanPathCache, findPath } from "./findPath";
+import { findPath } from "./findPath";
 import { fieldFromRows } from "./testHelpers";
 
 /** Checks that the path is continuous: every step moves exactly one cell horizontally or vertically. */
@@ -13,10 +13,6 @@ function expectValidSteps(path: Point[]): void {
 }
 
 describe("findPath", () => {
-    beforeEach(() => {
-        cleanPathCache();
-    });
-
     test("returns the shortest path on an empty field, from start to target inclusive", () => {
         const field: number[][] = fieldFromRows([
             "1........",
