@@ -1,4 +1,3 @@
-import { BEST_SCORE_LEADERBOARD_ID } from "../constants";
 import { BEST_SCORE_STORAGE_KEY, TOTAL_SCORE_STORAGE_KEY } from "./storages/storageItems";
 
 /** A leaderboard of the game: where the player's value is kept and how a finished game changes it. */
@@ -13,7 +12,9 @@ export interface LeaderboardDefinition {
     afterGame(value: number, score: number): number;
 }
 
-export const TOTAL_SCORE_LEADERBOARD_ID: string = "total";
+/** Leaderboard ids on the platforms: the scores of all games added up, and the best score of a game. */
+export const SUM_SCORE_LEADERBOARD_ID: string = "sum_score";
+export const BEST_SCORE_LEADERBOARD_ID: string = "best_score";
 
 /**
  * Every leaderboard, in the order of the window's tabs; the first one opens by default.
@@ -21,13 +22,12 @@ export const TOTAL_SCORE_LEADERBOARD_ID: string = "total";
  */
 export const LEADERBOARDS: ReadonlyArray<LeaderboardDefinition> = [
     {
-        id: TOTAL_SCORE_LEADERBOARD_ID,
+        id: SUM_SCORE_LEADERBOARD_ID,
         titleKey: "leaderboard_total",
         storageKey: TOTAL_SCORE_STORAGE_KEY,
         afterGame: (value: number, score: number): number => value + score
     },
     {
-        // The best score keeps the main leaderboard, which players already have entries in.
         id: BEST_SCORE_LEADERBOARD_ID,
         titleKey: "leaderboard_best",
         storageKey: BEST_SCORE_STORAGE_KEY,

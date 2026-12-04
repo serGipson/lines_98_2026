@@ -1,5 +1,5 @@
 import adapter from "../../adapter";
-import { BEST_SCORE_LEADERBOARD_ID } from "../constants";
+import { BEST_SCORE_LEADERBOARD_ID } from "./leaderboards";
 import { uniqueArray } from "../helpingFunctiouns";
 import { Achive, AchiveInfo, CountedType } from "../interfaces";
 import { COINS_CURRENCY_TYPE } from "./currencies";

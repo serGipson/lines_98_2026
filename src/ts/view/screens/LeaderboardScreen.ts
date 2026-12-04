@@ -7,7 +7,6 @@ import { leaderboardRequests } from "../../logic/leaderboardRequests";
 import { LeaderboardDefinition, LEADERBOARDS } from "../../logic/leaderboards";
 import { localization } from "../../logic/localization";
 import { storage } from "../../logic/storages/storage";
-import { getTestLeaderboardEntries, getTestPlayerId } from "../../logic/testLeaderboardEntries";
 import { buildUi, UiTree } from "../../ui/buildUi";
 import { screens, Screen, WINDOWS_LAYER } from "../../ui/screens";
 import { findTextureByPath, scrollToItem, scrollToStart } from "../../ui/uiComponents";
@@ -116,12 +115,7 @@ export class LeaderboardScreen extends Screen {
         }));
     }
 
-    /** Where the platform has no leaderboards, dev builds show made-up entries. */
     private getEntries(leaderboard: LeaderboardDefinition): Promise<Array<Entry>> {
-        if(import.meta.env.DEV && !isLeaderboardAvailable()) {
-            this.playerId = getTestPlayerId();
-            return Promise.resolve(getTestLeaderboardEntries(leaderboard));
-        }
         this.playerId = adapter.player.getId();
         return leaderboardRequests.getEntries(leaderboard.id);
     }
@@ -213,14 +207,7 @@ async function signInPlayer(): Promise<boolean> {
     }
 }
 
+/** The platform has leaderboards: only then is there a button that opens them. */
 export function isLeaderboardAvailable(): boolean {
     return adapter.leaderboards.isAvailable();
-}
-
-/**
- * Whether buttons that open the leaderboard are shown: where the platform has one, and always
- * in dev builds, so they can be seen and edited (the screen then shows its error status).
- */
-export function isLeaderboardButtonShown(): boolean {
-    return import.meta.env.DEV || isLeaderboardAvailable();
 }

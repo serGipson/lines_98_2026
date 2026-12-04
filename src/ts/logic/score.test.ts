@@ -16,8 +16,7 @@ vi.mock("./storages/storage", () => ({
 }));
 
 import { getBestScore, submitBallsPerMove, submitScore } from "./score";
-import { TOTAL_SCORE_LEADERBOARD_ID } from "./leaderboards";
-import { BEST_SCORE_LEADERBOARD_ID } from "../constants";
+import { BEST_SCORE_LEADERBOARD_ID, SUM_SCORE_LEADERBOARD_ID } from "./leaderboards";
 import { BEST_SCORE_STORAGE_KEY, MOST_BALLS_PER_MOVE_STORAGE_KEY, TOTAL_SCORE_STORAGE_KEY } from "./storages/storageItems";
 
 beforeEach(() => {
@@ -45,8 +44,8 @@ describe("submitScore", () => {
         submitScore(150);
         submitScore(20);
         expect(state.stored[TOTAL_SCORE_STORAGE_KEY]).toBe(1170);
-        expect(state.setScore).toHaveBeenCalledWith(TOTAL_SCORE_LEADERBOARD_ID, 1150);
-        expect(state.setScore).toHaveBeenLastCalledWith(TOTAL_SCORE_LEADERBOARD_ID, 1170);
+        expect(state.setScore).toHaveBeenCalledWith(SUM_SCORE_LEADERBOARD_ID, 1150);
+        expect(state.setScore).toHaveBeenLastCalledWith(SUM_SCORE_LEADERBOARD_ID, 1170);
         expect(state.save).toHaveBeenCalledTimes(2);
     });
 

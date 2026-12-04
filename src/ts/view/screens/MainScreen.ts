@@ -9,7 +9,7 @@ import { showPlayerAvatar } from "../avatar";
 import { AchievementsScreen } from "./AchievementsScreen";
 import { ConfirmScreen } from "./ConfirmScreen";
 import { GameplayScreen } from "./GameplayScreen";
-import { isLeaderboardButtonShown, openLeaderboard } from "./LeaderboardScreen";
+import { isLeaderboardAvailable, openLeaderboard } from "./LeaderboardScreen";
 import { openCurrentPlayer } from "./PlayerScreen";
 import { SettingsResult, SettingsScreen } from "./SettingsScreen";
 import mainScreenUi from "../layouts/mainScreen.json";
@@ -56,7 +56,7 @@ export class MainScreen extends Screen {
 
     protected onOpen(): void {
         const leaderboardButton: UiButton = this.ui.get<UiButton>("leaderboardButton"),
-            hasLeaderboard: boolean = isLeaderboardButtonShown();
+            hasLeaderboard: boolean = isLeaderboardAvailable();
         leaderboardButton.visible = hasLeaderboard;
         leaderboardButton.layout = { display: hasLeaderboard ? "flex" : "none" };
         this.gameplay.start();
